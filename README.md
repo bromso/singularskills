@@ -32,7 +32,7 @@ npx skills add bromso/singularskills --agent codex -y   # one agent, no prompts
 
 Skills land in `.agents/skills/` for Codex, OpenCode, Cursor, GitHub Copilot, Gemini CLI and Kimi Code CLI, and in `.claude/skills/` for Claude Code. Each skill keeps its `scripts/` (the phase gates, executable) and `references/` folders.
 
-**Claude Code** (also installs the `/design-empathize`-style command wrappers and the gate hook):
+**Claude Code** (skills are commands too, such as `/design-empathize`; the plugin also installs the gate hook):
 
 ```
 /plugin marketplace add bromso/singularskills

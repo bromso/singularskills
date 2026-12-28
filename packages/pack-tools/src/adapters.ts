@@ -44,14 +44,20 @@ function frontmatter(skill: SkillFile): Frontmatter {
 	return data;
 }
 
-/** `/<name>` in Claude Code: frontmatter from the skill, a body that hands over to it. */
-function claudeCommand(skill: SkillFile): string {
+/**
+ * `/<name>` in Claude Code, only for a skill the model may not start itself; undefined for the
+ * rest. Claude Code lists every plugin skill as a command already, and a command of the same name
+ * hides the skill: the Skill tool then returns the command's text instead of the skill's.
+ */
+function claudeCommand(skill: SkillFile): string | undefined {
 	const { description, metadata } = frontmatter(skill);
+	if (metadata?.["disable-model-invocation"] !== true) return undefined;
 	const lines = ["---", `description: ${JSON.stringify(description)}`];
 	const hint = metadata?.["argument-hint"];
 	if (typeof hint === "string") lines.push(`argument-hint: ${JSON.stringify(hint)}`);
-	if (metadata?.["disable-model-invocation"] === true) lines.push("disable-model-invocation: true");
-	lines.push("---", "", `Use the \`${skill.name}\` skill with these arguments: $ARGUMENTS`, "");
+	const file = `\${CLAUDE_PLUGIN_ROOT}/skills/${skill.name}/SKILL.md`;
+	lines.push("disable-model-invocation: true", "---", "");
+	lines.push(`Read \`${file}\` and follow it with these arguments: $ARGUMENTS`, "");
 	return lines.join("\n");
 }
 
@@ -158,7 +164,8 @@ export function genAdapters(repoRoot: string, { check }: { check: boolean }): st
 	const skills = listSkills(path.join(repoRoot, "skills"));
 	const wanted = new Map<string, { content: string; mode?: number }>();
 	for (const skill of skills) {
-		wanted.set(`${CLAUDE_COMMANDS}/${skill.name}.md`, { content: claudeCommand(skill) });
+		const command = claudeCommand(skill);
+		if (command) wanted.set(`${CLAUDE_COMMANDS}/${skill.name}.md`, { content: command });
 		wanted.set(`${GEMINI_COMMANDS}/${skill.name}.toml`, { content: geminiCommand(skill) });
 	}
 	wanted.set("adapters/claude/gates.json", {

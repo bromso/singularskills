@@ -69,32 +69,24 @@ function write(file: string, content: string): void {
 
 const read = (file: string) => readFileSync(path.join(root, file), "utf-8");
 
-test("genAdapters writes a command wrapper per skill carrying metadata.argument-hint", () => {
+test("genAdapters writes a Claude command only for skills the model may not start itself", () => {
 	const changed = genAdapters(root, { check: false });
-	expect(changed).toContain("adapters/claude/commands/design-empathize.md");
-	expect(read("adapters/claude/commands/design-empathize.md")).toBe(
+	// A command hides the skill of the same name from Claude Code's Skill tool, so a skill the
+	// model may pick must not have one.
+	expect(changed.filter((file) => file.startsWith("adapters/claude/commands/"))).toEqual([
+		"adapters/claude/commands/singular-find-skill.md",
+	]);
+	expect(read("adapters/claude/commands/singular-find-skill.md")).toBe(
 		[
 			"---",
-			'description: "Empathize with users. Use when it matters: always."',
-			'argument-hint: "<component>"',
+			'description: "Find a skill."',
+			'argument-hint: "<topic>"',
+			"disable-model-invocation: true",
 			"---",
 			"",
-			"Use the `design-empathize` skill with these arguments: $ARGUMENTS",
+			"Read `${CLAUDE_PLUGIN_ROOT}/skills/singular-find-skill/SKILL.md` and follow it with these arguments: $ARGUMENTS",
 			"",
 		].join("\n"),
-	);
-	expect(read("adapters/claude/commands/singular-detect.md")).toBe(
-		[
-			"---",
-			'description: "Detect a stack."',
-			"---",
-			"",
-			"Use the `singular-detect` skill with these arguments: $ARGUMENTS",
-			"",
-		].join("\n"),
-	);
-	expect(read("adapters/claude/commands/singular-find-skill.md")).toContain(
-		"disable-model-invocation: true\n",
 	);
 	expect(read("adapters/gemini/commands/design-empathize.toml")).toBe(
 		'description = "Empathize with users. Use when it matters: always."\nprompt = "Use the design-empathize skill with these arguments: {{args}}"\n',
@@ -119,7 +111,7 @@ test("genAdapters writes a command wrapper per skill carrying metadata.argument-
 
 test("genAdapters --check reports a hand-edited wrapper", () => {
 	genAdapters(root, { check: false });
-	const wrapper = "adapters/claude/commands/singular-detect.md";
+	const wrapper = "adapters/claude/commands/singular-find-skill.md";
 	write(wrapper, `${read(wrapper)}Also do this.\n`);
 	write("adapters/claude/commands/gone.md", "stale\n");
 	expect(genAdapters(root, { check: true })).toEqual(["adapters/claude/commands/gone.md", wrapper]);

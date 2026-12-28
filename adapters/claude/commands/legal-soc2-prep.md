@@ -1,6 +1,0 @@
----
-description: "Prepare for a SOC 2 audit — trust services criteria selection, required policies, a control matrix with owners, an evidence collection plan, a readiness timeline and auditor selection criteria. Use when the user has decided to pursue SOC 2 and needs the policy set, control matrix and timeline to get there. Not for a scored control-gap assessment; see /compliance-soc2."
-argument-hint: "[project] [--skip-checks]"
----
-
-Use the `legal-soc2-prep` skill with these arguments: $ARGUMENTS

@@ -627,7 +627,8 @@ def command_menu(options):
 
 def command_check(options):
     project_dir = project_folder(options)
-    if not load_sources(project_dir):
+    artefacts = os.path.join(project_dir, "artefacts")
+    if not load_sources(project_dir) and not os.path.isdir(artefacts):
         print("%s has no evidence yet" % options.project, file=sys.stderr)
         return 2
     report = Report()
@@ -639,7 +640,7 @@ def command_check(options):
     people = load_people(project_dir)
     for path in text_files(os.path.join(project_dir, "evidence"), "private"):
         check_personal(report, project_dir, path, people)
-    for path in text_files(os.path.join(project_dir, "artefacts"), "previous"):
+    for path in text_files(artefacts, "previous"):
         check_personal(report, project_dir, path, people)
         check_artefact(report, project_dir, path, findings, everyone)
     return report.show()

@@ -396,6 +396,17 @@ describe("check: artefacts", () => {
 	});
 });
 
+test("a project with only a planning artefact is checked, without evidence", () => {
+	const plan = ".singularskills/research/shop/artefacts/research-plan.md";
+	put(plan, "---\nbasis: planning\n---\n\n# Plan\n\n- Talk to five people\n");
+	expect(run("check", "shop")).toMatchObject({
+		status: 0,
+		stdout: "0 errors, 0 out of date, 0 not checked\n",
+	});
+	put(plan, "---\nbasis: planning\n---\n\nWrite to anna@example.com\n");
+	expect(run("check", "shop").stdout).toContain("holds an email address");
+});
+
 describe("menu", () => {
 	const HEAD =
 		"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n";

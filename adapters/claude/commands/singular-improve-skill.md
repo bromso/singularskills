@@ -4,4 +4,4 @@ argument-hint: "<skill-name>"
 disable-model-invocation: true
 ---
 
-Use the `singular-improve-skill` skill with these arguments: $ARGUMENTS
+Read `${CLAUDE_PLUGIN_ROOT}/skills/singular-improve-skill/SKILL.md` and follow it with these arguments: $ARGUMENTS

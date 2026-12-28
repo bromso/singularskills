@@ -3,4 +3,4 @@ description: "Initialize singularskills in a project — create the workspace di
 disable-model-invocation: true
 ---
 
-Use the `singular-init` skill with these arguments: $ARGUMENTS
+Read `${CLAUDE_PLUGIN_ROOT}/skills/singular-init/SKILL.md` and follow it with these arguments: $ARGUMENTS
