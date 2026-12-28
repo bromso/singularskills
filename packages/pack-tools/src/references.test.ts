@@ -182,6 +182,10 @@ describe("the real pack", () => {
 				`\nallowed-tools: Bash(python3 "${script}":*), Bash(python3 ${script}:*)\n`,
 			);
 			expect(text, name).toContain(`\`python3 "${script}" <command>\``);
+			// The permission ends with the user's next message and returns with the skill.
+			expect(text, name).toMatch(
+				/without a permission question until the user's next message\. After an answer from the user, invoke this skill again/,
+			);
 		}
 	});
 

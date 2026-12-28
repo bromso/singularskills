@@ -162,7 +162,7 @@ describe("the workflow conductor skill", () => {
 		const script = 'sh "${CLAUDE_SKILL_DIR}/scripts/member.sh"';
 		expect(body).toContain(`\`${script} <skill>\``);
 		expect(body).toContain(`\`${script} <skill> references/<file>\``);
-		expect(body).toContain(`\`${script} <skill> gate <project> <project root>\``);
+		expect(body).toContain(`\`${script} <skill> gate <project> "<project root>"\``);
 		expect(body).toContain(`\`${script} workflow references/workflows/<workflow>.yml\``);
 		expect(existsSync(path.join(repoRoot, "skills/workflow/scripts/member.sh"))).toBe(true);
 	});
@@ -181,7 +181,10 @@ describe("the workflow conductor skill", () => {
 
 	it("gets its permission back once per phase, and prints a phase's members in one go", () => {
 		expect(body).toMatch(
-			/append the `phase-approved` line, invoke the `workflow` skill again with `<workflow> <project>`/,
+			/append the `phase-approved` line\. If this was the last phase, go to step 5\. Otherwise invoke the `workflow` skill again with `<workflow> <project>`/,
+		);
+		expect(body).toMatch(
+			/until the user's next message\. So when the user has sent a message since this skill was last invoked and you need the script again, first invoke the `workflow` skill with `<workflow> <project>`/,
 		);
 		expect(body).toMatch(/in one go, before you ask the user anything/);
 		expect(body).toMatch(/\*\*Invoked by yourself to go on\.\*\*[^\n]*go on where you were/);
@@ -189,7 +192,11 @@ describe("the workflow conductor skill", () => {
 
 	it("does not take a question the user turned down for a refusal or a skip", () => {
 		expect(body).toMatch(/A permission question the user turns down is not a refusal by the gate/);
-		expect(body).toMatch(/never write a `skipped` line for it/);
+		expect(body).toMatch(
+			/If they do, go on as after a gate that passed \(the `started` line, `gate: passed`\)/,
+		);
+		expect(body).toMatch(/never write `skipped` for it, in the log or the artifact/);
+		expect(body).toMatch(/If one is missing, treat it as a gate that refused/);
 	});
 
 	it("runs no gate for a member the user asked to bypass", () => {

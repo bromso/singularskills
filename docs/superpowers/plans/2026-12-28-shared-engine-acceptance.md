@@ -51,3 +51,15 @@ Once each on 2026-12-28, two runs per arm, sonnet as judge, no Bash, $5.09 toget
 - `research-create` is the first paid result where the skill does better than plain Claude. In the pilot's second eval it never started. Two runs per arm is little, and the judge gives no reasons, so which criterion plain Claude failed is not known.
 - Without Bash the evidence script could not run, so this says nothing about the script's checks. The case's `allowed_tools` changed in this branch; that may be why the skill started, but it was not tested separately.
 - In `workflow`, one of the four scored criteria is the pack's own run log, which plain Claude cannot pass. On the other three it passed one in one run and all three in the other.
+
+## After the review (Task 10)
+
+Two more sessions of two turns each, plugin, default permissions, $2.57. The first turn ends with a question to the user, whose answer takes the script's permission away.
+
+| Session | Script after the answer | Refused, script | Result |
+| --- | --- | --- | --- |
+| `/research-create checkout`, then "an opportunity solution tree, please" | skill invoked again, 3 runs | 0 | written and checked |
+| `/workflow design`, then the project name | skill invoked again, 7 runs | 0 | first phase written, stopped for approval |
+
+- What was refused in these sessions, three times in all, were compound shell commands on the project's own files and log.
+- Not tried in a real setting: Google Drive (its folder layout was rebuilt), Windows (the error was simulated), and an agent without `CLAUDE_SKILL_DIR`.

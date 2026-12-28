@@ -39,7 +39,9 @@ dir=$(cd "$own/../$name" 2>/dev/null && pwd) && [ -f "$dir/SKILL.md" ] ||
 file=${2:-SKILL.md}
 case $file in
 gate)
-	[ -n "${3:-}" ] || die "usage: member.sh $name gate <project> [root]"
+	# Told apart from a gate that refuses: a name or root cut at a space it was not quoted for.
+	[ -n "${3:-}" ] && [ $# -le 4 ] || die "usage: member.sh $name gate <project> [\"root\"]"
+	[ -d "${4:-.}" ] || die "not a folder: $4"
 	if [ ! -f "$dir/scripts/gate.sh" ]; then
 		echo "$name has no gate"
 		exit 0

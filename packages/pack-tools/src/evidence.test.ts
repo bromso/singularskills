@@ -946,6 +946,43 @@ describe("show", () => {
 		expect(stderr).toContain("  trust-map, Trust map\n");
 	});
 
+	test("among a team's own templates the slug wins, then the title, then the new folder", () => {
+		const own = teamTemplate("personas", "Our people");
+		put(".singularskills/templates/research/personas.md", own);
+		put(
+			".singularskills/templates/research/buyer-types.md",
+			teamTemplate("buyer-types", "Buyer types", "aliases: [personas]\n"),
+		);
+		put(".singularskills/templates/a-old.md", teamTemplate("a-old", "Personas"));
+		expect(run("show", "Personas")).toEqual({
+			status: 0,
+			stdout: own,
+			stderr:
+				'"Personas" is also a name of templates/a-old.md, templates/research/buyer-types.md\n',
+		});
+		const newer = teamTemplate("newer", "Trust map");
+		put(".singularskills/templates/a-map.md", teamTemplate("a-map", "Trust map"));
+		put(".singularskills/templates/research/newer.md", newer);
+		expect(run("show", "trust map").stdout).toBe(newer);
+	});
+
+	test("an entry it cannot open stops neither show nor menu", () => {
+		mkdirSync(path.join(root, ".singularskills/templates/research/folder.md"), { recursive: true });
+		symlinkSync(
+			path.join(root, "gone"),
+			path.join(root, ".singularskills/templates/research/.#personas.md"),
+		);
+		const problem = "not checked: templates/research/folder.md: cannot be read\n";
+		expect(run("show", "personas")).toEqual({
+			status: 0,
+			stdout: pack("personas"),
+			stderr: problem,
+		});
+		const menu = run("menu", "shop");
+		expect(menu.status).toBe(0);
+		expect(menu.stdout).toContain(problem);
+	});
+
 	const names: Record<"same" | "different", [string, string][]> = JSON.parse(
 		readFileSync(path.join(import.meta.dirname, "__fixtures__/same-names.json"), "utf-8"),
 	);
@@ -1049,6 +1086,77 @@ describe("what the script refuses to read", () => {
 			});
 			expect(result.stderr, file).toBe(`cannot read: ${PRIVATE}\n`);
 		}
+	});
+
+	test("a private domain's linked folder, by its real place", () => {
+		put("dropbox/deals/acme/d.md", SECRET);
+		symlinkSync(path.join(root, "dropbox/deals"), path.join(root, "shop/.singularskills/legal"));
+		for (const file of [".singularskills/legal/acme/d.md", "../dropbox/deals/acme/d.md"]) {
+			expect(inShop(SCRIPT, "text", file), file).toEqual({
+				status: 1,
+				stdout: "",
+				stderr: "cannot read: legal is private: only its own skills read it\n",
+			});
+		}
+	});
+
+	test("a private domain's folder in letters the disk takes for the same", () => {
+		const file = ".singularskills/\u017fales/acme/deal.md";
+		if (!existsSync(path.join(root, "shop", file))) return;
+		expect(inShop(SCRIPT, "text", file).stderr).toBe(`cannot read: ${PRIVATE}\n`);
+	});
+
+	test("reads a shared folder of Google Drive, which is a link into a hidden one", () => {
+		put("Drive/.shortcut-targets-by-id/1AbC/Interviews/p1.txt", "Hello");
+		mkdirSync(path.join(root, "Drive/My Drive"));
+		symlinkSync(
+			"../.shortcut-targets-by-id/1AbC/Interviews",
+			path.join(root, "Drive/My Drive/Interviews"),
+		);
+		const file = "../Drive/My Drive/Interviews/p1.txt";
+		expect(inShop(SCRIPT, "text", file)).toEqual({ status: 0, stdout: "Hello\n", stderr: "" });
+		put("Drive/.shortcut-targets-by-id/1AbC/.ssh/key", "x");
+		const key = "../Drive/.shortcut-targets-by-id/1AbC/.ssh/key";
+		expect(inShop(SCRIPT, "text", key).stderr).toBe(`cannot read: ${HIDDEN}\n`);
+	});
+
+	test("reads its own files when the project lies in a hidden folder, however it is spelled", () => {
+		put("repo/.claude/worktrees/x/study/a.txt", "Hello");
+		put("home/.sign-in.json", "{}");
+		symlinkSync(path.join(root, "repo"), path.join(root, "linkrepo"));
+		const cwd = path.join(root, "repo/.claude/worktrees/x");
+		symlinkSync(path.join(root, "home/.sign-in.json"), path.join(cwd, "study/s.json"));
+		const text = (file: string) =>
+			spawnSync("python3", [SCRIPT, "text", file], { cwd, encoding: "utf-8" });
+		const linked = path.join(root, "linkrepo/.claude/worktrees/x/study");
+		expect(text("study/a.txt").stdout).toBe("Hello\n");
+		expect(text(path.join(linked, "a.txt")).stdout).toBe("Hello\n");
+		expect(text(path.join(linked, "s.json")).stderr).toBe(`cannot read: ${HIDDEN}\n`);
+	});
+
+	test("a source on another Windows drive is read and listed", () => {
+		// There, relpath raises between two drives.
+		const code = [
+			"import os, runpy, sys",
+			"def relpath(*_): raise ValueError('path is on mount D:, start on mount C:')",
+			"os.path.relpath = relpath",
+			"sys.argv = sys.argv[1:]",
+			"runpy.run_path(sys.argv[0], run_name='__main__')",
+		].join("\n");
+		put("d/p1.txt", "Hello");
+		const file = path.join(root, "d/p1.txt");
+		expect(python("-c", code, SCRIPT, "text", file)).toMatchObject({
+			stdout: "Hello\n",
+			status: 0,
+		});
+		const listed = python("-c", code, SCRIPT, "files", "shop", file);
+		expect(listed.stdout).toMatch(/^new\t–\t[0-9a-f]{64}\t.*\/d\/p1\.txt\n$/);
+	});
+
+	test("files gives a hidden file its own state and no checksum", () => {
+		put("home/.notes/i.txt", "Hello");
+		const { stdout } = inShop(SCRIPT, "files", "x", "../home/.notes/i.txt");
+		expect(stdout).toMatch(/^hidden\t–\t–\t/);
 	});
 
 	test("a private domain's file of another project", () => {

@@ -59,39 +59,65 @@ def load_domain():
 # --- What it refuses to read -----------------------------------------------------------------
 
 STORE = ".singularskills"
+# Google Drive shows a shared folder through a link into the second of these.
+NOT_HIDDEN = (STORE, ".shortcut-targets-by-id")
 
 
 class Private(Unreadable):
     """A file of another domain that keeps its files to itself."""
 
 
+class Hidden(Unreadable):
+    """A file where programs keep sign-ins and settings."""
+
+
+def plain(name):
+    """`name` as a disk that ignores case and letter forms may take it."""
+    return unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", name).casefold())
+
+
+def lies_in(path, folder):
+    """Whether `path` is `folder` or below it, asking the disk, so that spelling does not matter."""
+    try:
+        target = os.stat(folder)
+    except OSError:
+        return False
+    while True:
+        try:
+            if os.path.samestat(os.stat(path), target):
+                return True
+        except OSError:
+            pass  # A file or folder that is not there; the one above it may be.
+        parent = os.path.dirname(path)
+        if parent == path:
+            return False
+        path = parent
+
+
 def refuse_private(path, options):
     """Raises Private when `path`, as given or as resolved, lies in another private domain."""
-    private = set(options.private) - {options.domain["domain"]}
     given, real = os.path.abspath(path), os.path.realpath(path)
-    domains = []
+    named = set()
     for whole in (given, real):
-        parts = whole.lower().split(os.sep)
-        domains += [domain for folder, domain in zip(parts, parts[1:]) if folder == STORE]
-    for root in (".", options.root):
-        # The store itself may be a link to a folder with another name.
-        store = os.path.realpath(os.path.join(root, STORE))
-        domains.append(os.path.relpath(real, store).lower().split(os.sep)[0])
-    for domain in domains:
-        if domain in private:
+        parts = [plain(part) for part in whole.split(os.sep)]
+        named.update(domain for folder, domain in zip(parts, parts[1:]) if folder == STORE)
+    for domain in options.private:
+        if domain == options.domain["domain"]:
+            continue
+        # The store, or the domain's folder in it, may be a link to a folder with another name.
+        folders = [os.path.join(root, STORE, domain) for root in (".", options.root)]
+        if domain in named or any(lies_in(real, folder) for folder in folders):
             raise Private("%s is private: only its own skills read it" % domain)
 
 
 def refuse(path, options):
-    """Raises Unreadable for what no source may be: a private domain's file, or a hidden one
-    outside the folder this runs in, where programs keep sign-ins and settings."""
+    """Raises Private or Hidden for what no source may be: a private domain's file, or a hidden
+    one outside the folder this runs in."""
     refuse_private(path, options)
-    here = os.path.realpath(".")
     for whole in (os.path.abspath(path), os.path.realpath(path)):
-        if whole.startswith((os.path.abspath(".") + os.sep, here + os.sep)):
-            continue
-        if any(part.startswith(".") and part.lower() != STORE for part in whole.split(os.sep)):
-            raise Unreadable("it is hidden, or in a hidden folder, outside this project")
+        parts = [part for part in whole.split(os.sep) if part.startswith(".")]
+        if any(plain(part) not in NOT_HIDDEN for part in parts) and not lies_in(whole, "."):
+            raise Hidden("it is hidden, or in a hidden folder, outside this project")
 
 
 def read_source(path, options):
@@ -517,13 +543,15 @@ def load_entries(options):
     for folder in (["templates"] if domain == OLD_TEMPLATES else []) + ["templates/%s" % domain]:
         path = os.path.join(options.root, STORE, folder)
         for name in sorted(os.listdir(path)) if os.path.isdir(path) else []:
-            if not name.endswith(".md"):
+            if not name.endswith(".md") or name.startswith("."):
                 continue
             try:
                 entry = team_template(os.path.join(path, name), options.domain)
-                team[entry["slug"]] = entry
+                team[entry["slug"]] = dict(entry, file="%s/%s" % (folder, name))
             except ValueError as error:
                 problems.append("not checked: %s/%s: %s" % (folder, name, error))
+            except OSError:
+                problems.append("not checked: %s/%s: cannot be read" % (folder, name))
     for slug, entry in team.items():
         # The other names of the artefact it replaces still find it.
         entry["names"] += pack.pop(slug, {}).get("names", [])
@@ -574,7 +602,10 @@ def walk(root, paths):
 def shown(root, path):
     """`path` as sources.md writes it: from the project root when inside it, else absolute."""
     path = unicodedata.normalize("NFC", os.path.abspath(path))
-    relative = os.path.relpath(path, unicodedata.normalize("NFC", os.path.abspath(root)))
+    try:
+        relative = os.path.relpath(path, unicodedata.normalize("NFC", os.path.abspath(root)))
+    except ValueError:  # Another drive, on Windows.
+        return path
     return path if relative.startswith("..") else relative.replace(os.sep, "/")
 
 
@@ -595,6 +626,8 @@ def command_files(options):
             state = "unreadable"
         except Private:
             state = "private"
+        except Hidden:
+            state = "hidden"
         except Unreadable as error:
             state = "new" if error.agent_reads else "unreadable"
         if source and state == "new":
@@ -643,11 +676,20 @@ def command_show(options):
     entries, problems = load_entries(options)
     for problem in problems:
         print(problem, file=sys.stderr)
+    found = []
     for entry in entries.values():
         path = entry.get("path") or os.path.join(REFERENCES, "artefacts", entry["slug"] + ".md")
-        if same_name(asked) in map(same_name, entry["names"]) and os.path.isfile(path):
-            print(read_file(path), end="")
-            return 0
+        names = [same_name(name) for name in entry["names"]]
+        if same_name(asked) in names and os.path.isfile(path):
+            # The team's own first; of those its slug, its title, another name; the old folder last.
+            old = os.path.dirname(entry.get("file", "")) == "templates"
+            found.append((not entry.get("file"), min(names.index(same_name(asked)), 2), old, len(found), path, entry))
+    if found:
+        others = sorted(entry["file"] for *_, entry in sorted(found)[1:] if entry.get("file"))
+        if others:
+            print('"%s" is also a name of %s' % (asked, ", ".join(others)), file=sys.stderr)
+        print(read_file(sorted(found)[0][4]), end="")
+        return 0
     for row in parse_table(read_file(os.path.join(HERE, "artefact-index.md"))):
         if same_name(asked) in map(same_name, [row["slug"], row["title"]] + words(row["other names"])):
             print("%s is made by %s %s" % (row["title"], row["command"], row["slug"]), file=sys.stderr)

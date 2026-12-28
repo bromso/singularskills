@@ -16,7 +16,7 @@ Run from the repository root unless a directory is given.
 | `bun run evals [skill…]` | Run `claude plugin eval` (spends credits, capped by `EVALS_MAX_COST_USD`, default 10) |
 | `bun run check` / `bun run format` | Biome lint check / auto-format |
 | `bun run gen:gates` (in `packages/pack-tools`) | Regenerate `skills/*/scripts/gate.sh` from `workflows/` |
-| `bun run gen:artefacts` (in `packages/pack-tools`) | Regenerate the artefact catalogue and the docs gallery from the templates of `research-create` |
+| `bun run gen:artefacts` (in `packages/pack-tools`) | Check every `domain.json` and artefact template; regenerate each domain's catalogue and docs gallery, the index of all artefacts and the list of private domains |
 | `bun run gen:references` (in `packages/pack-tools`) | Copy the files of `references/` (a domain's own, `stacks/`, `memory/`, `evidence/`) into the skills that link them |
 | `bun run gen:adapters` (in `packages/pack-tools`) | Regenerate `adapters/` (Gemini command wrappers, `gates.json`, hook) |
 | `bun run gen:data` (in `apps/docs`) | Regenerate the docs site data from the pack |

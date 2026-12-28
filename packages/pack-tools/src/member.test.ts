@@ -115,6 +115,10 @@ describe("member.sh refuses", () => {
 		[["design-define-component", "/etc/passwd"], /not a file of design-define-component/],
 		[["design-define-component", "references/nope.md"], /has no file references\/nope\.md/],
 		[["design-define-component", "gate"], /usage: member\.sh design-define-component gate/],
+		// A project root or name cut at its spaces must not look like a gate that refuses.
+		[["design-define-component", "gate", "date", "picker", "."], /not a folder: picker|usage: /],
+		[["design-define-component", "gate", "date-picker", "/My", "Project"], /usage: /],
+		[["design-define-component", "gate", "date-picker", "/nope"], /not a folder: \/nope/],
 	])("%j", (args, reason) => {
 		const result = member(...args);
 		expect(result).toMatchObject({ status: 2, stdout: "" });
