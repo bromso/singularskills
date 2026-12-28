@@ -14,7 +14,7 @@ Generate a Non-Disclosure Agreement for "$ARGUMENTS". Produce a comprehensive ND
 
 > **Note:** AI-generated legal content does not constitute legal advice. Consult a qualified attorney.
 
-**Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"legal-nda","workflow":"legal","phase":1,"project":"<project>","event":"skipped","artifact":"01-draft.md","note":"<reason or \"none given\">"}`.
+**Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"legal-nda","workflow":"legal","phase":1,"project":"<project>","event":"skipped","artifact":"01-draft.md","note":"reason not logged"}`.
 
 ## Prerequisites
 
