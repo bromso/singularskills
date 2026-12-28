@@ -4,10 +4,11 @@
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
   evidence.py menu <project>              print which artefacts the evidence can support
+  evidence.py show <artefact>             print an artefact's template, the team's own first
   evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
-It reports; it never edits a file. What its domain declares is in ../domain.json.
+It reports; it never edits a file. It refuses files of other private domains. What its domain declares is in ../domain.json.
 """
 import argparse
 import csv
@@ -53,6 +54,50 @@ def bundled(path, kind):
 def load_domain():
     """What the domain declares: its name, kinds, groups and units (see domains.ts)."""
     return dict({"kinds": [], "groups": {}, "units": {}}, **bundled("domain.json", dict))
+
+
+# --- What it refuses to read -----------------------------------------------------------------
+
+STORE = ".singularskills"
+
+
+class Private(Unreadable):
+    """A file of another domain that keeps its files to itself."""
+
+
+def refuse_private(path, options):
+    """Raises Private when `path`, as given or as resolved, lies in another private domain."""
+    private = set(options.private) - {options.domain["domain"]}
+    given, real = os.path.abspath(path), os.path.realpath(path)
+    domains = []
+    for whole in (given, real):
+        parts = whole.lower().split(os.sep)
+        domains += [domain for folder, domain in zip(parts, parts[1:]) if folder == STORE]
+    for root in (".", options.root):
+        # The store itself may be a link to a folder with another name.
+        store = os.path.realpath(os.path.join(root, STORE))
+        domains.append(os.path.relpath(real, store).lower().split(os.sep)[0])
+    for domain in domains:
+        if domain in private:
+            raise Private("%s is private: only its own skills read it" % domain)
+
+
+def refuse(path, options):
+    """Raises Unreadable for what no source may be: a private domain's file, or a hidden one
+    outside the folder this runs in, where programs keep sign-ins and settings."""
+    refuse_private(path, options)
+    here = os.path.realpath(".")
+    for whole in (os.path.abspath(path), os.path.realpath(path)):
+        if whole.startswith((os.path.abspath(".") + os.sep, here + os.sep)):
+            continue
+        if any(part.startswith(".") and part.lower() != STORE for part in whole.split(os.sep)):
+            raise Unreadable("it is hidden, or in a hidden folder, outside this project")
+
+
+def read_source(path, options):
+    """`read_text` of a file the user named."""
+    refuse(path, options)
+    return read_text(path)
 
 
 # --- Reading the evidence --------------------------------------------------------------------
@@ -178,6 +223,12 @@ def source_texts(report, options, source):
     """The source's text ready for matching, or None (reported) when it cannot be compared."""
     number = source["source"]
     path = os.path.join(options.root, source["path"]) if source["path"] else None
+    try:
+        if path:
+            refuse(path, options)
+    except Unreadable as error:
+        report.add("not checked", "%s: quotes not compared (%s)" % (number, error))
+        return None
     if not path or not os.path.isfile(path):
         report.add("not checked", "%s cannot be found" % number)
         return None
@@ -403,6 +454,7 @@ def load_catalogue(path):
         {
             "slug": row["slug"],
             "title": row["title"],
+            "names": [row["slug"], row["title"]] + words(row.get("aliases", "")),
             "group": row["group"],
             "any": words(row["needs one of"]),
             "all": words(row["needs all of"]),
@@ -417,7 +469,7 @@ def team_template(path, domain):
     lines = read_file(path).splitlines()
     if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
         raise ValueError("no frontmatter")
-    entry = {"any": [], "all": [], "safer": {}}
+    entry = {"any": [], "all": [], "safer": {}, "aliases": [], "path": path}
     parent = items = None
     for line in lines[1:]:
         if line.strip() == "---":
@@ -435,6 +487,8 @@ def team_template(path, domain):
             parent = key
             if key in ("slug", "title", "group"):
                 entry[key] = value
+            elif key == "aliases":
+                entry[key] = items = [name.strip("\"'") for name in words(value.strip("[]"))]
         elif parent == "needs" and key in ("any", "all"):
             entry[key] = items = words(value.strip("[]"))
         elif parent == "safer-from" and key in domain["units"] and value.isdigit():
@@ -448,7 +502,37 @@ def team_template(path, domain):
     for kind in entry["any"] + entry["all"]:
         if kind not in domain["kinds"]:
             raise ValueError('unknown kind "%s"' % kind)
+    entry["names"] = [entry["slug"], entry["title"]] + entry["aliases"]
     return entry
+
+
+# Where research kept a team's templates before each domain had a folder of its own.
+OLD_TEMPLATES = "research"
+
+
+def load_entries(options):
+    """The artefacts by slug, the team's own first and in place of the pack's; and what is wrong."""
+    pack = {entry["slug"]: entry for entry in load_catalogue(options.catalogue)}
+    team, problems, domain = {}, [], options.domain["domain"]
+    for folder in (["templates"] if domain == OLD_TEMPLATES else []) + ["templates/%s" % domain]:
+        path = os.path.join(options.root, STORE, folder)
+        for name in sorted(os.listdir(path)) if os.path.isdir(path) else []:
+            if not name.endswith(".md"):
+                continue
+            try:
+                entry = team_template(os.path.join(path, name), options.domain)
+                team[entry["slug"]] = entry
+            except ValueError as error:
+                problems.append("not checked: %s/%s: %s" % (folder, name, error))
+    for slug, entry in team.items():
+        # The other names of the artefact it replaces still find it.
+        entry["names"] += pack.pop(slug, {}).get("names", [])
+    return dict(team, **pack), problems
+
+
+def same_name(name):
+    """`name` as two names are compared. MUST agree with `sameName` in artefacts.ts."""
+    return re.sub(r"[\s-]+", " ", unicodedata.normalize("NFC", name).lower()).strip()
 
 
 def status_of(entry, kinds, have, units):
@@ -504,13 +588,16 @@ def command_files(options):
         )
         state, digest = "new", NONE
         try:
+            refuse(path, options)
             digest = sha256(path)
             read_text(path)
         except OSError:
             state = "unreadable"
+        except Private:
+            state = "private"
         except Unreadable as error:
             state = "new" if error.agent_reads else "unreadable"
-        if source and state != "unreadable":
+        if source and state == "new":
             state = "known" if source.get("sha-256") == digest else "changed"
         print("\t".join([state, source["source"] if source else NONE, digest, name]))
     return 0
@@ -518,7 +605,7 @@ def command_files(options):
 
 def command_text(options):
     try:
-        print(read_text(os.path.join(options.root, options.file)))
+        print(read_source(os.path.join(options.root, options.file), options))
     except Unreadable as error:
         print("cannot read: %s" % error, file=sys.stderr)
         return 1
@@ -526,17 +613,7 @@ def command_text(options):
 
 
 def command_menu(options):
-    entries = {entry["slug"]: entry for entry in load_catalogue(options.catalogue)}
-    problems = []
-    team = os.path.join(options.root, ".singularskills", "templates")
-    for name in sorted(os.listdir(team)) if os.path.isdir(team) else []:
-        if not name.endswith(".md"):
-            continue
-        try:
-            entry = team_template(os.path.join(team, name), options.domain)
-            entries[entry["slug"]] = entry
-        except ValueError as error:
-            problems.append("not checked: templates/%s: %s" % (name, error))
+    entries, problems = load_entries(options)
     read = [s for s in load_sources(project_folder(options)) if s.get("status") == "read"]
     people, answers = set(), 0
     for source in read:
@@ -559,6 +636,26 @@ def command_menu(options):
     for problem in problems:
         print(problem)
     return 0
+
+
+def command_show(options):
+    asked = " ".join(options.artefact)
+    entries, problems = load_entries(options)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    for entry in entries.values():
+        path = entry.get("path") or os.path.join(REFERENCES, "artefacts", entry["slug"] + ".md")
+        if same_name(asked) in map(same_name, entry["names"]) and os.path.isfile(path):
+            print(read_file(path), end="")
+            return 0
+    for row in parse_table(read_file(os.path.join(HERE, "artefact-index.md"))):
+        if same_name(asked) in map(same_name, [row["slug"], row["title"]] + words(row["other names"])):
+            print("%s is made by %s %s" % (row["title"], row["command"], row["slug"]), file=sys.stderr)
+            return 1
+    print('no artefact is called "%s"; there are:' % asked, file=sys.stderr)
+    for entry in entries.values():
+        print("  " + ", ".join(dict.fromkeys(entry["names"])), file=sys.stderr)
+    return 1
 
 
 def command_check(options):
@@ -586,7 +683,7 @@ def command_check(options):
 
 
 def project_folder(options):
-    return os.path.join(options.root, ".singularskills", options.domain["domain"], options.project)
+    return os.path.join(options.root, STORE, options.domain["domain"], options.project)
 
 
 def main(arguments):
@@ -601,18 +698,31 @@ def main(arguments):
     text.set_defaults(run=command_text)
     menu = commands.add_parser("menu")
     menu.add_argument("project")
-    menu.add_argument("--catalogue", default=os.path.join(REFERENCES, "artefact-catalogue.md"))
+    catalogue = os.path.join(REFERENCES, "artefact-catalogue.md")
+    menu.add_argument("--catalogue", default=catalogue)
     menu.set_defaults(run=command_menu)
+    show = commands.add_parser("show")
+    show.add_argument("artefact", nargs="+")
+    show.set_defaults(run=command_show, catalogue=catalogue)
     check = commands.add_parser("check")
     check.add_argument("project")
     check.set_defaults(run=command_check)
     for command in commands.choices.values():
         command.add_argument("--root", default=".")
     options = parser.parse_args(arguments)
+    project = getattr(options, "project", None)
+    if project is not None and (project.strip() in ("", ".", "..") or re.search(r"[\\/]", project)):
+        print("not a project name: %s" % project, file=sys.stderr)
+        return 2
     try:
         options.domain = load_domain()
         options.private = bundled(os.path.join("evidence", "private-domains.json"), list)
+        if project is not None:
+            refuse_private(project_folder(options), options)
         return options.run(options)
+    except Private as error:
+        print("cannot read: %s" % error, file=sys.stderr)
+        return 2
     except (BadTable, Incomplete) as error:
         print(error, file=sys.stderr)
         return 2

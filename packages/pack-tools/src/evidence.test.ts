@@ -1,11 +1,13 @@
 import { spawnSync } from "node:child_process";
 import {
 	cpSync,
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	readdirSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -122,6 +124,9 @@ describe("the bundled script", () => {
 			stdout: "0 errors, 0 out of date, 0 not checked\n",
 			stderr: "",
 		});
+		expect(python(script, "menu", "acme").stdout).toBe(
+			'Ready     summary\nnot checked: templates/legal/persona.md: unknown kind "interview"\n',
+		);
 		expect(run("check", "acme").status).toBe(2);
 		rmSync(skillOf(script), { recursive: true });
 	});
@@ -874,5 +879,274 @@ describe("the recorded checkout study", () => {
 		const study = path.join(REPO, "evals/research-create/fixtures/study");
 		cpSync(study, path.join(root, "study"), { recursive: true });
 		expect(run(...args.split(" "))).toEqual(golden[args]);
+	});
+});
+
+/** A team template for `show` and the menu, with `extra` frontmatter lines. */
+const teamTemplate = (slug: string, title: string, extra = "") =>
+	`---\nslug: ${slug}\ntitle: ${title}\n${extra}group: understand\nneeds:\n  any: [interview]\n---\n\nOurs: ${slug}\n`;
+
+describe("show", () => {
+	const pack = (slug: string) =>
+		readFileSync(
+			path.join(REPO, `skills/research-create/references/artefacts/${slug}.md`),
+			"utf-8",
+		);
+
+	test.each([
+		["personas", "personas"],
+		["Personas", "personas"],
+		["user personas", "personas"],
+		["journey-map", "user-journey-map"],
+	])("%s prints the pack's template", (name, slug) => {
+		const template = { status: 0, stdout: pack(slug), stderr: "" };
+		expect(run("show", name)).toEqual(template);
+		expect(run("show", ...name.split(" "))).toEqual(template);
+	});
+
+	test.each([
+		["the same slug", "personas", "Our people", ""],
+		["the same title", "our-people", "Personas", ""],
+		["the same other name", "our-people", "Our people", "aliases: [Personas]\n"],
+		["another name in a list", "our-people", "Our people", "aliases:\n  - Personas\n"],
+	])("the team's own template with %s wins", (_name, slug, title, extra) => {
+		const content = teamTemplate(slug, title, extra);
+		put(`.singularskills/templates/research/${slug}.md`, content);
+		expect(run("show", "personas")).toEqual({ status: 0, stdout: content, stderr: "" });
+	});
+
+	test("a team template is found by the other names of the one it replaces", () => {
+		const content = teamTemplate("personas", "Our people");
+		put(".singularskills/templates/personas.md", content);
+		expect(run("show", "user-personas").stdout).toBe(content);
+	});
+
+	test("an artefact made elsewhere names its command", () => {
+		const script = assemble("research");
+		writeFileSync(
+			path.join(path.dirname(script), "artefact-index.md"),
+			"| Slug | Title | Other names | Command |\n| --- | --- | --- | --- |\n| raci-matrix | RACI matrix | RACI, who does what | /project-management-create |\n",
+		);
+		for (const name of ["raci", "RACI-matrix", "who does what"]) {
+			expect(python(script, "show", name)).toEqual({
+				status: 1,
+				stdout: "",
+				stderr: "RACI matrix is made by /project-management-create raci-matrix\n",
+			});
+		}
+		rmSync(skillOf(script), { recursive: true });
+	});
+
+	test("an unknown name lists all there are", () => {
+		put(".singularskills/templates/research/trust-map.md", teamTemplate("trust-map", "Trust map"));
+		const { status, stdout, stderr } = run("show", "horoscope");
+		expect({ status, stdout }).toEqual({ status: 1, stdout: "" });
+		expect(stderr).toContain('no artefact is called "horoscope"; there are:\n');
+		expect(stderr).toContain("  personas, Personas, persona, user personas, proto-personas\n");
+		expect(stderr).toContain("  trust-map, Trust map\n");
+	});
+
+	const names: Record<"same" | "different", [string, string][]> = JSON.parse(
+		readFileSync(path.join(import.meta.dirname, "__fixtures__/same-names.json"), "utf-8"),
+	);
+	test.each(names.same)("%j is found as %j", (title, name) => {
+		const content = teamTemplate("ours", title);
+		put(".singularskills/templates/research/ours.md", content);
+		expect(run("show", name).stdout).toBe(content);
+	});
+	test.each(names.different)("%j is not found as %j", (title, name) => {
+		const content = teamTemplate("ours", title);
+		put(".singularskills/templates/research/ours.md", content);
+		expect(run("show", name).stdout).not.toBe(content);
+	});
+});
+
+describe("a team's templates per domain", () => {
+	test("templates/research/ gives the same menu, and wins over the old folder", () => {
+		put(".singularskills/templates/personas.md", teamTemplate("personas", "Our people"));
+		const old = run("menu", "shop").stdout;
+		expect(old).toContain("Our people (needs");
+		rmSync(path.join(root, ".singularskills"), { recursive: true });
+		put(".singularskills/templates/research/personas.md", teamTemplate("personas", "Our people"));
+		expect(run("menu", "shop").stdout).toBe(old);
+		put(".singularskills/templates/personas.md", teamTemplate("personas", "Old people"));
+		expect(run("menu", "shop").stdout).toBe(old);
+	});
+
+	test("another domain never reads the old folder", () => {
+		const groups = { understand: "Understand" };
+		const script = assemble("legal", {
+			domain: "legal",
+			git: "private",
+			kinds: ["interview"],
+			groups,
+		});
+		put(".singularskills/templates/personas.md", teamTemplate("personas", "Our people"));
+		expect(python(script, "menu", "acme").stdout).toBe("");
+		put(".singularskills/templates/legal/term.md", teamTemplate("term", "Term sheet"));
+		expect(python(script, "menu", "acme").stdout).toContain("Term sheet");
+		rmSync(skillOf(script), { recursive: true });
+	});
+});
+
+describe("what the script refuses to read", () => {
+	const SECRET = "The discount limit is 23 percent.";
+	const PRIVATE = "sales is private: only its own skills read it";
+	const HIDDEN = "it is hidden, or in a hidden folder, outside this project";
+	const ignoresCase = () => {
+		put("Case.txt", "x");
+		return readdirSync(root).length > 0 && existsSync(path.join(root, "cASE.txt"));
+	};
+
+	/** The project in `shop/`, beside other folders; commands run in `shop/`. */
+	const inShop = (script: string, ...args: string[]) => {
+		const result = spawnSync("python3", [script, ...args], {
+			cwd: path.join(root, "shop"),
+			encoding: "utf-8",
+		});
+		return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+	};
+	beforeEach(() => {
+		put("shop/.singularskills/sales/acme/deal.md", SECRET);
+		put("shop/study/a.txt", "Hello");
+	});
+
+	test.each([
+		["as it is", ".singularskills/sales/acme/deal.md"],
+		["through ../", "study/../.singularskills/sales/acme/deal.md"],
+		["from outside", "../shop/.singularskills/sales/acme/deal.md"],
+	])("a private domain's file, %s", (_name, file) => {
+		const refused = { status: 1, stdout: "", stderr: `cannot read: ${PRIVATE}\n` };
+		expect(inShop(SCRIPT, "text", file)).toEqual(refused);
+		const absolute = path.join(root, "shop", file);
+		expect(inShop(SCRIPT, "text", absolute, "--root", root)).toEqual(refused);
+	});
+
+	test("a private domain's file, in capitals", () => {
+		if (!ignoresCase()) return;
+		for (const file of [
+			".singularskills/Sales/acme/deal.md",
+			".SingularSkills/sales/acme/deal.md",
+		]) {
+			expect(inShop(SCRIPT, "text", file).stderr).toBe(`cannot read: ${PRIVATE}\n`);
+		}
+	});
+
+	test("a private domain's file, through links", () => {
+		symlinkSync(
+			path.join(root, "shop/.singularskills/sales/acme/deal.md"),
+			path.join(root, "shop/study/link.md"),
+		);
+		expect(inShop(SCRIPT, "text", "study/link.md").stderr).toBe(`cannot read: ${PRIVATE}\n`);
+		put("store/sales/acme/deal.md", SECRET);
+		mkdirSync(path.join(root, "linked"));
+		symlinkSync(path.join(root, "store"), path.join(root, "linked/.singularskills"));
+		for (const file of [".singularskills/sales/acme/deal.md", "../store/sales/acme/deal.md"]) {
+			const args = [SCRIPT, "text", file];
+			const result = spawnSync("python3", args, {
+				cwd: path.join(root, "linked"),
+				encoding: "utf-8",
+			});
+			expect(result.stderr, file).toBe(`cannot read: ${PRIVATE}\n`);
+		}
+	});
+
+	test("a private domain's file of another project", () => {
+		put("other/.singularskills/sales/acme/deal.md", SECRET);
+		const file = "../other/.singularskills/sales/acme/deal.md";
+		expect(inShop(SCRIPT, "text", file).stderr).toBe(`cannot read: ${PRIVATE}\n`);
+	});
+
+	test("a hidden folder or file outside this project, whatever --root says", () => {
+		put("home/.docker/config.json", '{"auths":"token"}');
+		put("home/.sign-in.json", '{"auths":"token"}');
+		symlinkSync(path.join(root, "home/.sign-in.json"), path.join(root, "shop/study/s.json"));
+		const refused = { status: 1, stdout: "", stderr: `cannot read: ${HIDDEN}\n` };
+		for (const file of ["../home/.docker/config.json", "../home/.sign-in.json", "study/s.json"]) {
+			expect(inShop(SCRIPT, "text", file), file).toEqual(refused);
+		}
+		const home = path.join(root, "home");
+		expect(inShop(SCRIPT, "text", ".docker/config.json", "--root", home)).toEqual(refused);
+	});
+
+	test.each([
+		".singularskills/marketing/acme/01-strategy.md",
+		".singularskills/templates/sales/x.md",
+		"study/sales/notes.txt",
+		".notes/today.md",
+		"../other/study/a.txt",
+		"../other/.singularskills/research/acme/01-discover.md",
+	])("still reads %s", (file) => {
+		put(path.join("shop", file), "Hello");
+		expect(inShop(SCRIPT, "text", file)).toEqual({ status: 0, stdout: "Hello\n", stderr: "" });
+	});
+
+	test("a private domain reads its own folder", () => {
+		const script = assemble("sales", { domain: "sales", git: "private" });
+		const own = inShop(script, "text", ".singularskills/sales/acme/deal.md");
+		expect(own.stdout).toBe(`${SECRET}\n`);
+		rmSync(skillOf(script), { recursive: true });
+	});
+
+	test("files gives a private file its own state and no checksum", () => {
+		put("shop/study/b.mov", "x");
+		const { stdout } = inShop(SCRIPT, "files", "x", ".singularskills/sales", "study");
+		const rows = stdout.trim().split("\n");
+		expect(rows[0]).toBe("private\t–\t–\t.singularskills/sales/acme/deal.md");
+		expect(rows.slice(1).map((row) => row.split("\t")[0])).toEqual(["new", "unreadable"]);
+	});
+
+	test("check compares no quote with a private source, and says so", () => {
+		const evidence = "shop/.singularskills/research/x/evidence";
+		const digest = sha("shop/.singularskills/sales/acme/deal.md");
+		put(
+			`${evidence}/sources.md`,
+			`| Source | Kind | File | Date | People | Sample | Status | SHA-256 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| S01 | desk | .singularskills/sales/acme/deal.md | – | – | – | read | ${digest} |\n`,
+		);
+		put(
+			`${evidence}/findings/S01.md`,
+			"| Finding | Status | Participant | Type | Text |\n| --- | --- | --- | --- | --- |\n| F001 | current | – | quote | Something else entirely |\n",
+		);
+		expect(inShop(SCRIPT, "check", "x")).toEqual({
+			status: 0,
+			stdout: `not checked: S01: quotes not compared (${PRIVATE})\n0 errors, 0 out of date, 1 not checked\n`,
+			stderr: "",
+		});
+	});
+
+	test.each(["../sales/acme", "a/b", "a\\b", "..", ".", ""])("%j is not a project name", (name) => {
+		for (const args of [
+			["menu", name],
+			["check", name],
+			["files", name, "study"],
+		]) {
+			expect(inShop(SCRIPT, ...args)).toEqual({
+				status: 2,
+				stdout: "",
+				stderr: `not a project name: ${name}\n`,
+			});
+		}
+	});
+
+	test("a project that is a link into a private folder", () => {
+		mkdirSync(path.join(root, "shop/.singularskills/research"));
+		symlinkSync(
+			path.join(root, "shop/.singularskills/sales/acme"),
+			path.join(root, "shop/.singularskills/research/x"),
+		);
+		for (const command of ["menu", "check"]) {
+			expect(inShop(SCRIPT, command, "x")).toEqual({
+				status: 2,
+				stdout: "",
+				stderr: `cannot read: ${PRIVATE}\n`,
+			});
+		}
+	});
+});
+
+describe("skills that list projects", () => {
+	test.each(["singular-status", "singular-report"])("%s skips the team's templates", (skill) => {
+		const body = readFileSync(path.join(REPO, "skills", skill, "SKILL.md"), "utf-8");
+		expect(body).toMatch(/\(skip `templates\/`/);
 	});
 });
