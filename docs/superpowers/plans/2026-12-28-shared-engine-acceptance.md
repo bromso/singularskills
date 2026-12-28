@@ -37,4 +37,17 @@ Six sessions with Claude Code 2.1.358, as a plugin, default permissions, $3.71 b
 - In the first personas session Claude had the team's template and still asked to read the pack's. The skill now says that the team's replaces it.
 - A plain request costs one question to start the skill, as designed: it was allowed beforehand here.
 - Other shell commands still ask, such as a script Claude writes itself to count a survey.
-- In two of three personas sessions the old file was overwritten before it was archived, and Claude wrote it back from what it had read; once because the move itself was refused. This was so before this change too. The skill now says to look and move first, and what to do when the move is refused. That last sentence has not been tried in a session.
+- In two of three personas sessions the old file was overwritten before it was archived, and Claude wrote it back from what it had read; once because the move itself was refused. The instruction was no clearer before this change; whether it happened then was not tried. The skill now says to look and move first, and what to do when the move is refused. That last sentence has not been tried in a session.
+
+## Paid evals (Task 10)
+
+Once each on 2026-12-28, two runs per arm, sonnet as judge, no Bash, $5.09 together. Not rerun.
+
+| Case | With the pack | Without | Skill started | Cost |
+| --- | --- | --- | --- | --- |
+| `workflow` | 1.0 | 0.5 | 2 of 2 | $2.99 |
+| `research-create` | 1.0 | 0 | 2 of 2 | $2.10 |
+
+- `research-create` is the first paid result where the skill does better than plain Claude. In the pilot's second eval it never started. Two runs per arm is little, and the judge gives no reasons, so which criterion plain Claude failed is not known.
+- Without Bash the evidence script could not run, so this says nothing about the script's checks. The case's `allowed_tools` changed in this branch; that may be why the skill started, but it was not tested separately.
+- In `workflow`, one of the four scored criteria is the pack's own run log, which plain Claude cannot pass. On the other three it passed one in one run and all three in the other.
