@@ -1,12 +1,52 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const SCRIPT = path.join(REPO, "references/research/evidence.py");
+
+/** A skill of `domain` as it is bundled, in a folder whose name holds a space; returns its script. */
+function assemble(domain: string, domainJson?: object): string {
+	const references = path.join(
+		mkdtempSync(path.join(tmpdir(), "pack-tools-skill-")),
+		"a skill/references",
+	);
+	cpSync(path.join(REPO, "references/evidence"), path.join(references, "evidence"), {
+		recursive: true,
+		filter: (file) => !file.includes("__pycache__"),
+	});
+	if (domainJson) {
+		writeFileSync(path.join(references, "domain.json"), JSON.stringify(domainJson));
+		writeFileSync(path.join(references, "artefact-catalogue.md"), CATALOGUE_HEAD);
+	} else {
+		for (const file of ["domain.json", "artefact-catalogue.md"]) {
+			cpSync(path.join(REPO, "references", domain, file), path.join(references, file));
+		}
+		const templates = `skills/${domain}-create/references/artefacts`;
+		cpSync(path.join(REPO, templates), path.join(references, "artefacts"), { recursive: true });
+	}
+	return path.join(references, "evidence/evidence.py");
+}
+const CATALOGUE_HEAD =
+	"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n";
+/** The folder `assemble` made for the skill of `script`. */
+const skillOf = (script: string) => path.resolve(script, "../../../..");
+
+let SCRIPT: string;
+beforeAll(() => {
+	SCRIPT = assemble("research");
+});
+afterAll(() => rmSync(skillOf(SCRIPT), { recursive: true, force: true }));
 
 let root: string;
 beforeEach(() => {
@@ -36,12 +76,79 @@ function putZip(file: string, entries: Record<string, string>): void {
 	rmSync(path.join(root, "entries.json"));
 }
 
-test("runs on Python 3.9", () => {
+test.each(["evidence.py", "reading.py"])("%s runs on Python 3.9", (file) => {
 	const code =
 		"import ast,sys; ast.parse(open(sys.argv[1],encoding='utf-8').read(), feature_version=(3, 9))";
-	const result = python("-c", code, SCRIPT);
+	const result = python("-c", code, path.join(path.dirname(SCRIPT), file));
 	expect(result.stderr).toBe("");
 	expect(result.status).toBe(0);
+});
+
+describe("the bundled script", () => {
+	test("leaves nothing behind in the skill", () => {
+		put("a.txt", "Hello");
+		const files = () => readdirSync(skillOf(SCRIPT), { recursive: true }).sort();
+		const before = files();
+		expect(run("text", "a.txt").stdout).toBe("Hello\n");
+		expect(files()).toEqual(before);
+	});
+
+	test("works for a domain it has never seen", () => {
+		const script = assemble("legal", {
+			domain: "legal",
+			git: "private",
+			kinds: ["contract"],
+			groups: { review: "Review" },
+		});
+		put("acme.txt", "The term is two years.");
+		const [, , digest] = python(script, "files", "acme", "acme.txt").stdout.split("\t");
+		put(
+			".singularskills/legal/acme/evidence/sources.md",
+			`| Source | Kind | File | Date | People | Sample | Status | SHA-256 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| S01 | contract | acme.txt | – | – | – | read | ${digest} |\n`,
+		);
+		put(
+			".singularskills/legal/acme/evidence/findings/S01.md",
+			"| Finding | Status | Participant | Type | Text |\n| --- | --- | --- | --- | --- |\n| F001 | current | – | quote | The term is two years |\n",
+		);
+		const template = (file: string, kind: string) =>
+			put(
+				`.singularskills/templates/legal/${file}.md`,
+				`---\nslug: ${file}\ntitle: ${file}\ngroup: review\nneeds:\n  any: [${kind}]\n---\n`,
+			);
+		template("summary", "contract");
+		template("persona", "interview");
+		expect(python(script, "check", "acme")).toEqual({
+			status: 0,
+			stdout: "0 errors, 0 out of date, 0 not checked\n",
+			stderr: "",
+		});
+		expect(run("check", "acme").status).toBe(2);
+		rmSync(skillOf(script), { recursive: true });
+	});
+
+	test.each([
+		["domain.json", "missing", "FileNotFoundError"],
+		["domain.json", "[]", "TypeError"],
+		["evidence/private-domains.json", "missing", "FileNotFoundError"],
+		["evidence/private-domains.json", "{", "JSONDecodeError"],
+	])("says so when %s is %s", (file, content, error) => {
+		const script = assemble("research");
+		const target = path.join(path.dirname(script), "..", file);
+		if (content === "missing") rmSync(target);
+		else writeFileSync(target, content);
+		put("a.txt", "Hello");
+		for (const args of [
+			["text", "a.txt"],
+			["files", "x", "a.txt"],
+		]) {
+			const result = python(script, ...args);
+			expect(result.status).toBe(2);
+			expect(result.stdout).toBe("");
+			expect(result.stderr).toMatch(/^cannot read .*\.json \(\w+\)\n$/);
+			expect(result.stderr).toContain(`${path.basename(file)} (${error})`);
+		}
+		rmSync(skillOf(script), { recursive: true });
+	});
 });
 
 describe("text", () => {

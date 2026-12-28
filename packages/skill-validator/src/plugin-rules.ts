@@ -650,11 +650,12 @@ function checkSkillRefExists(parsed: ParsedSkill, ctx: PackContext): ValidationI
 
 const REFERENCE = /^references\/(.+)$/;
 /**
- * Reference folders shared by every domain (`references/stacks/`, `references/memory/`): a link
+ * Reference folders shared by every domain (`references/stacks/`, `references/memory/`,
+ * `references/evidence/`): a link
  * under them resolves to the pack's own folder, not the skill's domain. MUST match
  * `SHARED_PREFIXES` in packages/pack-tools/src/references.ts.
  */
-export const SHARED_PREFIXES = ["stacks/", "memory/"];
+export const SHARED_PREFIXES = ["stacks/", "memory/", "evidence/"];
 
 function referenceExists(file: string, ctx: PackContext): boolean {
 	const dirPrefix = file.endsWith("/") ? file : `${file}/`;

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SHARED_PREFIXES as VALIDATOR_SHARED_PREFIXES } from "@singularskills/skill-validator";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
 	SHARED_PREFIXES,
@@ -44,13 +45,16 @@ describe("referenceLinks", () => {
 });
 
 describe("shared reference prefixes", () => {
-	test("a stacks/ or memory/ link resolves to the shared folder, not the domain's", () => {
+	test("a stacks/, memory/ or evidence/ link resolves to the shared folder, not the domain's", () => {
 		expect(canonical("development", "stacks/bun-react-ts.md")).toBe(
 			"references/stacks/bun-react-ts.md",
 		);
 		expect(canonical("design", "memory/trail.md")).toBe("references/memory/trail.md");
 		expect(canonical("design", "wcag-criteria.md")).toBe("references/design/wcag-criteria.md");
-		expect(SHARED_PREFIXES).toEqual(["stacks/", "memory/"]);
+		expect(canonical("research", "evidence/evidence.py")).toBe("references/evidence/evidence.py");
+		expect(canonical("research", "domain.json")).toBe("references/research/domain.json");
+		expect(SHARED_PREFIXES).toEqual(["stacks/", "memory/", "evidence/"]);
+		expect(SHARED_PREFIXES).toEqual(VALIDATOR_SHARED_PREFIXES);
 	});
 
 	test("gen-references copies a shared profile into a consuming skill of any domain", () => {
@@ -65,6 +69,19 @@ describe("shared reference prefixes", () => {
 });
 
 describe("genReferences", () => {
+	test("a folder link copies its files, but never what Python left behind", () => {
+		write("references/evidence/evidence.py", "print(1)\n");
+		write("references/evidence/reading.py", "X = 1\n");
+		write("references/evidence/__pycache__/reading.cpython-314.pyc", "x");
+		skill("legal-create", "Run the script in `references/evidence/`.");
+		const expected = ["evidence.py", "reading.py"].map(
+			(file) => `skills/legal-create/references/evidence/${file}`,
+		);
+		expect(genReferences(root, { check: false })).toEqual(expected);
+		expect(exists("skills/legal-create/references/evidence/__pycache__")).toBe(false);
+		expect(genReferences(root, { check: true })).toEqual([]);
+	});
+
 	test("copies canonical files into consumers and reports drift with --check", () => {
 		write("references/design/template.md", "# Template\n");
 		write("references/design/unused.md", "# Unused\n");
@@ -136,6 +153,29 @@ describe("genReferences", () => {
 describe("the real pack", () => {
 	test("is in sync with references/ and workflows/", () => {
 		expect(genReferences(repoRoot, { check: true })).toEqual([]);
+	});
+
+	test("a skill with the evidence script has all it reads beside it, and no old copy", () => {
+		const skills = listSkills(path.join(repoRoot, "skills"));
+		const has = (name: string, file: string) =>
+			existsSync(path.join(repoRoot, "skills", name, "references", file));
+		expect(skills.filter(({ name }) => has(name, "evidence.py"))).toEqual([]);
+		const users = skills.filter(({ name }) => has(name, "evidence/evidence.py"));
+		expect(users.map(({ name }) => name)).toEqual(
+			expect.arrayContaining(["research-collect", "research-create"]),
+		);
+		for (const { name, domain } of users) {
+			const own = path.join(repoRoot, "skills", name, "references/domain.json");
+			expect(JSON.parse(readFileSync(own, "utf-8")).domain, name).toBe(domain);
+			for (const file of [
+				"artefact-catalogue.md",
+				"evidence/reading.py",
+				"evidence/artefact-index.md",
+				"evidence/private-domains.json",
+			]) {
+				expect(has(name, file), `${name}: ${file}`).toBe(true);
+			}
+		}
 	});
 
 	test("every references/ link in every skill resolves inside that skill, with no ../ links", () => {

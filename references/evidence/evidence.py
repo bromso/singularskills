@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads study files and checks research evidence. Standard library only, no network.
+"""Reads a project's files and checks its evidence. Standard library only, no network.
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
@@ -7,193 +7,52 @@
   evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
-It reports; it never edits a file.
+It reports; it never edits a file. What its domain declares is in ../domain.json.
 """
 import argparse
 import csv
-import hashlib
 import json
 import os
 import re
 import sys
 import unicodedata
-import zipfile
-import zlib
-import xml.etree.ElementTree as ElementTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The skill's references/: domain.json, artefact-catalogue.md and, in a create skill, artefacts/.
+REFERENCES = os.path.dirname(HERE)
+sys.dont_write_bytecode = True  # Leave no __pycache__ in the installed skill.
+sys.path.insert(0, HERE)
+from reading import (  # noqa: E402
+    DATE_OR_TIME, EMAIL, PARTICLES, PHONE, QUOTE_MARKS, Unreadable,
+    decode, forms, name_hit, quote_in, read_file, read_text, sha256, squeeze,
+)
 
 NONE = "–"
-PLAIN = {".txt", ".md", ".csv", ".tsv", ".json", ".vtt", ".srt"}
-# Formats the agent opens itself: this script cannot check quotes from them.
-AGENT_READS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".html", ".htm"}
-
-
-class Unreadable(Exception):
-    """A file this script cannot turn into text; `agent_reads` when the agent can."""
-
-    def __init__(self, reason, agent_reads=False):
-        super().__init__(reason)
-        self.agent_reads = agent_reads
 
 
 class BadTable(Exception):
     """An evidence file without the columns this script reads."""
 
 
-# --- Reading files ---------------------------------------------------------------------------
+class Incomplete(Exception):
+    """This copy of the script lacks a file it is bundled with."""
 
 
-def decode(data):
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16", errors="replace")
+def bundled(path, kind):
+    """The JSON file at `path` below the skill's references/, a `kind`; raises Incomplete."""
+    path = os.path.join(REFERENCES, path)
     try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return data.decode("cp1252", errors="replace")
+        value = json.loads(read_file(path))
+        if not isinstance(value, kind):
+            raise TypeError
+        return value
+    except (OSError, ValueError, TypeError) as error:
+        raise Incomplete("cannot read %s (%s)" % (path, type(error).__name__))
 
 
-def local(element):
-    return element.tag.rsplit("}", 1)[-1]
-
-
-def docx_text(archive):
-    lines = []
-    for paragraph in ElementTree.fromstring(archive.read("word/document.xml")).iter():
-        if local(paragraph) != "p":
-            continue
-        parts = []
-        for node in paragraph.iter():
-            if local(node) == "t":
-                parts.append(node.text or "")
-            elif local(node) in ("tab", "br"):
-                parts.append(" ")
-        lines.append("".join(parts))
-    return "\n".join(lines)
-
-
-def all_text(element):
-    return "".join(node.text or "" for node in element.iter() if local(node) == "t")
-
-
-def column(reference):
-    """The zero-based column of a cell reference such as `C2`."""
-    number = 0
-    for letter in re.match(r"[A-Z]*", reference).group():
-        number = number * 26 + ord(letter) - 64
-    return number - 1
-
-
-def xlsx_text(archive):
-    names = archive.namelist()
-    shared = []
-    if "xl/sharedStrings.xml" in names:
-        table = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
-        shared = [all_text(item) for item in table if local(item) == "si"]
-    sheets = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
-    lines = []
-    for name in sorted(sheets, key=lambda n: int(re.search(r"\d+", n).group())):
-        for row in ElementTree.fromstring(archive.read(name)).iter():
-            if local(row) != "row":
-                continue
-            cells = []
-            for cell in row:
-                at = column(cell.get("r", ""))
-                while len(cells) < at:
-                    cells.append("")
-                value = next((n.text or "" for n in cell if local(n) == "v"), "")
-                if cell.get("t") == "s" and value:
-                    value = shared[int(value)]
-                elif cell.get("t") == "inlineStr":
-                    value = all_text(cell)
-                cells.append(value)
-            lines.append("\t".join(cells))
-    return "\n".join(lines)
-
-
-def read_text(path):
-    """The readable text of `path`; raises Unreadable with the reason when there is none."""
-    extension = os.path.splitext(path)[1].lower()
-    if not os.path.isfile(path):
-        raise Unreadable("the file does not exist")
-    if extension in AGENT_READS:
-        raise Unreadable("open it with the agent's own reader", agent_reads=True)
-    if extension not in PLAIN and extension not in (".docx", ".xlsx"):
-        raise Unreadable("%s files hold no text" % (extension or "such"))
-    try:
-        if extension in PLAIN:
-            with open(path, "rb") as handle:
-                text = decode(handle.read())
-        else:
-            with zipfile.ZipFile(path) as archive:
-                text = docx_text(archive) if extension == ".docx" else xlsx_text(archive)
-    except (OSError, KeyError, ValueError, IndexError, zipfile.BadZipFile, zlib.error) as error:
-        raise Unreadable("the file is damaged or locked (%s)" % type(error).__name__)
-    except ElementTree.ParseError:
-        raise Unreadable("the file is damaged or locked (ParseError)")
-    if not text.strip():
-        raise Unreadable("the file is empty")
-    return text
-
-
-CUE_TIME = re.compile(r"^\s*(\d+:)?\d{1,2}:\d{2}[.,]\d{3}\s*-->.*$")
-CUE_RANGE = re.compile(r"^\s*\[[\d:.,]+\s*-->\s*[\d:.,]+\]")
-SPEAKER = re.compile(r"^\s*[^\s:][^:\n]{0,30}:\s+")
-STAMP = re.compile(r"[\[(]?\b\d{1,2}:\d{2}(:\d{2})?\b[\])]?")
-QUOTE_MARKS = {ord(c): '"' for c in "“”„«»"}
-QUOTE_MARKS.update({ord(c): "'" for c in "‘’‚"})
-
-
-def squeeze(text):
-    """Case, quotation-mark style, letter composition, emphasis and white space made equal."""
-    text = unicodedata.normalize("NFKC", text).translate(QUOTE_MARKS)
-    text = re.sub(r"\*+|__", "", text)
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
-def normalise(text, stamps=False):
-    """`squeeze`, after dropping subtitle cues, speaker labels and, unless `stamps`, times."""
-    kept = []
-    lines = text.splitlines()
-    for number, line in enumerate(lines):
-        following = lines[number + 1] if number + 1 < len(lines) else ""
-        # The line above a cue's times is its number or name.
-        if CUE_TIME.match(line) or CUE_TIME.match(following) or re.match(r"^\s*(WEBVTT.*|\d+)\s*$", line):
-            continue
-        line = CUE_RANGE.sub("", re.sub(r"</?v[^>]*>", "", line))
-        if not stamps:
-            line = STAMP.sub(" ", line)
-        kept.append(SPEAKER.sub("", line))
-    return squeeze("\n".join(kept))
-
-
-def strings_in(value):
-    """Every string inside parsed JSON."""
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, (list, dict)):
-        for item in value.values() if isinstance(value, dict) else value:
-            yield from strings_in(item)
-
-
-def forms(path, text):
-    """The ways a quote may stand in a source: each is searched."""
-    extension = os.path.splitext(path)[1].lower()
-    found = [normalise(text), normalise(text, stamps=True), squeeze(text)]
-    if extension in (".csv", ".tsv"):
-        found.append(squeeze(text.replace('""', '"')))
-    elif extension == ".json":
-        try:
-            found.append(squeeze("\n".join(strings_in(json.loads(text)))))
-        except ValueError:
-            pass
-    return found
-
-
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def load_domain():
+    """What the domain declares: its name, kinds, groups and units (see domains.ts)."""
+    return dict({"kinds": [], "groups": {}, "units": {}}, **bundled("domain.json", dict))
 
 
 # --- Reading the evidence --------------------------------------------------------------------
@@ -219,11 +78,6 @@ def parse_table(markdown):
             values += [NONE] * (len(header) - len(values))
             rows.append(dict(zip(header, values), line=number))
     return rows
-
-
-def read_file(path):
-    with open(path, "rb") as handle:
-        return decode(handle.read())
 
 
 def read_csv(path):
@@ -263,24 +117,6 @@ def load_sources(project_dir):
 
 # --- Checks ----------------------------------------------------------------------------------
 
-PLACEHOLDER = re.compile(r"<[^\W\d_][\w -]*>")
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(?<![\w.,])\+?\(?\d[\d ()-]{7,}\d(?!\w)")
-DATE_OR_TIME = re.compile(
-    r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b"
-    r"|\b20\d{6}([-_ T]?\d{6})?\b|\b(19|20)\d{2}([ ,]+(19|20)\d{2})+\b"
-)
-# Small words inside surnames; alone they are not a name.
-PARTICLES = set("van von der den del della dos das des die ter ten the and och bin ibn abu".split())
-# Names that are also everyday words: pointed out, not called an error.
-COMMON_WORDS = set(
-    "angel april art august bill brown carol chance chase dawn dean drew faith frank grace "
-    "grant green hope hunter iris ivy jack joy june king lane long mark mason may miles olive "
-    "page pat price ray rich rob rose ruby sky star stone summer sue victor wade white will "
-    "wood young".split()
-)
-
-
 class Report:
     def __init__(self):
         self.lines = {"error": [], "out of date": [], "not checked": []}
@@ -299,15 +135,6 @@ class Report:
         return 1 if counts[0] else 0
 
 
-def quote_in(quote, texts):
-    """Whether `quote` is word for word in one of `texts`; a placeholder spans at most 60 characters."""
-    pieces = [re.escape(squeeze(piece)) for piece in PLACEHOLDER.split(quote)]
-    body = r"\s?.{0,60}?\s?".join(pieces)
-    # Not cut inside a word: "I can" is not in "I can't".
-    pattern = re.compile(r"(?<!\w)%s(?!'?\w)" % body, re.DOTALL)
-    return any(pattern.search(text) for text in texts)
-
-
 def participants(row):
     return set(re.findall(r"\bP\d+\b", row.get("people", "")))
 
@@ -324,19 +151,6 @@ def load_people(project_dir):
         if names:
             people.append((row.get("participant") or "?", names))
     return people
-
-
-def name_hit(name, line, any_case):
-    """None, "sure" or "maybe": whether `line` holds `name`, also with a genitive s."""
-    pattern = r"(?<![^\W_])%s(?:'?s)?(?![^\W_])" % re.escape(name)
-    hits = [match.group() for match in re.finditer(pattern, line, re.IGNORECASE)]
-    if not hits:
-        return None
-    whole = " " in name or any_case
-    if whole or any(hit[0].isupper() for hit in hits):
-        return "maybe" if name.lower() in COMMON_WORDS else "sure"
-    # In lower case it is more often a word (berg, will) than a name.
-    return None if name.lower() in COMMON_WORDS else "maybe"
 
 
 def check_personal(report, project_dir, path, people):
@@ -579,14 +393,6 @@ def text_files(folder, skip):
 
 # --- The menu --------------------------------------------------------------------------------
 
-KINDS = ("interview", "usability", "diary", "survey", "metrics", "support", "desk", "internal")
-GROUPS = ("before", "understand", "map", "decide")
-UNITS = {
-    "participants": ("participant", "participants"),
-    "answers": ("answer", "answers"),
-    "kinds": ("kind of source", "kinds of source"),
-}
-
 
 def words(value):
     return [word.strip() for word in value.split(",") if word.strip() and word.strip() != NONE]
@@ -606,7 +412,7 @@ def load_catalogue(path):
     ]
 
 
-def team_template(path):
+def team_template(path, domain):
     """A team's own template, read as catalogue entry; raises ValueError with what is wrong."""
     lines = read_file(path).splitlines()
     if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
@@ -631,21 +437,21 @@ def team_template(path):
                 entry[key] = value
         elif parent == "needs" and key in ("any", "all"):
             entry[key] = items = words(value.strip("[]"))
-        elif parent == "safer-from" and key in UNITS and value.isdigit():
+        elif parent == "safer-from" and key in domain["units"] and value.isdigit():
             entry["safer"][key] = int(value)
     if entry.get("slug") != os.path.splitext(os.path.basename(path))[0]:
         raise ValueError("slug is not the file name")
     if not entry.get("title"):
         raise ValueError("no title")
-    if entry.get("group") not in GROUPS:
+    if entry.get("group") not in domain["groups"]:
         raise ValueError('unknown group "%s"' % entry.get("group", ""))
     for kind in entry["any"] + entry["all"]:
-        if kind not in KINDS:
+        if kind not in domain["kinds"]:
             raise ValueError('unknown kind "%s"' % kind)
     return entry
 
 
-def status_of(entry, kinds, have):
+def status_of(entry, kinds, have, units):
     """(status, why) of one artefact, from the kinds and counts the evidence holds."""
     if not entry["any"] and not entry["all"]:
         return "Any time", ""
@@ -658,7 +464,7 @@ def status_of(entry, kinds, have):
     if missing:
         return "Not yet", "; ".join(missing)
     short = [
-        "%d %s; %d or more is safer" % (have[key], UNITS[key][have[key] != 1], least)
+        "%d %s; %d or more is safer" % (have[key], units[key][have[key] != 1], least)
         for key, least in entry["safer"].items()
         if have[key] < least
     ]
@@ -727,7 +533,7 @@ def command_menu(options):
         if not name.endswith(".md"):
             continue
         try:
-            entry = team_template(os.path.join(team, name))
+            entry = team_template(os.path.join(team, name), options.domain)
             entries[entry["slug"]] = entry
         except ValueError as error:
             problems.append("not checked: templates/%s: %s" % (name, error))
@@ -740,9 +546,10 @@ def command_menu(options):
             answers = max(answers, int(re.sub(r"\D", "", counted.group(1))))
     kinds = {source.get("kind") for source in read}
     have = {"participants": len(people), "answers": answers, "kinds": len(kinds)}
+    groups = list(options.domain["groups"])
     lines = {"Ready": [], "Thin": [], "Not yet": [], "Any time": []}
-    for entry in sorted(entries.values(), key=lambda e: (GROUPS.index(e["group"]), e["title"].lower())):
-        status, why = status_of(entry, kinds, have)
+    for entry in sorted(entries.values(), key=lambda e: (groups.index(e["group"]), e["title"].lower())):
+        status, why = status_of(entry, kinds, have, options.domain["units"])
         lines[status].append("%s (%s)" % (entry["title"], why) if why else entry["title"])
     for status, titles in lines.items():
         if status in ("Ready", "Any time"):
@@ -779,7 +586,7 @@ def command_check(options):
 
 
 def project_folder(options):
-    return os.path.join(options.root, ".singularskills", "research", options.project)
+    return os.path.join(options.root, ".singularskills", options.domain["domain"], options.project)
 
 
 def main(arguments):
@@ -794,8 +601,7 @@ def main(arguments):
     text.set_defaults(run=command_text)
     menu = commands.add_parser("menu")
     menu.add_argument("project")
-    here = os.path.dirname(os.path.abspath(__file__))
-    menu.add_argument("--catalogue", default=os.path.join(here, "artefact-catalogue.md"))
+    menu.add_argument("--catalogue", default=os.path.join(REFERENCES, "artefact-catalogue.md"))
     menu.set_defaults(run=command_menu)
     check = commands.add_parser("check")
     check.add_argument("project")
@@ -804,8 +610,10 @@ def main(arguments):
         command.add_argument("--root", default=".")
     options = parser.parse_args(arguments)
     try:
+        options.domain = load_domain()
+        options.private = bundled(os.path.join("evidence", "private-domains.json"), list)
         return options.run(options)
-    except BadTable as error:
+    except (BadTable, Incomplete) as error:
         print(error, file=sys.stderr)
         return 2
 

@@ -449,12 +449,17 @@ describe("reference-resolvable", () => {
 		expect(issues[0].message).toContain("skills/development-plan/references/wcag-criteria.md");
 	});
 
-	it("resolves a stacks/ or memory/ link to the shared folder, whatever the skill's domain", () => {
+	it("resolves a stacks/, memory/ or evidence/ link to the shared folder, whatever the skill's domain", () => {
 		const shared: PackContext = {
 			...ctx,
-			referenceFiles: [...ctx.referenceFiles, "references/stacks/bun-react-ts.md"],
+			referenceFiles: [
+				...ctx.referenceFiles,
+				"references/stacks/bun-react-ts.md",
+				"references/evidence/evidence.py",
+			],
 		};
-		const body = "Read `references/stacks/bun-react-ts.md` and `references/memory/missing.md`.";
+		const body =
+			"Read `references/stacks/bun-react-ts.md` and `references/memory/missing.md`; run the script in `references/evidence/`.";
 		const parsed = parseSkill(
 			`${fm("development-plan")}${body}`,
 			"/r/skills/development-plan/SKILL.md",

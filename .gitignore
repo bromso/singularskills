@@ -6,3 +6,4 @@ dist/
 .superpowers/
 evals-results/
 evals/results/
+__pycache__/

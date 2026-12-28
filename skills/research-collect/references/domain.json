@@ -1,0 +1,16 @@
+{
+	"domain": "research",
+	"git": "evidence",
+	"kinds": ["interview", "usability", "diary", "survey", "metrics", "support", "desk", "internal"],
+	"groups": {
+		"before": "Before you have data",
+		"understand": "Understand what you have",
+		"map": "Map how things fit",
+		"decide": "Decide what to do"
+	},
+	"units": {
+		"participants": ["participant", "participants"],
+		"answers": ["answer", "answers"],
+		"kinds": ["kind of source", "kinds of source"]
+	}
+}
