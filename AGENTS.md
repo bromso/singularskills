@@ -95,6 +95,19 @@ Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites wit
 
 `gen:artefacts` checks these files and writes the private domains to `references/evidence/private-domains.json`. The evidence script refuses to read another private domain's folder, and any hidden file outside the project it runs in.
 
+## Private domains
+
+A domain whose `domain.json` says `"git": "private"` keeps its files to itself. That one key drives everything below; no list is kept by hand:
+
+- The **Recall** step of every first-phase skill names the other private folders and opens nothing in them (`fix-skill-text`).
+- A `skipped` line in a private domain says `reason not logged` instead of asking for the reason (`fix-args`).
+- `singular-report`, `singular-status`, the `workflow` conductor, `run-log.md`, `references/memory/trail.md` and the docs' Storage page carry the list between `private:start` and `private:end` markers, written by `gen:private`. The sentences around it are written by hand.
+- `check-private`, part of `check:pack`, rejects any skill, reference or script that names another domain's private folder. It cannot see prose, a `<folder>` placeholder or `../sales/`, so do not write those either. Let the user name the file.
+
+An exception needs an entry with a reason in `ALLOWED_PRIVATE_READS` (`packages/pack-tools/src/private.ts`), per skill, and the folder in the domain's `CROSS_DOMAIN_READS` (`packages/skill-validator/src/plugin-rules.ts`). The two lists must agree; a test compares them. Today there is one: `ai-ship` lists the names of the compliance files.
+
+These are instructions to an agent, not a lock: only `evidence.py` refuses to open a file.
+
 ## Artefact templates
 
 The research domain pairs two commands with many templates: `research-collect` turns a user's files into numbered evidence, and `research-create` makes an artefact from it with the template of that name. `references/evidence/evidence.py` with `reading.py` (standard library only, Python 3.9 or later) reads the files, prints the menu and the templates, and checks quotes, citations, counts and names. It knows its domain from the `domain.json` beside it. Both skills bundle a copy, and their `allowed-tools` lets Claude Code run it without a permission question until the user's next message, after which the skill has to be invoked again; that works only while the text and the rule name the same command, which a test checks.

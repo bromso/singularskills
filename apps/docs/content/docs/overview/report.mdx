@@ -7,7 +7,7 @@ kind: utility
 
 ## Purpose
 
-The Report skill reads all artifacts across all domains and generates a comprehensive cross-domain summary — progress, findings, readiness, and recommended next steps.
+The Report skill reads the artifacts of every domain that is not [private](/docs/overview/storage#private-folders) and generates a comprehensive cross-domain summary — progress, findings, readiness, and recommended next steps.
 
 ## Usage
 
@@ -19,12 +19,16 @@ Or for a specific focus:
 ## What It Does
 
 <Steps>
-<Step>Scans all domain artifacts in `.singularskills/`</Step>
+<Step>Scans the artifacts in `.singularskills/`, leaving the private folders out and naming them</Step>
 <Step>Extracts key findings from each domain's latest artifacts</Step>
 <Step>Identifies cross-domain connections and alignment</Step>
 <Step>Assesses overall project readiness</Step>
 <Step>Writes the report to `.singularskills/reports/`</Step>
 </Steps>
+
+## Private Folders
+
+A report is made to be shared, so prices, contract terms and views about people stay out of it. To include a private folder, name it: "include legal". "Everything" is not enough. A report that includes one is marked internal and goes to `.singularskills/reports/internal/`, which git ignores.
 
 ## Report Sections
 
@@ -47,5 +51,5 @@ The report checks alignment between domains:
 ## Output
 
 <Output>
-Report saved to `.singularskills/reports/<date>-project-report.md`.
+Report saved to `.singularskills/reports/<project>-report.md`, or `<date>-project-report.md` for all projects. An internal one goes to `.singularskills/reports/internal/`.
 </Output>

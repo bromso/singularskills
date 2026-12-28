@@ -290,3 +290,40 @@ describe("the skills that used to read a private folder", () => {
 		}
 	});
 });
+
+describe("the documentation of private folders", () => {
+	const docs = "apps/docs/content/docs";
+	const link = "/docs/overview/storage#private-folders";
+
+	test("no storage page of a private domain invites other domains in, and each says it is private", () => {
+		for (const domain of ["compliance", "leadership", "legal", "sales", "security", "support"]) {
+			const page = shipped(`${docs}/${domain}/storage.mdx`);
+			expect(page, domain).not.toMatch(/artifacts from other domains/);
+			expect(page, domain).toContain(link);
+		}
+	});
+
+	test("no page says that another domain reads a private domain's file", () => {
+		expect(shipped(`${docs}/overview/artifacts.mdx`)).not.toMatch(/\*\*Legal\*\* `/);
+		for (const domain of ["legal", "leadership", "support"]) {
+			expect(shipped(`${docs}/${domain}/artifacts.mdx`), domain).not.toMatch(
+				/^- \*\*(Marketing|Development|Accessibility|Project Management|Coaching)\*\*.* (reads?|references|starts from) /m,
+			);
+		}
+		for (const page of ["ai/index", "ai/define", "analytics/index", "analytics/questions"]) {
+			expect(shipped(`${docs}/${page}.mdx`), page).not.toMatch(
+				/(support|finance)\W.*artifacts (inform|for)/i,
+			);
+		}
+	});
+
+	test("README and AGENTS.md explain it once and point to the source", () => {
+		expect(shipped("README.md")).toMatch(
+			/Some domains are private[^\n]*overview\/storage#private-folders/,
+		);
+		const section = /## Private domains[\s\S]*?(?=\n## )/.exec(shipped("AGENTS.md"))?.[0] ?? "";
+		for (const text of ["gen:private", "`ALLOWED_PRIVATE_READS`", "`CROSS_DOMAIN_READS`"]) {
+			expect(section).toContain(text);
+		}
+	});
+});

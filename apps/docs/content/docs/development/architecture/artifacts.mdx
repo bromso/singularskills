@@ -41,10 +41,6 @@ All artifacts are Markdown files with structured sections. They are designed to 
 
 ## Gitignore
 
-The `.singularskills/design/` directory is typically gitignored since artifacts are project-specific working files. Add it to your `.gitignore`:
+Commit `.singularskills/design/` with your project: it records what each phase decided, and the gates read it. [Storage](/docs/overview/storage#private-folders) lists the folders to think about before you commit them.
 
-```
-.singularskills/design/
-```
-
-The Biome config already ignores `.singularskills/design/` for linting and formatting.
+The Biome config ignores `.singularskills/design/` for linting and formatting.

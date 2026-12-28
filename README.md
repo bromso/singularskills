@@ -48,7 +48,7 @@ codex plugin add singularskills@singularskills
 
 **GitHub Copilot CLI and Gemini CLI:** use the universal installer. For Gemini command wrappers (`/design-empathize` and the rest), also copy `adapters/gemini/commands/*.toml` into `.gemini/commands/` (project) or `~/.gemini/commands/` (user).
 
-Workflow artifacts are written to `.singularskills/<domain>/<project>/` in your project. That folder is meant to be committed: it is the record of what each phase produced, and the gates read it.
+Workflow artifacts are written to `.singularskills/<domain>/<project>/` in your project. That folder is meant to be committed: it is the record of what each phase produced, and the gates read it. Some domains are private, such as legal and sales: other domains do not read their files, and you decide whether to commit them. [Storage](https://bromso.github.io/singularskills/docs/overview/storage#private-folders) lists them.
 
 Then try a skill (the Claude Code and Gemini CLI command form; other agents pick skills up by name or description):
 
