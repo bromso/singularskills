@@ -45,17 +45,19 @@ describe("EU AI Act", () => {
 });
 
 describe("California", () => {
-	test.each(["compliance-ccpa", "legal-ccpa-compliance"])("%s has both dated thresholds", (name) => {
-		expect(skillBody(name)).toContain("$26,625,000");
-		expect(skillBody(name)).toContain("$28,488,750 from 1 January 2027");
-		expect(skillBody(name)).not.toMatch(/\$25( million|M)/);
-		expect(skillBody(name)).not.toMatch(/households(,| or|\/)\s?(or )?devices/);
-	});
+	test.each(["compliance-ccpa", "legal-ccpa-compliance"])(
+		"%s has both dated thresholds",
+		(name) => {
+			expect(skillBody(name)).toContain("$26,625,000");
+			expect(skillBody(name)).toContain("$28,488,750 from 1 January 2027");
+			expect(skillBody(name)).not.toMatch(/\$25( million|M)/);
+			expect(skillBody(name)).not.toMatch(/households(,| or|\/)\s?(or )?devices/);
+		},
+	);
 });
 
 describe("standards", () => {
-	const DOMAINS =
-		"A&A AIS BCR CCC CEK DCS DSP GRC HRS IAM IPY I&S LOG SEF STA TVM UEM".split(" ");
+	const DOMAINS = "A&A AIS BCR CCC CEK DCS DSP GRC HRS IAM IPY I&S LOG SEF STA TVM UEM".split(" ");
 	test("CSA STAR scores the 17 domains of CCM v4.1", () => {
 		const body = skillBody("compliance-csa-star");
 		const codes = [...body.matchAll(/^ {3}- \*\*[^*]*\(([A-Z&]{3})[;)]/gm)].map((m) => m[1]);
@@ -73,5 +75,54 @@ describe("standards", () => {
 		["compliance-iso27018", "27018:2025"],
 	])("%s says that a newer edition exists", (name, edition) => {
 		expect(skillBody(name)).toContain(edition);
+	});
+});
+
+describe("breach deadlines", () => {
+	const table = () =>
+		readFileSync(path.join(repoRoot, "references/compliance/breach-deadlines.md"), "utf8");
+	const REGIMES = [
+		"GDPR",
+		"UK GDPR",
+		"NIS2",
+		"DORA",
+		"Cyber Resilience Act",
+		"HIPAA",
+		"FTC Safeguards Rule",
+		"SEC Form 8-K",
+		"SEC Regulation S-P",
+		"US banking",
+		"California",
+		"New York",
+		"Texas",
+		"Payment cards",
+		"Contracts",
+	];
+	test.each(REGIMES)("has a complete row for %s", (regime) => {
+		const row = table()
+			.split("\n")
+			.find((line) => line.startsWith(`| **${regime}**`));
+		expect(row, regime).toBeDefined();
+		const cells = (row as string)
+			.split("|")
+			.slice(1, -1)
+			.map((cell) => cell.trim());
+		expect(cells).toHaveLength(8);
+		expect(cells.every((cell) => cell !== "")).toBe(true);
+	});
+	test("a proposed change is not presented as law", () => {
+		expect(table()).toMatch(/96 hours[^\n]*not law/i);
+	});
+	test("no shipped file has the old starting points", () => {
+		const old = [
+			/varies 30-90 days/,
+			/GLBA — 36 hours/,
+			/Form 8-K, 4 business days for material/,
+			/Within 24 hours \|$/m,
+		];
+		const hits = shipped().flatMap((f) =>
+			old.filter((re) => re.test(f.text)).map((re) => `${f.file}: ${re}`),
+		);
+		expect(hits).toEqual([]);
 	});
 });

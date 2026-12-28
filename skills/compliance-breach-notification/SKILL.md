@@ -41,7 +41,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 
 3. **US state breach notification laws:**
    - Map notification requirements across all applicable states
-   - Assess state-specific timelines (varies 30-90 days; some states have specific deadlines: Colorado 30 days, Florida 30 days, Washington 30 days)
+   - Assess state-specific timelines (fixed limits run from 30 to 60 days; other states say "without unreasonable delay"; the start point differs)
    - Evaluate Attorney General notification thresholds per state (e.g., 500+ individuals in many states)
    - Review definition of "personal information" variations by state (some include login credentials, biometrics, health data)
    - Assess consumer reporting agency notification requirements (typically 1,000+ individuals)

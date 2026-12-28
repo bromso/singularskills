@@ -64,7 +64,8 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Assess records of processing activities
 
 7. **Breach notification (UK requirements):**
-   - Assess breach notification to ICO (72 hours)
+   - Assess breach notification to the Information Commission (formerly the Information Commissioner's Office, ICO): without undue delay and, where feasible, within 72 hours of becoming aware, unless a risk to individuals is unlikely; give reasons if later; information may follow in phases. Checked against the official sources on 2026-12-28.
+   - For providers of public electronic communications services only (telecoms, internet providers): assess the PECR reg. 5A duty to notify any personal data breach within 72 hours of becoming aware, where feasible, and affected subscribers without undue delay if they are likely to be adversely affected
    - Evaluate data subject notification procedures
    - Review breach severity assessment aligned with ICO guidance
    - Check breach register maintenance

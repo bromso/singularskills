@@ -52,8 +52,10 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 
 4. **Incident reporting readiness (Article 23):**
    - Assess capability to issue early warning within 24 hours of awareness
-   - Assess capability to submit incident notification within 72 hours
-   - Assess capability to deliver final report within 1 month
+   - Assess significance: the incident caused or can cause severe operational disruption or financial loss for the entity, or considerable damage to others (Art. 23(3)). DNS, TLD, cloud, data centre, CDN, managed (security) service, online marketplace, search engine, social network and trust service providers use the criteria of Implementing Regulation (EU) 2024/2690
+   - Assess capability to submit the incident notification (without undue delay and within 72 hours of becoming aware of the significant incident, not of the early warning; includes an initial assessment of severity and impact). Trust service providers: 24 hours when the incident affects their trust services. Checked against the official sources on 2026-12-28.
+   - Assess readiness to give an intermediate status report when the CSIRT or competent authority asks for one
+   - Assess capability to deliver the final report (no later than one month after submitting the 72-hour incident notification, with description, root cause, mitigation and any cross-border impact). If the incident is still ongoing then: a progress report at that time, and the final report within one month of handling the incident
    - Evaluate CSIRT communication channels and procedures
    - Test reporting workflow against scenario
 

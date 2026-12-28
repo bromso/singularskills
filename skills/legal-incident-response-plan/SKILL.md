@@ -71,8 +71,13 @@ Check that `.singularskills/legal/<project>/00-assess.md` exists. If it does not
 
 7. **Notification requirements by jurisdiction:**
    - **GDPR (EU):** 72 hours to supervisory authority (Article 33), without undue delay to individuals when high risk (Article 34)
-   - **US state breach notification laws:** varies 30-90 days depending on state (document requirements for each applicable state)
-   - **Sector-specific:** HIPAA — 60 days to HHS, individuals, and media (if 500+ affected); GLBA — 36 hours to primary federal regulator; PCI DSS — immediate to acquiring bank and card brands
+   - **US state breach notification laws:** fixed limits for telling individuals run from 30 days (for example California, New York, Florida) to 60 (for example Texas); other states say "without unreasonable delay". The start point differs, and the Attorney General may have to be told as well (document requirements for each state where affected residents live)
+   - **Sector-specific:**
+     - HIPAA — individuals: always, without unreasonable delay and within 60 calendar days of discovery; HHS: with the individual notices if 500 or more individuals, otherwise within 60 days after the end of the calendar year of discovery; media: within 60 calendar days if more than 500 residents of one state
+     - US banking organizations — primary federal regulator as soon as possible and no later than 36 hours after determining that a notification incident occurred
+     - Financial institutions under the FTC Safeguards Rule — the FTC within 30 days of discovery if at least 500 consumers' unencrypted information was acquired
+     - Payment cards — the acquiring bank immediately and the card brands within their own limits; PCI DSS gives no number
+   - For the current deadlines with their sources, or when a breach has already happened, use `/compliance-breach-notification`. The deadlines above were checked against the sources on 2026-12-28
    - **Other jurisdictions:** document notification requirements based on assessment context
    - Notification content requirements per jurisdiction
    - Attorney General notification requirements
