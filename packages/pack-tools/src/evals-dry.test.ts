@@ -214,10 +214,8 @@ describe("the research-create case", () => {
 	const read = (file: string) => readFileSync(path.join(repo, file), "utf-8");
 	const fixtures = "evals/research-create/fixtures";
 
-	it("gives runs the bundled personas template, which their sandbox cannot read in the pack", () => {
-		expect(read(`${fixtures}/.singularskills/templates/personas.md`)).toBe(
-			read("skills/research-create/references/artefacts/personas.md"),
-		);
+	it("gives runs only the study: a template in the workspace would teach the run without the pack", () => {
+		expect(readdirSync(path.join(repo, fixtures))).toEqual(["study"]);
 	});
 
 	it("shows the judge the transcripts the runs were given", () => {

@@ -80,7 +80,7 @@ To add an artefact, write `skills/research-create/references/artefacts/<slug>.md
 - `needs`: `any` and `all`, lists of evidence kinds; leave it out when no evidence is needed;
 - `safer-from`: the least number of `participants`, `answers` or `kinds` for a dependable result.
 
-Then, in `packages/pack-tools`, run `gen:artefacts` and `gen:references`; `check:pack` fails when the catalogue, its copies or the docs gallery are out of date. No new skill, command or docs page is needed. When `personas.md` changes, copy it to `evals/research-create/fixtures/.singularskills/templates/` too: a test compares them.
+Then, in `packages/pack-tools`, run `gen:artefacts` and `gen:references`; `check:pack` fails when the catalogue, its copies or the docs gallery are out of date. No new skill, command or docs page is needed.
 
 ## Figma
 

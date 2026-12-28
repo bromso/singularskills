@@ -48,6 +48,8 @@ function frontmatter(skill: SkillFile): Frontmatter {
  * `/<name>` in Claude Code, only for a skill the model may not start itself; undefined for the
  * rest. Claude Code lists every plugin skill as a command already, and a command of the same name
  * hides the skill: the Skill tool then returns the command's text instead of the skill's.
+ * The command does not stop the model from starting the skill; only a top-level
+ * `disable-model-invocation` in SKILL.md would, which the pack's frontmatter rule leaves out.
  */
 function claudeCommand(skill: SkillFile): string | undefined {
 	const { description, metadata } = frontmatter(skill);
