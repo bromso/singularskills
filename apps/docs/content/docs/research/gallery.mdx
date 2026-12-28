@@ -1,0 +1,82 @@
+---
+title: Artefact Gallery
+description: Every artefact the Create skill can make, what evidence it needs, and how to use your own template.
+kind: utility
+---
+
+Name any of these after your project, for example `/research-create checkout-study personas`. Common other names work too, such as "customer journey" or "HMW".
+
+**Needs** lists the kinds of material that have to be in the evidence. **Safer from** is the least that makes the result dependable: with less, the artefact is made but opens with a line that says what it rests on.
+
+{/* artefacts:start */}
+
+### Before you have data
+
+| Artefact | Name to type | Needs | Safer from |
+| --- | --- | --- | --- |
+| Discussion guide | `discussion-guide` | nothing | – |
+| Research plan | `research-plan` | nothing | – |
+
+### Understand what you have
+
+| Artefact | Name to type | Needs | Safer from |
+| --- | --- | --- | --- |
+| Affinity diagram | `affinity-diagram` | one of: interview, diary, usability, survey, support | – |
+| Empathy map | `empathy-map` | one of: interview, diary, usability | participants 3 |
+| Personas | `personas` | one of: interview, diary, usability | participants 5 |
+| Research readout | `research-readout` | one of: interview, diary, usability, survey, metrics, support | – |
+| Usability test findings | `usability-test-findings` | one of: usability | participants 5 |
+| UX metrics scorecard | `ux-metrics-scorecard` | one of: metrics, survey | kinds 2 |
+
+### Map how things fit
+
+| Artefact | Name to type | Needs | Safer from |
+| --- | --- | --- | --- |
+| User journey map | `user-journey-map` | one of: interview, diary, usability | participants 5 |
+
+### Decide what to do
+
+| Artefact | Name to type | Needs | Safer from |
+| --- | --- | --- | --- |
+| Opportunity solution tree | `opportunity-solution-tree` | one of: interview, diary, usability, survey, support | kinds 2 |
+| Problem statement and HMW | `problem-statement-hmw` | one of: interview, diary, usability, survey, support | participants 3 |
+| SWOT analysis | `swot-analysis` | one of: desk, internal | kinds 2 |
+
+{/* artefacts:end */}
+
+## Kinds of material
+
+| Kind | What it covers |
+|------|----------------|
+| `interview` | One-to-one or group conversations |
+| `usability` | Sessions where people tried to do a task |
+| `diary` | Notes people kept over time |
+| `survey` | Answers to a form |
+| `metrics` | Analytics, dashboards, spreadsheets of numbers |
+| `support` | Tickets, reviews, chat logs |
+| `desk` | Articles, reports, competitor material |
+| `internal` | Strategy, org charts, briefs, meeting notes |
+
+## Use your own template
+
+Put a file in `.singularskills/templates/` in your project. One with the same name as an artefact above replaces it; one with a new name is added to the menu.
+
+```markdown
+---
+slug: trust-map
+title: Trust map
+group: map
+needs:
+  any: [interview, diary]
+safer-from:
+  participants: 5
+---
+
+## What it is for
+## When to use something else
+## Sections
+## Rules
+## Common mistakes
+```
+
+`slug` equals the file name. `group` is `before`, `understand`, `map` or `decide`. Leave out `needs` for an artefact that takes no evidence, and `safer-from` when any amount will do.

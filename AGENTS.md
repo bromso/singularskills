@@ -9,6 +9,7 @@ skills/<domain>-<skill>/     # the pack, flat: SKILL.md, scripts/gate.sh (when g
 skills/workflow/             # the conductor skill: runs a workflow phase by phase
 workflows/<name>.yml         # one workflow: phases, member skills, artifact, requires
 references/<domain>/         # canonical reference docs shared by several skills of a domain
+skills/research-create/references/artefacts/  # artefact templates (see "Artefact templates")
 references/stacks/           # stack profiles (empty until project 2; see "Stack" below)
 evals/<skill>/               # claude plugin eval cases: prompt.md, graders/, fixtures, scaffold
 adapters/claude/             # generated: command wrappers, gates.json, gate-hook.sh, hooks.json
@@ -49,7 +50,7 @@ bun run check          # Biome (tabs, width 100)
 
 Inside `claude plugin eval` runs the sandbox denies reads of the plugin's own files: skills cannot open their `references/`, and the conductor uses the workflows block built into its SKILL.md instead of the workflow files. To be reported upstream; the conductor handoff acceptance record carries the issue link once filed.
 
-To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
+To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
 
 ## Stack
 
@@ -68,6 +69,18 @@ rules: Biome, tabs, width 100. Conventional commits. Never edit generated gates,
 ```
 
 Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites with a generated **Stack** step that reads the section, uses its commands exactly, reads the named profile bundled under their own `references/stacks/` for the rest, and runs `singular-detect` when there is no section. Every stack-aware skill links every profile in `references/stacks/` (the validator's `stack-step` rule checks this), so adding a profile means adding its link line to those 14 skills and, when a match rule exists, to `singular-init` and `singular-detect`.
+
+## Artefact templates
+
+The research domain pairs two commands with many templates: `research-collect` turns a user's files into numbered evidence, and `research-create` makes an artefact from it with the template of that name. `references/research/evidence.py` (standard library only, Python 3.9 or later) reads the files, prints the menu and checks quotes, citations, counts and names. Both skills bundle a copy.
+
+To add an artefact, write `skills/research-create/references/artefacts/<slug>.md`, at most 120 lines, with this frontmatter and the five sections the existing ones have:
+
+- `slug` (the file name), `title`, `aliases`, and `group`: `before`, `understand`, `map` or `decide`;
+- `needs`: `any` and `all`, lists of evidence kinds; leave it out when no evidence is needed;
+- `safer-from`: the least number of `participants`, `answers` or `kinds` for a dependable result.
+
+Then, in `packages/pack-tools`, run `gen:artefacts` and `gen:references`; `check:pack` fails when the catalogue, its copies or the docs gallery are out of date. No new skill, command or docs page is needed. When `personas.md` changes, copy it to `evals/research-create/fixtures/.singularskills/templates/` too: a test compares them.
 
 ## Figma
 

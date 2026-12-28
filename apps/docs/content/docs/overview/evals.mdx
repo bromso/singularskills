@@ -8,7 +8,7 @@ singularskills skills are tested with evals: realistic prompts run with and with
 
 ## What is tested
 
-Each case lives in `evals/<skill>/`, named after the skill it tests. Every domain has one case for the skill a new user is most likely to reach first (usually the methodology's first phase, so it needs nothing to exist beforehand), and the `workflow` conductor has one more:
+Each case lives in `evals/<skill>/`, named after the skill it tests. Every domain has one case for the skill a new user is most likely to reach first (usually the methodology's first phase, so it needs nothing to exist beforehand), `research-create` has a second one for its domain, and the `workflow` conductor has one more:
 
 | Domain | Skill | Artifact checked |
 |---|---|---|
@@ -30,6 +30,7 @@ Each case lives in `evals/<skill>/`, named after the skill it tests. Every domai
 | singular | `singular-status` | the reply in the chat (no file) |
 | project-management | `project-management-project-charter` | `.singularskills/project-management/portal-relaunch/00-initiate.md` |
 | research | `research-discover` | `.singularskills/research/four-day-week/01-discover.md` |
+| research | `research-create` | the reply in the chat (no file) |
 | sales | `sales-win-loss` | the reply in the chat (no file) |
 | security | `security-security-policy` | `.singularskills/security/invoicing-api/00-govern.md` |
 | support | `support-reply` | the reply in the chat (no file) |
@@ -42,7 +43,7 @@ Each case is a folder named after the skill:
 - **`graders/artifact.md`** — the skill saved its artifact at the path its methodology defines.
 - **`graders/quality.md`** — an LLM judge checks the artifact against the skill's own `## Output` section: the named sections are there, the content uses the facts given in the prompt, and finance, accounting, bookkeeping, compliance and security artifacts end with their disclaimer.
 - **`graders/structure.md`** (only for compliance, project-management, research and security, whose artifacts run to 20–38k characters) — a `regex` grader. It checks the required section headings and, for compliance and security, that the artifact ends with the disclaimer. Those cases also have **`graders/facts.md`**, another `regex` grader, which checks that the prompt's facts appear (for example the budget and deadline, or the named regulations). Both checks moved out of the LLM rubric because the judge is unreliable on long files. The rubric keeps only the criteria that need judgement.
-- **`case.yaml`, `scaffold.sh`, `fixtures/`** — only for skills that need input: a transactions CSV (accounting), bank lines (bookkeeping), a source file (coaching), a component brief (design) and a seeded `.singularskills/` folder (`singular-status`). The scaffold script copies the fixtures into the run's empty workspace.
+- **`case.yaml`, `scaffold.sh`, `fixtures/`** — only for skills that need input: a transactions CSV (accounting), bank lines (bookkeeping), a source file (coaching), a component brief (design), a study folder (`research-create`) and a seeded `.singularskills/` folder (`singular-status`). The scaffold script copies the fixtures into the run's empty workspace.
 
 Each case runs twice with the pack and twice without it, so the report shows how much the pack improves on Claude's baseline.
 

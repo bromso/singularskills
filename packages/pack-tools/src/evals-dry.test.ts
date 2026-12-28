@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,11 +40,11 @@ afterEach(() => {
 });
 
 describe("run-evals.sh --dry", () => {
-	it("passes on the repo's own evals/: 22 cases, exit 0", () => {
+	it("passes on the repo's own evals/: 23 cases, exit 0", () => {
 		const result = runDry([], {});
 		expect(result.stderr).toBe("");
 		expect(result.status).toBe(0);
-		expect(result.stdout).toContain("22 case(s)");
+		expect(result.stdout).toContain("23 case(s)");
 		expect(result.stdout).toMatch(/^design-empathize\s+graders=\d+\s+scaffold$/m);
 		expect(result.stdout).toMatch(/^development-plan\s+graders=\d+\s+-$/m);
 		expect(result.stdout).toMatch(/^workflow\s+graders=\d+\s+scaffold$/m);
@@ -206,5 +206,27 @@ describe("run-evals.sh --report", () => {
 		const result = runReport(null);
 		expect(result.status).toBe(0);
 		expect(row(result.stdout, "(no results)")).toBeDefined();
+	});
+});
+
+describe("the research-create case", () => {
+	const repo = path.resolve(here, "../../..");
+	const read = (file: string) => readFileSync(path.join(repo, file), "utf-8");
+	const fixtures = "evals/research-create/fixtures";
+
+	it("gives runs the bundled personas template, which their sandbox cannot read in the pack", () => {
+		expect(read(`${fixtures}/.singularskills/templates/personas.md`)).toBe(
+			read("skills/research-create/references/artefacts/personas.md"),
+		);
+	});
+
+	it("shows the judge the transcripts the runs were given", () => {
+		const grader = read("evals/research-create/graders/quality.md");
+		const interviews = readdirSync(path.join(repo, fixtures, "study")).filter((file) =>
+			file.startsWith("interview-"),
+		);
+		expect(interviews).toHaveLength(5);
+		for (const file of interviews)
+			expect(grader).toContain(read(`${fixtures}/study/${file}`).trim());
 	});
 });
