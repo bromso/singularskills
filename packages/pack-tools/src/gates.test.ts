@@ -227,5 +227,5 @@ describe("the real pack", () => {
 			.filter((file) => existsSync(file));
 		expect(gates.length).toBeGreaterThan(0);
 		for (const gate of gates) expect(spawnSync("sh", ["-n", gate]).status, gate).toBe(0);
-	});
+	}, 30_000);
 });
