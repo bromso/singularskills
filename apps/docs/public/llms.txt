@@ -20,7 +20,7 @@ Codex: `codex plugin marketplace add bromso/singularskills`, then `codex plugin 
 Skill names are `<domain>-<skill>`, for example `design-empathize`.
 
 - Design: Design Thinking (empathize, define, ideate, prototype, test)
-- Research: Double Diamond (discover, define, design, deliver)
+- Research: artefacts from your study material (collect, create); Double Diamond (discover, define, design, deliver)
 - Analytics: Decision Analytics Cycle (questions, metrics, data audit, analysis, dashboards, readout, plus experiment-readout, investigate, number-check, query)
 - AI Product: AI Feature Lifecycle (define, approach, prompt-design, experience, build, evaluate, ship, monitor, plus prompt-review, red-team, judge-check, model-compare)
 - Development: Dev Workflow (plan, build, test, debug, review, ship)

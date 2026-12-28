@@ -16,9 +16,31 @@ All Research artifacts are stored in your project's `.singularskills/research/` 
   04-deliver.md        ← Validated recommendations
 ```
 
+A study you collected has two folders of its own beside them:
+
+```
+.singularskills/research/<project>/
+  evidence/              ← stays out of git by default
+    sources.md           ← every file that was read, with its number and checksum
+    findings/S01.md      ← numbered findings, one file per source
+    scripts/             ← the scripts behind the numbers
+    private/             ← who each participant number is; never share
+  artefacts/             ← shared like any other file
+    personas.md
+    previous/            ← earlier versions
+```
+
+## What Stays Out of Git
+
+Quotes from people are personal data even without names, so `/research-collect` puts a `.gitignore` in `evidence/` that keeps the whole folder out of git. Artefacts are not ignored, and they can hold quotes: check that the people you share them with may read them.
+
+To share the findings with your team through git, delete `evidence/.gitignore`. The key to who took part stays out, because `evidence/private/` has a `.gitignore` of its own. Keep that one.
+
+Your original files are never copied. To delete a study, delete its folder here and the originals where you keep them.
+
 ## File Naming Convention
 
-Research artifacts use a numbered prefix pattern (`01-` through `04-`) corresponding to each phase of the Double Diamond process. This ensures files are listed in phase order and makes it clear which phase produced each artifact.
+The phases of the Double Diamond use a numbered prefix pattern (`01-` through `04-`) corresponding to each phase of the Double Diamond process. This ensures files are listed in phase order and makes it clear which phase produced each artifact.
 
 ## Accessing Artifacts
 

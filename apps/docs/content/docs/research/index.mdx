@@ -1,12 +1,36 @@
 ---
 title: Research Domain Overview
-description: A four-phase Double Diamond methodology for structured discovery and validation.
+description: Turn study material into artefacts, or research a question from the start.
 kind: overview
 ---
 
-The Research plugin uses the Double Diamond. Its four phases are discover, define, design and deliver. The first diamond frames the problem. The second explores and validates solutions. Each phase writes a numbered file to `.singularskills/research/<topic>/`, ending in actionable recommendations.
+There are two ways into the Research domain. Which one fits depends on what you have in front of you.
 
-## The Four Phases
+| You have… | Start with | You get |
+|-----------|-----------|---------|
+| **Material:** interviews, survey exports, spreadsheets, diary notes | `/research-collect`, then `/research-create` | The artefacts you choose, each claim tied to its source |
+| **A question** and nothing collected yet | `/research-discover` | Desk research through the four phases of the Double Diamond |
+
+The two meet: a finished `01-discover.md` can be collected as material for an artefact such as a SWOT analysis.
+
+## You Have Material
+
+```
+/research-collect checkout-study ~/studies/checkout
+/research-create checkout-study personas
+```
+
+1. **Collect** reads the files and writes numbered findings that point back to their source. Names and contact details are left out.
+2. **Choose** from a menu that shows what your evidence can support, what is thin, and what is not possible yet.
+3. **Create** makes the ones you pick. A script checks that every quote is word for word in the source, and that every claim cites a finding or is marked as an assumption.
+
+See the [artefact gallery](/docs/research/gallery) for what can be made, and the [examples](/docs/research/examples) for a whole study.
+
+The script proves that a quote is real. It can't judge whether a conclusion follows from it, so read the result with that in mind.
+
+## You Have a Question
+
+The Double Diamond has four phases. The first diamond frames the problem; the second explores and validates solutions. Each phase writes a numbered file to `.singularskills/research/<topic>/`.
 
 | Phase | Command | Purpose |
 |-------|---------|---------|
@@ -14,18 +38,6 @@ The Research plugin uses the Double Diamond. Its four phases are discover, defin
 | Define | `/research-define` | Synthesize findings into a problem statement |
 | Design | `/research-design` | Generate and evaluate solution concepts |
 | Deliver | `/research-deliver` | Validate and produce actionable recommendations |
-
-## The Double Diamond
-
-The methodology follows two "diamonds" of divergent and convergent thinking:
-
-**Diamond 1 (Problem Space):** Discover casts a wide net, then Define narrows to a focused problem statement.
-
-**Diamond 2 (Solution Space):** Design explores multiple solutions, then Deliver validates and converges on the best approach.
-
-## Artifact Flow
-
-Each phase reads from previous phases and writes to `.singularskills/research/<topic>/`:
 
 ```
 .singularskills/research/user-onboarding-friction/
@@ -35,12 +47,7 @@ Each phase reads from previous phases and writes to `.singularskills/research/<t
   04-deliver.md     ← Phase 4 output
 ```
 
-## Quality Gates
-
-The skills enforce phase ordering through quality gates:
-
-- **Gates**: each later phase's skill runs its `scripts/gate.sh` first and stops if a required earlier artifact is missing; e.g., you cannot design solutions until the problem is defined (`02-define.md`)
-- You can bypass a gate with `--skip-checks` when needed (logged as a `skipped` event in `.singularskills/log.jsonl`)
+Each later phase runs its `scripts/gate.sh` first and stops if a required earlier file is missing; you cannot design solutions until the problem is defined. Bypass a gate with `--skip-checks`, which is logged as a `skipped` event in `.singularskills/log.jsonl`. Collect and Create have no gates.
 
 ## Skills in this domain
 

@@ -499,6 +499,8 @@ const RUN_LOG = ".singularskills/log.jsonl";
 const ARTIFACT_ROOT = ".singularskills/";
 /** The recall step's glob over every project folder: a read across domains, allowed by design. */
 const TRAIL_GLOB = ".singularskills/*/<project>/";
+/** A team's own artefact templates (research evidence spec §4.5); shared by every domain. */
+const TEAM_TEMPLATES = ".singularskills/templates/";
 const SINGULAR_DOMAIN = "singular";
 
 /**
@@ -549,6 +551,7 @@ function checkArtifactRoot(parsed: ParsedSkill, ctx: PackContext): ValidationIss
 	const outside = inlineCode(parsed.body)
 		.filter((span) => span.startsWith(".singularskills/") || span.startsWith(".project/"))
 		.filter((span) => span !== RUN_LOG && span !== ARTIFACT_ROOT && span !== TRAIL_GLOB)
+		.filter((span) => !span.startsWith(TEAM_TEMPLATES))
 		.filter((span) => !allowed.some((prefix) => span.startsWith(prefix)))
 		.map((span) => ({
 			rule: "artifact-root",

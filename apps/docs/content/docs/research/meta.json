@@ -1,10 +1,14 @@
 {
 	"title": "Research",
-	"description": "Double Diamond methodology",
+	"description": "Artefacts from your material, or desk research",
 	"icon": "Search",
 	"root": true,
 	"pages": [
 		"index",
+		"---Utilities---",
+		"collect",
+		"create",
+		"gallery",
 		"---Phases---",
 		"discover",
 		"define",

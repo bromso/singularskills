@@ -1,8 +1,49 @@
 ---
 title: Examples
-description: End-to-end walkthrough of researching a product problem using the Double Diamond methodology.
+description: A checkout study turned into personas, and a product problem researched with the Double Diamond.
 kind: overview
 ---
+
+## Scenario: Personas From a Checkout Study
+
+You ran a study of a grocery shop's checkout. The folder holds five interview transcripts, a survey export, eight weeks of checkout numbers and a video of a sixth session. The study is made up; its files are in the repository under `evals/research-create/fixtures/study`.
+
+### Collect the Material
+
+```
+/research-collect checkout-study ~/studies/checkout
+```
+
+Seven files are read. The video is listed as `not read`, because it needs a transcript first. Every finding gets a number and a place:
+
+| Finding | Status | Participant | Type | Text | Where | Tags |
+|---------|--------|-------------|------|------|-------|------|
+| F021 | current | P02 | quote | I decide what's for dinner when I'm already hungry | line 9 | planning |
+| F058 | current | – | number | 1,240 of the 1,997 people who left did so at the step that shows the delivery cost | scripts/drop-off.py | delivery cost |
+
+Then comes the menu:
+
+```
+Ready     Personas, Affinity diagram, Empathy map, User journey map, …
+Not yet   Usability test findings (needs one of: usability)
+          SWOT analysis (needs one of: desk, internal)
+Any time  Discussion guide, Research plan
+```
+
+### Create the Personas
+
+```
+/research-create checkout-study personas
+```
+
+**Sample output snippet:**
+> **The weekly planner** — 3 of 5 participants. Plans the meals first and orders once a week [F003, F031, F067].
+>
+> **The buyer for tonight** — 2 of 5 participants. Decides when already hungry, and leaves if the food comes too late [F021, F024, F049].
+>
+> **What doesn't fit:** 4 of 5 participants say the delivery cost does not matter to them [F009, F027, F038, F071]. Yet most people who leave do so at the step that shows it [F058]. That step also shows the delivery times, so the numbers don't say which of the two it is.
+
+One participant talked at length about a voice assistant. Nobody else mentioned one, so it stays out of the personas and is listed as one person's wish.
 
 ## Scenario: Researching User Onboarding Friction
 
@@ -63,7 +104,7 @@ Validates the top recommendation with evidence and produces actionable output.
 > 2. Redesign signup flow to select template before workspace setup (by engineering, 1 sprint)
 > 3. Add "time to first value" metric to analytics dashboard (by data team, 3 days)
 
-## What You End Up With
+### What You End Up With
 
 ```
 .singularskills/research/user-onboarding-friction/

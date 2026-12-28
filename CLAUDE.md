@@ -1,6 +1,6 @@
 # singularskills
 
-One pack of Agent Skills: 338 skills across 21 domains, ordered into gated workflows. Read [AGENTS.md](AGENTS.md) first: it covers the layout, how a skill, a workflow file and a gate relate, and the checks.
+One pack of Agent Skills: 340 skills across 21 domains, ordered into gated workflows. Read [AGENTS.md](AGENTS.md) first: it covers the layout, how a skill, a workflow file and a gate relate, and the checks.
 
 ## Commands
 
@@ -16,6 +16,7 @@ Run from the repository root unless a directory is given.
 | `bun run evals [skill…]` | Run `claude plugin eval` (spends credits, capped by `EVALS_MAX_COST_USD`, default 10) |
 | `bun run check` / `bun run format` | Biome lint check / auto-format |
 | `bun run gen:gates` (in `packages/pack-tools`) | Regenerate `skills/*/scripts/gate.sh` from `workflows/` |
+| `bun run gen:artefacts` (in `packages/pack-tools`) | Regenerate the artefact catalogue and the docs gallery from the templates of `research-create` |
 | `bun run gen:references` (in `packages/pack-tools`) | Copy `references/<domain>/` files into the skills that link them |
 | `bun run gen:adapters` (in `packages/pack-tools`) | Regenerate `adapters/` (command wrappers, `gates.json`, hook) |
 | `bun run gen:data` (in `apps/docs`) | Regenerate the docs site data from the pack |

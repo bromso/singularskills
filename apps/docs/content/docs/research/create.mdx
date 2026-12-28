@@ -1,0 +1,41 @@
+---
+title: Create
+description: Create personas, journey maps and other artefacts from the evidence.
+command: "/research-create <project> [artefact…]"
+kind: utility
+---
+
+## Purpose
+
+The Create skill makes the artefact you choose from the evidence of your study. Every claim cites a finding, contradictions are shown, and anything without evidence is marked as an assumption.
+
+## Usage
+
+**Example:**
+```
+/research-create checkout-study personas
+```
+
+Leave out the artefact to see the menu: what is ready, what is thin, and what is not possible yet and why.
+
+## Prerequisites
+
+Evidence from `/research-collect`. If you name files instead, they are collected first. A research plan and other planning artefacts need none.
+
+## What It Does
+
+<Steps>
+<Step>Finds the artefact you asked for, or shows the menu</Step>
+<Step>Compares what it needs with what the evidence holds</Step>
+<Step>Reads the template, your team's own version first</Step>
+<Step>Writes from the findings only, and cites them</Step>
+<Step>Checks quotes, citations and participant counts</Step>
+</Steps>
+
+To use your own version of a template, or add an artefact, put a file in `.singularskills/templates/`.
+
+## Output
+
+<Output>
+Creates `.singularskills/research/<project>/artefacts/<artefact>.md`. An earlier version is kept in `artefacts/previous/`.
+</Output>

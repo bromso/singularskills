@@ -1,0 +1,39 @@
+---
+title: Collect
+description: Turn a study's files into numbered evidence.
+command: "/research-collect <project> <files or folder>"
+kind: utility
+---
+
+## Purpose
+
+The Collect skill reads everything a study produced, from interview transcripts to survey exports and dashboards, and turns it into numbered findings. Each finding points back to the line, row or script it came from, so an artefact can cite it later.
+
+## Usage
+
+**Example:**
+```
+/research-collect checkout-study ~/studies/checkout
+```
+
+## Prerequisites
+
+The files. Transcripts (`.txt`, `.md`, `.vtt`, `.srt`), Word, Excel and CSV files are read directly; PDFs and images are opened by your agent. A video or audio file needs a transcript first.
+
+## What It Does
+
+<Steps>
+<Step>Lists the files and sorts them by kind: interview, survey, metrics and so on</Step>
+<Step>Reads every file in full and computes numbers with a script</Step>
+<Step>Writes findings with names and contact details left out</Step>
+<Step>Checks that every quote is word for word in its source</Step>
+<Step>Shows which artefacts the evidence can support</Step>
+</Steps>
+
+Run it again when you have more material. Finding numbers never change, and an artefact that rests on replaced findings is pointed out.
+
+## Output
+
+<Output>
+Creates `.singularskills/research/<project>/evidence/`: the source list, one findings file per source, the scripts behind the numbers, and a private key of participants. The folder stays out of git by default.
+</Output>

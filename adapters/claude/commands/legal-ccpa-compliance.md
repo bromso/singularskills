@@ -1,6 +1,0 @@
----
-description: "Analyze CCPA/CPRA obligations legally — applicability thresholds, consumer-rights procedures, notice at collection, the Do Not Sell or Share link, and service-provider contract terms. Use when the user needs to know whether CCPA applies and what their notices, request procedures and vendor contracts must say. Not for a scored control-gap assessment; see /compliance-ccpa."
-argument-hint: "[project] [--skip-checks]"
----
-
-Use the `legal-ccpa-compliance` skill with these arguments: $ARGUMENTS

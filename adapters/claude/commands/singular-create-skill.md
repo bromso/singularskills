@@ -4,4 +4,4 @@ argument-hint: "<topic>"
 disable-model-invocation: true
 ---
 
-Use the `singular-create-skill` skill with these arguments: $ARGUMENTS
+Read `${CLAUDE_PLUGIN_ROOT}/skills/singular-create-skill/SKILL.md` and follow it with these arguments: $ARGUMENTS

@@ -249,6 +249,10 @@ describe("artifact-root", () => {
 		expect(rules(run("Write `.singularskills/other/x.md`."))).toEqual(["artifact-root"]);
 	});
 
+	it("accepts the team's own artefact templates, which belong to no domain", () => {
+		expect(run("Read `.singularskills/templates/<slug>.md` first.")).toEqual([]);
+	});
+
 	it("accepts a phase member's workflow folder", () => {
 		const front = fm(
 			"design-empathize",

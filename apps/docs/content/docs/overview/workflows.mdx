@@ -67,7 +67,7 @@ Run a workflow with the `workflow` skill, naming the workflow and the project:
 /workflow design date-picker
 ```
 
-In agents without command wrappers, ask for the skill by name ("run the workflow skill for design, project date-picker") or just describe the work ("start the design thinking process for date-picker"). The conductor then:
+In agents without commands, ask for the skill by name ("run the workflow skill for design, project date-picker") or just describe the work ("start the design thinking process for date-picker"). The conductor then:
 
 1. **Reads the state.** It reads the workflow file, the project's artifact folder and the run log.
 2. **Reports where the run stands.** It lists the approved phases, quoting each one's Decisions briefly, then names the first unapproved phase and any gate that was refused or skipped for this project, in this workflow or, in a cross-domain run, in any member's folder.

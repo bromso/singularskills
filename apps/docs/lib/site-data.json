@@ -99,7 +99,7 @@
 		{
 			"slug": "research",
 			"name": "research",
-			"skills": 4,
+			"skills": 6,
 			"hasEvals": true
 		},
 		{
@@ -250,7 +250,7 @@
 		}
 	],
 	"totals": {
-		"skills": 338,
+		"skills": 340,
 		"plugins": 21,
 		"evalSuites": 21,
 		"agents": 7

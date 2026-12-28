@@ -1,0 +1,753 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const SCRIPT = path.join(REPO, "references/research/evidence.py");
+
+let root: string;
+beforeEach(() => {
+	root = mkdtempSync(path.join(tmpdir(), "pack-tools-evidence-"));
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+function python(...args: string[]) {
+	const result = spawnSync("python3", args, { cwd: root, encoding: "utf-8" });
+	return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+const run = (...args: string[]) => python(SCRIPT, ...args);
+
+/** Writes `content` to `file`, relative to the temporary project root. */
+function put(file: string, content: string | Buffer): void {
+	const target = path.join(root, file);
+	mkdirSync(path.dirname(target), { recursive: true });
+	writeFileSync(target, content);
+}
+
+/** Writes a zip (`.docx`, `.xlsx`) holding `entries`, so no binary is committed. */
+function putZip(file: string, entries: Record<string, string>): void {
+	put("entries.json", JSON.stringify(entries));
+	const code =
+		"import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED)\nfor k,v in json.load(open('entries.json',encoding='utf-8')).items(): z.writestr(k,v)\nz.close()";
+	expect(python("-c", code, file).status).toBe(0);
+	rmSync(path.join(root, "entries.json"));
+}
+
+test("runs on Python 3.9", () => {
+	const code =
+		"import ast,sys; ast.parse(open(sys.argv[1],encoding='utf-8').read(), feature_version=(3, 9))";
+	const result = python("-c", code, SCRIPT);
+	expect(result.stderr).toBe("");
+	expect(result.status).toBe(0);
+});
+
+describe("text", () => {
+	test("a .docx sentence split into three runs reads as one sentence", () => {
+		const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+		putZip("notes.docx", {
+			"word/document.xml": `<w:document ${w}><w:body><w:p><w:r><w:t xml:space="preserve">I never </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>trust</w:t></w:r><w:r><w:t xml:space="preserve"> the delivery date</w:t></w:r></w:p><w:p><w:r><w:t>Second</w:t></w:r></w:p></w:body></w:document>`,
+		});
+		const { stdout, status } = run("text", "notes.docx");
+		expect(status).toBe(0);
+		expect(stdout.split("\n").slice(0, 2)).toEqual(["I never trust the delivery date", "Second"]);
+	});
+
+	test(".xlsx cells come out one row per line, shared strings resolved", () => {
+		const m = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+		putZip("survey.xlsx", {
+			"xl/sharedStrings.xml": `<sst ${m}><si><t>R2</t></si><si><r><t>Too </t></r><r><t>expensive</t></r></si></sst>`,
+			"xl/worksheets/sheet1.xml": `<worksheet ${m}><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1"><v>4</v></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>R3</t></is></c><c r="C2"><v>5</v></c></row></sheetData></worksheet>`,
+		});
+		const { stdout } = run("text", "survey.xlsx");
+		expect(stdout).toContain("R2\tToo expensive\t4");
+		expect(stdout).toContain("R3\t\t5");
+	});
+
+	test("UTF-8 with BOM, UTF-16 and Windows-1252 all read as Swedish", () => {
+		const text = "för dyr leverans";
+		put("a.txt", `\ufeff${text}`);
+		put("b.txt", Buffer.from(`\ufeff${text}`, "utf16le"));
+		put("c.txt", Buffer.from(text, "latin1"));
+		for (const file of ["a.txt", "b.txt", "c.txt"]) {
+			expect(run("text", file).stdout.trim()).toBe(text);
+		}
+	});
+
+	test("a video, a PDF and an empty file are refused with a reason", () => {
+		put("s.mov", "x");
+		put("r.pdf", "%PDF");
+		put("e.txt", " \n");
+		expect(run("text", "s.mov")).toMatchObject({
+			status: 1,
+			stderr: "cannot read: .mov files hold no text\n",
+		});
+		expect(run("text", "r.pdf").stderr).toBe("cannot read: open it with the agent's own reader\n");
+		expect(run("text", "e.txt")).toMatchObject({
+			status: 1,
+			stderr: "cannot read: the file is empty\n",
+		});
+		expect(run("text", "none.txt")).toMatchObject({
+			status: 1,
+			stderr: "cannot read: the file does not exist\n",
+		});
+	});
+});
+
+const EVIDENCE = ".singularskills/research/shop/evidence";
+const sha = (file: string) =>
+	python(
+		"-c",
+		"import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest(),end='')",
+		file,
+	).stdout;
+
+type Source = {
+	id: string;
+	kind?: string;
+	file: string;
+	people?: string;
+	status?: string;
+	sha?: string;
+};
+/**
+ * Writes `sources.md` and a key of participants; a source without `sha` gets the checksum its file
+ * has now.
+ */
+function sources(rows: Source[]): void {
+	const line = (s: Source) =>
+		`| ${s.id} | ${s.kind ?? "interview"} | ${s.file} | 2026-12-01 | ${s.people ?? "P01"} | – | ${s.status ?? "read"} | ${s.sha ?? sha(s.file)} |`;
+	put(
+		`${EVIDENCE}/private/people.csv`,
+		"participant,name,other_names,sources\nP01,Zebedee Quill,,S01\n",
+	);
+	put(
+		`${EVIDENCE}/sources.md`,
+		`# Sources\n\n| Source | Kind | File | Date | People | Sample | Status | SHA-256 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.map(line).join("\n")}\n`,
+	);
+}
+
+describe("files", () => {
+	test("marks new, known, changed and unreadable files", () => {
+		put("study/a.txt", "first");
+		put("study/b.txt", "second");
+		sources([
+			{ id: "S01", file: "study/a.txt" },
+			{ id: "S02", file: "study/b.txt" },
+		]);
+		put("study/a.txt", "first, edited");
+		put("study/c d.txt", "third");
+		put("study/e.mov", "x");
+		put("study/.hidden", "x");
+		const { stdout, status } = run("files", "shop", "study");
+		expect(status).toBe(0);
+		const rows = stdout
+			.trim()
+			.split("\n")
+			.map((l) => l.split("\t"));
+		expect(rows.map((r) => [r[0], r[1], r[3]])).toEqual([
+			["changed", "S01", "study/a.txt"],
+			["known", "S02", "study/b.txt"],
+			["new", "–", "study/c d.txt"],
+			["unreadable", "–", "study/e.mov"],
+		]);
+		expect(rows[2][2]).toBe(sha("study/c d.txt"));
+	});
+
+	test("works before any evidence exists, and recognises a private file", () => {
+		put("study/anna-berg.txt", "hello");
+		expect(run("files", "shop", "study").stdout).toMatch(/^new\t–\t/);
+		sources([{ id: "S01", file: "private", sha: sha("study/anna-berg.txt") }]);
+		put(`${EVIDENCE}/private/files.csv`, "source,path\nS01,study/anna-berg.txt\n");
+		expect(run("files", "shop", "study").stdout).toMatch(/^known\tS01\t/);
+	});
+});
+
+type Finding = {
+	id: string;
+	status?: string;
+	who?: string;
+	type?: string;
+	text: string;
+	where?: string;
+};
+function findings(source: string, rows: Finding[]): void {
+	const line = (f: Finding) =>
+		`| ${f.id} | ${f.status ?? "current"} | ${f.who ?? "P01"} | ${f.type ?? "quote"} | ${f.text} | ${f.where ?? "line 1"} | price |`;
+	put(
+		`${EVIDENCE}/findings/${source}.md`,
+		`# ${source}\n\n| Finding | Status | Participant | Type | Text | Where | Tags |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.map(line).join("\n")}\n`,
+	);
+}
+const check = () => run("check", "shop");
+
+/** One interview (S01, P01) holding `text`, with F001 found in it and F002 as given. */
+function interview(text: string, f002: Partial<Finding>, file = "i.txt"): void {
+	put(file, `Anna: I check the price\n\n${text}\n`);
+	sources([{ id: "S01", file }]);
+	findings("S01", [
+		{ id: "F001", text: "I check the price" },
+		{ id: "F002", text: "", ...f002 },
+	]);
+}
+
+describe("check: evidence", () => {
+	const clean = /^0 errors, 0 out of date, 0 not checked$/m;
+
+	test("a clean study passes", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		expect(check()).toMatchObject({
+			status: 0,
+			stdout: "0 errors, 0 out of date, 0 not checked\n",
+		});
+	});
+
+	test("a changed word in a quote is an error", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is cheap" });
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toMatch(/^error: evidence\/findings\/S01\.md:6: F002 is not in S01$/m);
+	});
+
+	test("a quote across two subtitle cues matches", () => {
+		const cues =
+			"WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.000\n<v Anna>I check the price\n\n2\n00:00:03.000 --> 00:00:05.000\n<v Anna>before the\n\n3\n00:00:05.000 --> 00:00:07.000\n<v Anna>delivery date</v>\n";
+		put("i.vtt", cues);
+		sources([{ id: "S01", file: "i.vtt" }]);
+		findings("S01", [{ id: "F001", text: "I check the price before the delivery date" }]);
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a placeholder stands for a short stretch only", () => {
+		interview("Anna: I work at Volvo now", { text: "I work at <employer> now" });
+		expect(check().stdout).toMatch(clean);
+		interview(`Anna: I love ${"very ".repeat(40)}it`, { text: "I love <name> it" });
+		expect(check().stdout).toContain("F002 is not in S01");
+	});
+
+	test("Swedish text in decomposed letters and Swedish quotation marks matches", () => {
+		interview("Anna: Jag sa ”för dyrt” direkt".normalize("NFD"), {
+			text: 'Jag sa "för dyrt" direkt',
+		});
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a superseded quote is not looked for", () => {
+		interview("Anna: x", { text: "Gone now", status: "superseded" });
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a missing source file is not checked, and nothing is called invented", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		rmSync(path.join(root, "i.txt"));
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("not checked: S01 cannot be found");
+		expect(stdout).toContain("0 errors");
+	});
+
+	test("a source that changed is out of date, not wrong", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		put("i.txt", "Anna: something else entirely");
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("out of date: S01 changed since it was read");
+	});
+
+	test("a source marked read without findings is an error", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		put("j.txt", "hello");
+		sources([
+			{ id: "S01", file: "i.txt" },
+			{ id: "S02", file: "j.txt" },
+			{ id: "S03", file: "k.mov", status: "not read: video", sha: "–" },
+		]);
+		const { stdout } = check();
+		expect(stdout).toContain("S02 has no findings file");
+		expect(stdout).not.toContain("S03");
+	});
+
+	test("a finding number used twice is an error", () => {
+		interview("Anna: Delivery is dear", { id: "F001", text: "Delivery is dear" });
+		expect(check().stdout).toContain("F001 is used twice");
+	});
+
+	test("an email address and a phone number are errors; dates, times and checksums are not", () => {
+		interview("Anna: x", { type: "observation", text: "Wrote to anna@example.com" });
+		expect(check().stdout).toContain("holds an email address");
+		interview("Anna: x", { type: "observation", text: "Call 070-123 45 67" });
+		expect(check().stdout).toContain("holds a phone number");
+		interview("Anna: x", { type: "observation", text: "On 2026-10-14 at 00:12:30" });
+		expect(check().stdout).toMatch(clean);
+		interview("Anna: x", { type: "number", text: "Revenue 123 456 789 000" });
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a participant's name is an error that never prints the name", () => {
+		interview("Anna: x", { type: "observation", text: "Anna buys on Fridays" });
+		put(
+			`${EVIDENCE}/private/people.csv`,
+			"participant,name,other_names,sources\nP01,Anna Berg,Annie,S01\n",
+		);
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toContain("holds a participant's name (P01)");
+		expect(stdout).not.toContain("Anna");
+	});
+
+	test("a name that is also a common word is only pointed out", () => {
+		interview("Will: x", { type: "observation", text: "Will this arrive on time" });
+		put(
+			`${EVIDENCE}/private/people.csv`,
+			"participant,name,other_names,sources\nP01,Will Andersson,,S01\n",
+		);
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toMatch(/^not checked: .*may be a participant's name \(P01\)$/m);
+	});
+
+	test("a project without evidence is a usage error", () => {
+		expect(check()).toMatchObject({ status: 2, stderr: "shop has no evidence yet\n" });
+	});
+});
+
+describe("check: artefacts", () => {
+	const ARTEFACTS = ".singularskills/research/shop/artefacts";
+	/** Four participants; P01 is in both S01 and S03. */
+	beforeEach(() => {
+		put("a.txt", "Anna: I check the price before I look at anything else");
+		put("b.txt", "Bo: I buy for tonight\nCi: I plan the week\nDi: I plan too");
+		put("c.txt", "Friday: ordered milk");
+		sources([
+			{ id: "S01", file: "a.txt" },
+			{ id: "S02", file: "b.txt", people: "P02, P03, P04" },
+			{ id: "S03", kind: "diary", file: "c.txt" },
+		]);
+		findings("S01", [
+			{ id: "F001", text: "I check the price before I look at anything else" },
+			{ id: "F002", text: "old words", status: "superseded" },
+		]);
+		findings("S02", [
+			{ id: "F003", who: "P02", text: "I buy for tonight" },
+			{ id: "F004", who: "P03", text: "I plan the week" },
+		]);
+		findings("S03", [{ id: "F005", type: "observation", text: "Orders on Fridays" }]);
+	});
+	const artefact = (body: string, basis = "evidence", file = "personas.md") =>
+		put(
+			`${ARTEFACTS}/${file}`,
+			`---\nskill: research-create\nartefact: personas\nbasis: ${basis}\n---\n\n# Personas\n\n${body}\n`,
+		);
+
+	test.each([
+		["a citation", "- Buys late [F003]"],
+		["an assumption", "- Buys late (assumption)"],
+		["a paragraph over two lines", "Buys late and\nin a hurry [F003]"],
+		["a bullet with an indented line", "- Buys late\n  and in a hurry [F003]"],
+		["a table row", "| Stage | Doing |\n| --- | --- |\n| Start | Buys late [F003] |"],
+		["the rests-on line", "> **Rests on:** 4 interviews; 5 or more is safer"],
+		["a Mermaid block", "```mermaid\nflowchart TD\n  A --> B\n```"],
+		[
+			"the closing sections",
+			"## Decisions\n- Two groups — why — not three\n\n## Open questions\n- Who else?",
+		],
+		["a full quote", "- “I plan the week” [F004]"],
+		["a shortened quote", '- "I check the price … anything else" [F001]'],
+		["a label that introduces a list", "**Goals**\n\nWhat they do:\n- Buys late [F003]"],
+		["a stage with no evidence", "| Stage | Doing |\n| --- | --- |\n| Return | no evidence |"],
+		["a short term in quotation marks", '- The "quick buy" group [F003]'],
+		["a right count", "- 2 of 4 participants plan or rush [F003, F004]"],
+		["a translation in square brackets", "- “I plan the week” [jag planerar veckan] [F004]"],
+	])("%s passes", (_name, body) => {
+		artefact(body);
+		expect(check().stdout).toBe("0 errors, 0 out of date, 0 not checked\n");
+	});
+
+	test.each([
+		["no citation", "- Buys late", "no finding cited"],
+		["another blockquote", "> Buys late", "no finding cited"],
+		["an uncited table row", "| A | B |\n| --- | --- |\n| x | y |", "no finding cited"],
+		["an unknown finding", "- Buys late [F999]", "F999 does not exist"],
+		["a changed quote", "- “I always check the price first” [F001]", "quote does not match F001"],
+		[
+			"a quote with no finding",
+			"- “I always check the price” (assumption)",
+			"quote has no finding",
+		],
+		["too few people", "- 3 of 4 participants [F001, F005]", "cites 1 participant, not 3"],
+		["a wrong total", "- 1 of 5 participants [F001]", "the study has 4 participants"],
+	])("%s is an error", (_name, body, message) => {
+		artefact(body);
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toContain("error: artefacts/personas.md:");
+		expect(stdout).toContain(message);
+	});
+
+	test("a cited finding that was replaced makes the artefact out of date", () => {
+		artefact("- Old [F002]");
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("out of date: artefacts/personas.md cites F002, which was replaced");
+	});
+
+	test("planning artefacts need no citations; earlier versions are ignored; names are still caught", () => {
+		artefact("- Talk to 5 people", "planning", "research-plan.md");
+		artefact("- Broken [F999]", "evidence", "previous/personas.2026-12-01-1200.md");
+		expect(check().stdout).toBe("0 errors, 0 out of date, 0 not checked\n");
+		put(`${EVIDENCE}/private/people.csv`, "participant,name,other_names,sources\nP02,Bo Ek,,S02\n");
+		artefact("- Talk to Bo Ek", "planning", "research-plan.md");
+		expect(check().stdout).toContain("research-plan.md:9: holds a participant's name (P02)");
+	});
+});
+
+test("a project with only a planning artefact is checked, without evidence", () => {
+	const plan = ".singularskills/research/shop/artefacts/research-plan.md";
+	put(plan, "---\nbasis: planning\n---\n\n# Plan\n\n- Talk to five people\n");
+	expect(run("check", "shop")).toMatchObject({
+		status: 0,
+		stdout: "0 errors, 0 out of date, 0 not checked\n",
+	});
+	put(plan, "---\nbasis: planning\n---\n\nWrite to anna@example.com\n");
+	expect(run("check", "shop").stdout).toContain("holds an email address");
+});
+
+describe("menu", () => {
+	const HEAD =
+		"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n";
+	const menu = () => run("menu", "shop", "--catalogue", "catalogue.md");
+	beforeEach(() => {
+		put(
+			"catalogue.md",
+			`${HEAD}| research-plan | Research plan | before | – | – | – | – |
+| affinity-diagram | Affinity diagram | understand | interview, survey | – | – | – |
+| personas | Personas | understand | interview, diary | – | participants 5 | – |
+| swot-analysis | SWOT analysis | decide | desk, internal | – | kinds 2 | SWOT |
+`,
+		);
+		for (const f of ["a", "b", "c", "d", "s", "m"]) put(`${f}.txt`, f);
+	});
+	const four: Source[] = [
+		{ id: "S01", file: "a.txt" },
+		{ id: "S02", file: "b.txt", people: "P02" },
+		{ id: "S03", file: "c.txt", people: "P03" },
+		{ id: "S04", file: "d.txt", people: "P04" },
+		{ id: "S05", kind: "survey", file: "s.txt", people: "212 answers" },
+		{ id: "S06", kind: "metrics", file: "m.txt", people: "–" },
+	];
+
+	test("says what is ready, thin, missing and always possible", () => {
+		sources(four);
+		expect(menu()).toMatchObject({
+			status: 0,
+			stdout: `Ready     Affinity diagram
+Thin      Personas (4 participants; 5 or more is safer)
+Not yet   SWOT analysis (needs one of: desk, internal)
+Any time  Research plan
+`,
+		});
+	});
+
+	test("an unread source does not count, and one person in two sources counts once", () => {
+		sources([
+			...four,
+			{ id: "S07", file: "x.mov", people: "P05", status: "not read: video", sha: "–" },
+			{ id: "S08", kind: "diary", file: "a.txt" },
+		]);
+		expect(menu().stdout).toContain("Personas (4 participants;");
+	});
+
+	test("answers come from the largest source, never a sum", () => {
+		put(
+			"catalogue.md",
+			`${HEAD}| score | Scorecard | understand | survey | – | answers 30, kinds 3 | – |\n`,
+		);
+		sources([
+			{ id: "S01", kind: "survey", file: "a.txt", people: "20 answers" },
+			{ id: "S02", kind: "survey", file: "b.txt", people: "20 answers" },
+		]);
+		expect(menu().stdout).toBe(
+			"Thin      Scorecard (20 answers; 30 or more is safer; 1 kind of source; 3 or more is safer)\n",
+		);
+	});
+
+	test("half of what is needed is not yet, and names the rest", () => {
+		put(
+			"catalogue.md",
+			`${HEAD}| score | Scorecard | understand | – | survey, metrics | – | – |\n`,
+		);
+		sources([{ id: "S01", kind: "survey", file: "a.txt", people: "20 answers" }]);
+		expect(menu().stdout).toBe("Not yet   Scorecard (needs: metrics)\n");
+	});
+
+	test("a team's templates replace and add; a broken one is named and skipped", () => {
+		sources(four);
+		const team = ".singularskills/templates";
+		put(
+			`${team}/personas.md`,
+			"---\nslug: personas\ntitle: Our personas\ngroup: understand\nneeds:\n  any: [interview]\nsafer-from:\n  participants: 3\n---\n",
+		);
+		put(
+			`${team}/trust-map.md`,
+			"---\nslug: trust-map\ntitle: Trust map # ours\ngroup: map\nneeds:\n  all: [interview, survey]\n---\n",
+		);
+		put(`${team}/bad.md`, "---\nslug: bad\ntitle: Bad\ngroup: map\nneeds:\n  any: [gossip]\n---\n");
+		const { stdout, status } = menu();
+		expect(status).toBe(0);
+		expect(stdout).toContain("Ready     Affinity diagram, Our personas, Trust map\n");
+		expect(stdout).toContain('not checked: templates/bad.md: unknown kind "gossip"\n');
+	});
+
+	test("with no evidence, only what needs none is offered", () => {
+		const { stdout, status } = menu();
+		expect(status).toBe(0);
+		expect(stdout).not.toMatch(/^(Ready|Thin)/m);
+		expect(stdout).toContain("Any time  Research plan\n");
+	});
+});
+
+test("the pack's own twelve artefacts give the menu of the design (§6)", () => {
+	for (const f of ["a", "b", "c", "d", "s", "m"]) put(`${f}.txt`, f);
+	sources([
+		{ id: "S01", file: "a.txt" },
+		{ id: "S02", file: "b.txt", people: "P02" },
+		{ id: "S03", file: "c.txt", people: "P03" },
+		{ id: "S04", file: "d.txt", people: "P04" },
+		{ id: "S05", kind: "survey", file: "s.txt", people: "212 answers" },
+		{ id: "S06", kind: "metrics", file: "m.txt", people: "–" },
+	]);
+	expect(
+		run("menu", "shop").stdout,
+	).toBe(`Ready     Affinity diagram, Empathy map, Research readout, UX metrics scorecard, Opportunity solution tree, Problem statement and HMW
+Thin      Personas (4 participants; 5 or more is safer)
+          User journey map (4 participants; 5 or more is safer)
+Not yet   Usability test findings (needs one of: usability)
+          SWOT analysis (needs one of: desk, internal)
+Any time  Discussion guide, Research plan
+`);
+});
+
+describe("check: what the final review found", () => {
+	const PEOPLE = `${EVIDENCE}/private/people.csv`;
+	const people = (row: string, header = "participant,name,other_names,sources") =>
+		put(PEOPLE, `${header}\n${row}\n`);
+	const observed = (text: string) => interview("Guest: x", { type: "observation", text });
+	const artefact = (body: string) =>
+		put(
+			".singularskills/research/shop/artefacts/personas.md",
+			`---\nbasis: evidence\n---\n\n${body}\n`,
+		);
+	const clean = "0 errors, 0 out of date, 0 not checked\n";
+
+	test.each([
+		["a Swedish genitive", "Annas dator"],
+		["a full name in lower case", "talked to anna berg"],
+		["capitals", "ANNA said so"],
+	])("names: %s is an error", (_name, text) => {
+		observed(text);
+		people("P01,Anna Berg,,S01");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: composed and decomposed letters are the same name", () => {
+		observed("Åsa Öberg was here".normalize("NFD"));
+		people("P01,Åsa Öberg,,S01");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: small words inside a surname are not names", () => {
+		observed("the delivery van was late");
+		people("P01,Erik van der Berg,,S01");
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("names: headers with capitals and spaces still work", () => {
+		observed("Anna was here");
+		people("P01, Anna Berg, , S01", "Participant, Name, Other_names, Sources");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: participants without any names on file are reported as not checked", () => {
+		observed("Buys on Fridays");
+		rmSync(path.join(root, PEOPLE));
+		expect(check().stdout).toContain("not checked: participants' names");
+	});
+
+	test("dates in file names and runs of years are not phone numbers; a personal number is", () => {
+		observed("From export-20261103-141500.csv, 2023 2024 2025");
+		expect(check().stdout).toBe(clean);
+		observed("Born 19850101-1234");
+		expect(check().stdout).toContain("holds a phone number");
+	});
+
+	test.each([
+		["csv", 'id,comment\n1,"He said ""no"" to me"\n', 'He said "no" to me'],
+		["json", '{"a":["Jag \\u00e4r tr\\u00f6tt","b"]}', "Jag är trött"],
+		[
+			"vtt",
+			"WEBVTT\n\n6f1c-22/3-0\n00:00:01.000 --> 00:00:02.000\n<v A>I never trust\n\n6f1c-22/4-0\n00:00:02.000 --> 00:00:03.000\n<v A>the date</v>\n",
+			"I never trust the date",
+		],
+		[
+			"txt",
+			"[00:00:00.000 --> 00:00:04.000]  I never trust\n[00:00:04.000 --> 00:00:06.000]  the date\n",
+			"I never trust the date",
+		],
+		[
+			"srt",
+			"1\n00:00:01,000 --> 00:00:02,000\nIt came at 12:30\n\n2\n00:00:02,000 --> 00:00:03,000\nand not before\n",
+			"It came at 12:30 and not before",
+		],
+		["md", "I **never** trust it", "I never trust it"],
+	])("a real quote from a .%s file matches", (extension, content, quote) => {
+		put(`q.${extension}`, content);
+		sources([{ id: "S01", file: `q.${extension}` }]);
+		findings("S01", [{ id: "F001", text: quote }]);
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("a quote cut in the middle of a word does not match; a Swedish placeholder does", () => {
+		interview("Anna: I can't use it", { text: "I can" });
+		expect(check().stdout).toContain("F002 is not in S01");
+		interview("Anna: Jag jobbar på Volvo nu", { text: "Jag jobbar på <företag> nu" });
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("a damaged .docx is not checked, without a traceback", () => {
+		interview("Anna: x", { text: "x" });
+		putZip("d.docx", { "word/document.xml": `<w>${"text ".repeat(500)}</w>` });
+		const bytes = readFileSync(path.join(root, "d.docx"));
+		bytes.fill(0xff, 47, 90);
+		writeFileSync(path.join(root, "d.docx"), bytes);
+		sources([{ id: "S01", file: "d.docx" }]);
+		const { stdout, stderr } = check();
+		expect(stderr).toBe("");
+		expect(stdout).toContain("not checked: S01");
+	});
+
+	test("the type of a finding is read in any case, and an unknown one is an error", () => {
+		interview("Anna: x", { type: "Quote", text: "never said" });
+		expect(check().stdout).toContain("F002 is not in S01");
+		interview("Anna: x", { type: "citat", text: "never said" });
+		expect(check().stdout).toContain('F002 has the type "citat"');
+	});
+
+	test("rows after a blank line, files without a row and empty files are reported", () => {
+		interview("Anna: x", { text: "x" });
+		const file = `${EVIDENCE}/findings/S01.md`;
+		const row = "| F003 | current | P01 | quote | never said | line 1 | – |";
+		put(file, `${readFileSync(path.join(root, file), "utf-8")}\n${row}\n`);
+		findings("S09", [{ id: "F009", text: "x" }]);
+		expect(check().stdout).toContain("F003 stands outside the table");
+		expect(check().stdout).toContain("evidence/findings/S09.md has no row in sources.md");
+		interview("Anna: x", { text: "x" });
+		findings("S01", []);
+		expect(check().stdout).toContain("not checked: S01 has no findings");
+	});
+
+	test("a status in capitals counts; an unknown one is an error; a missing column is named", () => {
+		put("i.txt", "Anna: hello");
+		sources([{ id: "S01", file: "i.txt", status: "Read" }]);
+		expect(check().stdout).toContain("S01 has no findings file");
+		sources([{ id: "S01", file: "i.txt", status: "done" }]);
+		expect(check().stdout).toContain('S01 has the status "done"');
+		put(`${EVIDENCE}/sources.md`, "| ID | Kind |\n| --- | --- |\n| S01 | interview |\n");
+		expect(check()).toMatchObject({
+			status: 2,
+			stderr: "evidence/sources.md has no column Source\n",
+		});
+	});
+
+	describe("artefacts", () => {
+		beforeEach(() => {
+			put("a.txt", "Anna: I never trust the delivery date\nBo: I plan the week");
+			sources([{ id: "S01", file: "a.txt", people: "P01, P02" }]);
+			findings("S01", [
+				{ id: "F001", text: "I never trust the delivery date" },
+				{ id: "F002", type: "observation", text: "Compares two shops in separate tabs" },
+			]);
+		});
+
+		test.each([
+			["a heading", '### "I would pay double" say 2 of 2 participants [F999]'],
+			["a bold line", '**"I would pay double" say 2 of 2 participants [F999]**'],
+			["a line that ends in a colon", '"I would pay double" say 2 of 2 participants [F999]:'],
+		])("%s cannot hold an unknown finding", (_name, body) => {
+			artefact(body);
+			expect(check().stdout).toContain("F999 does not exist");
+		});
+
+		test("a heading cannot hold an invented quote, but may hold a real one", () => {
+			artefact('### "I would pay double for this"');
+			expect(check().stdout).toContain("quote is not in the evidence");
+			artefact('### "I never trust the delivery date"');
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("counts in bold and in Swedish are checked", () => {
+			artefact("- **2 of 2** participants [F001]");
+			expect(check().stdout).toContain("cites 1 participant, not 2");
+			artefact("- 9 av 9 deltagare [F001]");
+			expect(check().stdout).toContain("the study has 2 participants");
+		});
+
+		test("Swedish markers and closing sections are known", () => {
+			artefact(
+				"- Något (antagande)\n- Betalning: inga belägg\n\n## Beslut\n- Två grupper\n\n## Öppna frågor\n- Vilka fler?",
+			);
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("a code block that never ends is an error", () => {
+			artefact("```mermaid\nflowchart TD\n\n- Invented");
+			expect(check().stdout).toContain("code block is never closed");
+		});
+
+		test("an observation in quotation marks is an error", () => {
+			artefact('- "Compares two shops in separate tabs" [F002]');
+			expect(check().stdout).toContain("F002 is not a quote");
+		});
+
+		test("a quote over two blockquote lines passes", () => {
+			artefact('> "I never trust\n> the delivery date" [F001]');
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("a fact about the study cites its sources", () => {
+			artefact("Two people were interviewed in November [S01].");
+			expect(check().stdout).toBe(clean);
+			artefact("Two people were interviewed in November [S07].");
+			expect(check().stdout).toContain("S07 does not exist");
+		});
+	});
+
+	test("files: a decomposed file name on disk is the composed one in sources.md", () => {
+		put("intervju-ö.txt".normalize("NFD"), "hej");
+		put("x.txt", "hej");
+		sources([{ id: "S01", file: "x.txt" }]);
+		const list = path.join(root, EVIDENCE, "sources.md");
+		writeFileSync(
+			list,
+			readFileSync(list, "utf-8").replace("x.txt", "intervju-ö.txt".normalize("NFC")),
+		);
+		expect(run("files", "shop", ".").stdout).toMatch(/^known\tS01\t.*intervju/m);
+	});
+
+	test("menu: a team template may write its lists line by line", () => {
+		put("a.txt", "a");
+		put(
+			"catalogue.md",
+			"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n",
+		);
+		sources([{ id: "S01", kind: "survey", file: "a.txt", people: "9 answers" }]);
+		put(
+			".singularskills/templates/trust-map.md",
+			"---\nslug: trust-map\ntitle: Trust map\ngroup: map\nneeds:\n  any:\n    - interview\n    - diary\n---\n",
+		);
+		expect(run("menu", "shop", "--catalogue", "catalogue.md").stdout).toBe(
+			"Not yet   Trust map (needs one of: interview, diary)\n",
+		);
+	});
+});
