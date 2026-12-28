@@ -17,6 +17,8 @@ export interface PackContext {
 	referenceFiles: string[];
 	/** Skills with a top-level `disable-model-invocation: true` → their `metadata.replaced-by`, or "". */
 	hiddenSkills: Map<string, string>;
+	/** Domains whose `references/<domain>/domain.json` says `"git": "private"`, sorted. */
+	privateDomains: string[];
 }
 
 /** Phase files (not folder artifacts) that two or more skills of one phase write into. */
@@ -30,6 +32,14 @@ function computeMultiWriterFiles(workflows: Workflow[]): Map<string, string[]> {
 		}
 	}
 	return files;
+}
+
+/** MUST agree with `privateDomains` in packages/pack-tools/src/domains.ts, which also checks the files. */
+function readPrivateDomains(root: string): string[] {
+	return globSync("references/*/domain.json", { cwd: root, posix: true })
+		.filter((file) => JSON.parse(readFileSync(path.join(root, file), "utf-8")).git === "private")
+		.map((file) => file.split("/")[1])
+		.sort();
 }
 
 /** The pack at `packRoot`: `skills/<name>/SKILL.md`, `workflows/*.yml` and `references/`. */
@@ -50,6 +60,7 @@ export function buildPackContext(packRoot: string): PackContext {
 		workflows,
 		multiWriterFiles: computeMultiWriterFiles(workflows),
 		referenceFiles,
+		privateDomains: readPrivateDomains(root),
 		hiddenSkills: new Map(
 			skillNames.flatMap((name): [string, string][] => {
 				const file = path.join(root, "skills", name, "SKILL.md");
@@ -278,11 +289,12 @@ export const RECALL_MARKER = "**Recall.**";
  * The recall step (memory spec §7.2). MUST stay identical to `recallStep` in
  * packages/pack-tools/src/skill-text.ts — an equality test there enforces it.
  */
-export function recallStep(shared: boolean): string {
+export function recallStep({ shared, skip }: { shared: boolean; skip: string[] }): string {
 	const open = shared
 		? "After your section's italic line, add a `### Recalled` subsection"
 		: "After the frontmatter and title, add a `## Recalled` section";
-	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`: if a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), query it for \`<project>\` and this phase's subject and read what it returns, keeping only results from this repository; in every case also list \`.singularskills/*/<project>/\` and read the **Decisions** and **Open questions** of any artifact there, and the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\`. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+	const list = skip.map((name) => `\`${name}\``).join(", ") || "none";
+	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
 }
 
 function checkRecallStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
@@ -304,7 +316,8 @@ function checkRecallStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue
 	const shared = phase.skills.length > 1 && !phase.artifact?.endsWith("/");
 	const paragraphs = prerequisiteParagraphs(parsed.body);
 	const expectedAt = paragraphs[0]?.startsWith(HANDOFF_MARKER) ? 1 : 0;
-	if (paragraphs[expectedAt] === recallStep(shared)) return [];
+	const skip = ctx.privateDomains.filter((name) => name !== parsed.domain);
+	if (paragraphs[expectedAt] === recallStep({ shared, skip })) return [];
 	return [
 		{
 			rule: "recall-step",

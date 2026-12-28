@@ -5,6 +5,7 @@ import { standardizeArgs } from "./args.js";
 import { genArtefacts } from "./artefacts.js";
 import { addCompute, addDisclaimer } from "./content-blocks.js";
 import { checkCounts } from "./counts.js";
+import { privateDomains } from "./domains.js";
 import { fixFrontmatter, isPointer } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { migrate } from "./migrate.js";
@@ -79,7 +80,10 @@ const commands: Record<string, Command> = {
 	"fix-disclaimer": unlessPointer(fixDisclaimer),
 	"fix-compute": unlessPointer(perSkill(addCompute)),
 	"fix-skill-text": (_skills, packRoot) =>
-		fixSkillText(loadWorkflows(path.join(packRoot, "..", "workflows"))),
+		fixSkillText(
+			loadWorkflows(path.join(packRoot, "..", "workflows")),
+			privateDomains(path.join(packRoot, "..")),
+		),
 };
 
 /**

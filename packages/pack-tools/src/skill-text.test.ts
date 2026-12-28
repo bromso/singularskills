@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+	buildPackContext,
 	FIGMA_STEP as validatorFigmaStep,
 	handoffParagraph as validatorHandoff,
 	recallStep as validatorRecall,
@@ -9,6 +10,7 @@ import {
 import { describe, expect, test } from "vitest";
 import { ARGS_PARAGRAPH } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
+import { privateDomains } from "./domains.js";
 import {
 	FIGMA_MARKER,
 	FIGMA_STEP,
@@ -151,7 +153,7 @@ const utility = skill(
 	`\n# Debug\n\n${args("development")}\n\n## Output\n\nA fix.\n`,
 );
 
-const fix = fixSkillText(workflows);
+const fix = fixSkillText(workflows, ["legal", "sales"]);
 
 describe("fix-skill-text: the Arguments paragraph", () => {
 	test("a phase member's skipped line carries its name, folder, phase and artifact", () => {
@@ -491,12 +493,24 @@ describe("fix-skill-text: the figma step", () => {
 	});
 });
 
+const NINE = [
+	"accounting",
+	"bookkeeping",
+	"compliance",
+	"finance",
+	"leadership",
+	"legal",
+	"sales",
+	"security",
+	"support",
+];
 const RECALL_COMMON =
-	"**Recall.** Before you ask the user anything, look for what this repository already holds about `<project>`: if a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), query it for `<project>` and this phase's subject and read what it returns, keeping only results from this repository; in every case also list `.singularskills/*/<project>/` and read the **Decisions** and **Open questions** of any artifact there, and the lines of `.singularskills/log.jsonl` whose `project` is `<project>`.";
+	"**Recall.** Before you ask the user anything, look for what this repository already holds about `<project>`. These folders under `.singularskills/` are private, so open nothing in them: `legal`, `sales`. List `.singularskills/*/<project>/` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of `.singularskills/log.jsonl` whose `project` is `<project>` and whose `workflow` is not one of these folders, and ignore their `note`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), also query it for `<project>` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the `reports` folder, or that names no file.";
 const RECALL_TAIL =
-	" of at most ten lines naming what you found and where (path or tool), or the single line `Nothing recalled: no earlier artifacts, log lines or memory results for <project>.` Ask the user only what this did not answer. The trail's shape is described in `references/memory/trail.md`, bundled with this skill.";
+	" of at most ten lines naming what you found and where (path or tool), or the single line `Nothing recalled: no earlier artifacts, log lines or memory results for <project>.` When one of these folders holds `<project>`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. Ask the user only what this did not answer. The trail's shape is described in `references/memory/trail.md`, bundled with this skill.";
 const RECALL_SINGLE = `${RECALL_COMMON} After the frontmatter and title, add a \`## Recalled\` section${RECALL_TAIL}`;
 const RECALL_SHARED = `${RECALL_COMMON} After your section's italic line, add a \`### Recalled\` subsection${RECALL_TAIL}`;
+const PRIVATE = ["legal", "sales"];
 
 describe("fix-skill-text: the recall step", () => {
 	const plan = skill(
@@ -525,14 +539,21 @@ describe("fix-skill-text: the recall step", () => {
 			},
 		],
 	};
-	const fixAll = fixSkillText([...workflows, development]);
+	const fixAll = fixSkillText([...workflows, development], PRIVATE);
 
 	test("renders the single-writer and shared variants exactly, matching the validator", () => {
-		expect(recallStep(false)).toBe(RECALL_SINGLE);
-		expect(recallStep(true)).toBe(RECALL_SHARED);
-		expect(recallStep(false)).toBe(validatorRecall(false));
-		expect(recallStep(true)).toBe(validatorRecall(true));
-		expect(recallStep(false).startsWith(RECALL_MARKER)).toBe(true);
+		for (const [shared, text] of [
+			[false, RECALL_SINGLE],
+			[true, RECALL_SHARED],
+		] as const) {
+			expect(recallStep({ shared, skip: PRIVATE })).toBe(text);
+			expect(validatorRecall({ shared, skip: PRIVATE })).toBe(text);
+		}
+		expect(RECALL_SINGLE.startsWith(RECALL_MARKER)).toBe(true);
+		expect(recallStep({ shared: false, skip: [] })).toBe(
+			validatorRecall({ shared: false, skip: [] }),
+		);
+		expect(recallStep({ shared: false, skip: [] })).toContain("open nothing in them: none.");
 	});
 
 	test("a single-writer first phase gets the single variant after its handoff", () => {
@@ -568,16 +589,26 @@ describe("fix-skill-text: the recall step", () => {
 		expect(fixAll({ ...plan, content: out })).toBe(out);
 	});
 
-	test("matches the validator's recallStep for every first-phase member of the real pack", () => {
-		const real = loadWorkflows(path.join(repoRoot, "workflows"));
+	test("every first-phase member of the real pack skips every private folder but its own", () => {
+		expect(privateDomains(repoRoot)).toEqual(NINE);
+		expect(buildPackContext(repoRoot).privateDomains).toEqual(NINE);
+		const skills = new Map(listSkills(path.join(repoRoot, "skills")).map((s) => [s.name, s]));
+		const seen = new Set<string>();
 		let count = 0;
-		for (const m of memberships(real).values()) {
+		for (const m of memberships(loadWorkflows(path.join(repoRoot, "workflows"))).values()) {
 			if (m.phase !== m.workflow.phases[0]) continue;
 			count += 1;
+			const member = skills.get(m.name) as SkillFile;
+			seen.add(member.domain);
+			const line = member.content.split("\n").find((l) => l.startsWith(RECALL_MARKER)) ?? "";
+			const listed = /open nothing in them: (.*?)\. List /.exec(line)?.[1].match(/[a-z-]+/g);
+			expect(listed, m.name).toEqual(NINE.filter((name) => name !== member.domain));
+			expect(line, m.name).not.toMatch(/a private folder/);
 			const shared = m.phase.skills.length > 1 && !m.phase.artifact?.endsWith("/");
-			expect(recallStep(shared), m.name).toBe(validatorRecall(shared));
+			expect(line, m.name).toBe(validatorRecall({ shared, skip: listed as string[] }));
 		}
 		expect(count).toBe(38);
+		for (const name of NINE) expect(seen, name).toContain(name);
 	});
 });
 
@@ -616,7 +647,7 @@ describe("fix-skill-text: the conductor's workflows block", () => {
 	});
 
 	test("is applied to the workflow skill only", () => {
-		const fixReal = fixSkillText(real);
+		const fixReal = fixSkillText(real, []);
 		const conductor = { name: "workflow", domain: "singular", path: "", content: before };
 		expect(fixReal(conductor)).toContain("### design — Design Thinking");
 		const member = { name: "design-empathize", domain: "design", path: "", content: before };
@@ -694,7 +725,10 @@ test("fix-skill-text is idempotent", () => {
 });
 
 test("the real pack is in sync with its workflows", () => {
-	const real = fixSkillText(loadWorkflows(path.join(repoRoot, "workflows")));
+	const real = fixSkillText(
+		loadWorkflows(path.join(repoRoot, "workflows")),
+		privateDomains(repoRoot),
+	);
 	const drift = listSkills(path.join(repoRoot, "skills"))
 		.filter((s) => real(s) !== s.content)
 		.map((s) => s.name);

@@ -137,6 +137,7 @@ describe("addDisclaimer", () => {
 			multiWriterFiles: new Map(),
 			referenceFiles: [],
 			hiddenSkills: new Map(),
+			privateDomains: [],
 		});
 		expect(issues).toEqual([]);
 	});

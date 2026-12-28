@@ -66,7 +66,9 @@ const ctx: PackContext = {
 		"skills/development-plan/references/plan-template.md",
 	],
 	hiddenSkills: new Map([["singular-init", ""]]),
+	privateDomains: ["design", "legal", "sales"],
 };
+const recall = (shared: boolean, skip = ["legal", "sales"]) => recallStep({ shared, skip });
 
 /** The handoff paragraph every member fixture of design phase 1 must open Prerequisites with. */
 const EMPATHIZE_HANDOFF = handoffParagraph({
@@ -161,6 +163,7 @@ describe("buildPackContext", () => {
 		mkdirSync(join(root, "skills/development-plan"), { recursive: true });
 		writeFileSync(join(root, "skills/development-plan/SKILL.md"), "x");
 		expect(buildPackContext(root).workflows).toEqual([]);
+		expect(buildPackContext(root).privateDomains).toEqual([]);
 	});
 
 	it("collects the skills hidden from the model, by their top-level key only", () => {
@@ -185,7 +188,7 @@ describe("frontmatter-shape", () => {
 		expect(
 			runAs(
 				"design-empathize",
-				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`,
+				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`,
 				front,
 			),
 		).toEqual([]);
@@ -294,7 +297,7 @@ describe("artifact-root", () => {
 		expect(
 			runAs(
 				"design-empathize",
-				`## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\nWrite \`.singularskills/design/<project>/01-empathize.md\`.`,
+				`## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\nWrite \`.singularskills/design/<project>/01-empathize.md\`.`,
 				front,
 			),
 		).toEqual([]);
@@ -562,16 +565,16 @@ describe("recall-step", () => {
 	it("renders single and shared variants, differing only in the section heading", () => {
 		const single = "After the frontmatter and title, add a `## Recalled` section";
 		const shared = "After your section's italic line, add a `### Recalled` subsection";
-		expect(recallStep(false)).toContain(single);
-		expect(recallStep(true)).toContain(shared);
-		expect(recallStep(false).startsWith(RECALL_MARKER)).toBe(true);
-		expect(recallStep(false)).not.toContain("past work");
-		expect(recallStep(false)).toContain("keeping only results from this repository");
-		expect(recallStep(false).replace(single, shared)).toBe(recallStep(true));
+		expect(recall(false)).toContain(single);
+		expect(recall(true)).toContain(shared);
+		expect(recall(false).startsWith(RECALL_MARKER)).toBe(true);
+		expect(recall(false)).not.toContain("past work");
+		expect(recall(false)).toContain("keeping only results from this repository");
+		expect(recall(false).replace(single, shared)).toBe(recall(true));
 	});
 
 	it("accepts a first-phase single member carrying the single variant after its handoff", () => {
-		const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n`;
+		const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n`;
 		expect(rules(runAs("design-empathize", body, empathizeFront))).not.toContain("recall-step");
 	});
 
@@ -585,14 +588,21 @@ describe("recall-step", () => {
 				),
 			),
 		).toContain("recall-step");
-		const wrong = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(true)}\n`;
+		const wrong = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(true)}\n`;
 		expect(rules(runAs("design-empathize", wrong, empathizeFront))).toContain("recall-step");
 	});
 
+	it("rejects a list of private folders that names its own domain or misses one", () => {
+		for (const skip of [["design", "legal", "sales"], ["legal"], []]) {
+			const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, skip)}\n`;
+			expect(rules(runAs("design-empathize", body, empathizeFront))).toContain("recall-step");
+		}
+	});
+
 	it("rejects a later-phase member or a utility carrying the marker", () => {
-		const late = `# D\n\n## Prerequisites\n\n${defineHandoff}\n\n${recallStep(false)}\n`;
+		const late = `# D\n\n## Prerequisites\n\n${defineHandoff}\n\n${recall(false)}\n`;
 		expect(rules(runAs("design-define-component", late, defineFront))).toContain("recall-step");
-		expect(rules(run(`## Prerequisites\n\n${recallStep(false)}\n`))).toContain("recall-step");
+		expect(rules(run(`## Prerequisites\n\n${recall(false)}\n`))).toContain("recall-step");
 	});
 });
 
@@ -1179,7 +1189,7 @@ describe("hidden skills", () => {
 		});
 		it("accepts a hidden member with its full text", () => {
 			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
-			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`;
+			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`;
 			expect(
 				check("design-empathize", body, { member, replacedBy: "research-create personas" }),
 			).toEqual([]);
