@@ -185,3 +185,19 @@ describe("security incident help", () => {
 		expect(runHook(".singularskills/security/acme/04-respond.md")).toBe(2);
 	});
 });
+
+describe("sales proposal", () => {
+	const body = () => skillBody("sales-proposal");
+	test("writes the buyer's text to its own file", () => {
+		expect(body()).toContain("`.singularskills/sales/<project>/proposal-for-buyer.md`");
+		expect(body()).toContain("`proposal-for-buyer-<date>.md`");
+	});
+	test("says what the buyer's file never holds", () => {
+		expect(body()).toMatch(/never holds[^\n]*discount limit[^\n]*approv/i);
+	});
+	test("04-proposal.md is internal and keeps what the close plan reads", () => {
+		expect(body()).toMatch(
+			/04-proposal\.md`[^\n]*internal[^\n]*options[^\n]*price[^\n]*next steps/i,
+		);
+	});
+});
