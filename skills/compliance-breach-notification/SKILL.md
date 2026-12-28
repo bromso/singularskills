@@ -13,6 +13,8 @@ Work out who must be told about "$ARGUMENTS", and by when, from `references/brea
 
 ## Prerequisites
 
+**Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `finance`, `leadership`, `legal`, `sales`, `security`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
+
 Nothing is required, and nothing here may delay the first answer. `<project>` is the project the user names, else the only folder in `.singularskills/compliance/`, else the affected system's name (for example `customer-portal`); never stop to ask for one. When the user names an incident file or notes, read them as a source. Read `.singularskills/compliance/<project>/00-scope.md` and an earlier `.singularskills/compliance/<project>/01-assess/breach-notification.md` when they exist.
 
 If the attack may still be going on, say first that `/security-incident-response` gives the actions that stop it, then continue here: the clocks are already running.

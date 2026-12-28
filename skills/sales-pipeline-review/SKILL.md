@@ -13,6 +13,8 @@ Find the deals in "$ARGUMENTS" that need attention, and what the forecast really
 
 ## Prerequisites
 
+**Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `security`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
+
 The export: one row per open deal with name, stage, amount, close date, last activity, next step and its date, and forecast category if the CRM has one. When `$ARGUMENTS` or the request names a project, use that name as `<project>` whether or not its folder exists yet in `.singularskills/sales/` (create it when you write). With no project named, use `playbook`, the folder for everything that spans deals. Read the deals' own folders in `.singularskills/sales/` when they exist, for their qualification.
 
 Append this line to `.singularskills/log.jsonl` before you write the review (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"sales-pipeline-review","workflow":"sales","phase":null,"project":"<project>","event":"started","artifact":"pipeline/<date>-<slug>.md","note":""}`, where `<date>` is today as `YYYY-MM-DD` and `<slug>` is two to four words naming the topic, never a person.

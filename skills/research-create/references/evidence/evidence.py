@@ -3,7 +3,7 @@
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
-  evidence.py menu <project>              print which artefacts the evidence can support
+  evidence.py menu <project>              print which artefacts the evidence is enough for
   evidence.py show <artefact>             print an artefact's template, the team's own first
   evidence.py check <project>             check quotes, citations, counts and names
 
