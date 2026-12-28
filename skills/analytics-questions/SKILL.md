@@ -28,7 +28,7 @@ None — this is the first phase.
 
 ## Process
 
-1. **Read what exists:** artifacts in `.singularskills/research/<project>/`, `.singularskills/marketing/<project>/`, `.singularskills/finance/<project>/` and `.singularskills/support/<project>/`, for goals, KPIs, open questions and decisions already pending.
+1. **Read what exists:** artifacts in `.singularskills/research/<project>/` and `.singularskills/marketing/<project>/`, for goals, KPIs, open questions and decisions already pending. Finance and support files are private, so ask instead: "Which goals, KPIs and pending decisions from finance and support belong in this file, which others can read?"
 
 2. **Ask the user what you could not find**, once and together:
    - Which decisions does the team have to make in the next quarter (launch, price, hire, cut, invest, fix)?

@@ -118,10 +118,10 @@ The GRC (Governance, Risk, and Compliance) Compliance Lifecycle provides a struc
 
 ## Cross-Domain Integration
 
-The compliance skills read from and complement the other singularskills domains:
+The compliance skills complement the other singularskills domains. Legal and security files are private, so a compliance skill opens one only when the user names it:
 
-- **Legal** — Compliance assessments reference legal analysis artifacts (privacy impact assessments, data processing agreements, regulatory interpretations) from `.singularskills/legal/`
-- **Security** — Security controls and posture assessments from `.singularskills/security/` feed directly into compliance control evaluations, avoiding duplicate work
+- **Legal** — Compliance assessments can reference legal analysis artifacts the user names (privacy impact assessments, data processing agreements, regulatory interpretations)
+- **Security** — Security controls and posture assessments the user names feed into compliance control evaluations, avoiding duplicate work
 - **Accessibility** — WCAG conformance results from `.singularskills/accessibility/` map to accessibility-related compliance requirements (ADA, EN 301 549, EAA)
 
 > **Separation of concerns:** The security skills implement controls (the "how"). The compliance skills assess whether those controls satisfy regulatory requirements (the "does it meet the standard?"). Legal provides the regulatory interpretation layer.

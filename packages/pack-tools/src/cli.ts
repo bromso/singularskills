@@ -10,7 +10,7 @@ import { fixFrontmatter, isPointer } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { migrate } from "./migrate.js";
 import { applyPhaseFiles } from "./phase-files.js";
-import { genPrivate } from "./private.js";
+import { checkPrivate, genPrivate } from "./private.js";
 import { genReferences } from "./references.js";
 import { checkRename } from "./rename-check.js";
 import { rewriteSharedRefs } from "./shared-refs.js";
@@ -128,11 +128,19 @@ function checkRenameCommand(repoRoot: string): number {
 	return hits.length > 0 ? 1 : 0;
 }
 
+/** Prints every place that names another domain's private folder, and exits 1 if there is one. */
+function checkPrivateCommand(repoRoot: string): number {
+	const problems = checkPrivate(repoRoot);
+	for (const problem of problems) console.log(problem);
+	return problems.length > 0 ? 1 : 0;
+}
+
 /** Commands that check repo-wide invariants against `<repoRoot>/skills` and only report. */
 const checkers: Record<string, (repoRoot: string) => number> = {
 	"check-counts": checkCountsCommand,
 	"check-workflows": checkWorkflowsCommand,
 	"check-rename": checkRenameCommand,
+	"check-private": checkPrivateCommand,
 };
 
 /** Commands that generate files under a repo root; each returns the repo-relative paths that change. */

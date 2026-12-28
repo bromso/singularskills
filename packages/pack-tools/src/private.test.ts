@@ -1,9 +1,11 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { CROSS_DOMAIN_READS } from "@singularskills/skill-validator";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { privateDomains } from "./domains.js";
-import { PRIVATE_FILES, genPrivate } from "./private.js";
+import { ALLOWED_PRIVATE_READS, PRIVATE_FILES, checkPrivate, genPrivate } from "./private.js";
+import { domainOf } from "./skills.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
 const shipped = (file: string) => readFileSync(path.join(repoRoot, file), "utf-8");
@@ -126,5 +128,165 @@ describe("what the readers do with a private folder", () => {
 		expect(trail()).toContain("skill: <skill name>");
 		expect(trail()).not.toContain("skill: design-empathize");
 		expect(shipped("references/memory/README.md")).toContain("private folders");
+	});
+});
+
+describe("check-private", () => {
+	let root: string;
+	beforeEach(() => {
+		root = mkdtempSync(path.join(tmpdir(), "pack-tools-reads-"));
+		for (const [domain, git] of [
+			["legal", "private"],
+			["sales", "private"],
+			["research", "evidence"],
+		]) {
+			write(`references/${domain}/domain.json`, JSON.stringify({ domain, git }));
+		}
+	});
+	afterEach(() => rmSync(root, { recursive: true, force: true }));
+	function write(file: string, text: string): void {
+		mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+		writeFileSync(path.join(root, file), text);
+	}
+	/** What the check says about a pack whose `file` holds `text`. */
+	const check = (file: string, text: string, allowed = {}) => {
+		write(file, text);
+		const found = checkPrivate(root, allowed);
+		rmSync(path.join(root, file));
+		return found;
+	};
+	const SKILL = "skills/design-ideate/SKILL.md";
+	const problem = (file: string, line: number, name: string) =>
+		`${file}:${line}: names the private folder "${name}"; let the user name the file instead`;
+
+	test("the shipped pack is clean", () => {
+		expect(checkPrivate(repoRoot)).toEqual([]);
+	});
+
+	test("finds a read in a skill, a shared reference and a script", () => {
+		const text = "# X\n\nRead `.singularskills/legal/<project>/`.\n";
+		for (const file of [
+			SKILL,
+			"references/design/guide.md",
+			"references/memory/trail.md",
+			"skills/design-ideate/scripts/x.sh",
+			"skills/design-ideate/references/own.md",
+		]) {
+			expect(check(file, text), file).toEqual([problem(file, 3, "legal")]);
+		}
+	});
+
+	test("reports a shared reference once, not once per copy", () => {
+		const text = "Read `.singularskills/legal/`.\n";
+		write("skills/design-ideate/references/guide.md", text);
+		expect(check("references/design/guide.md", text)).toEqual([
+			problem("references/design/guide.md", 1, "legal"),
+		]);
+	});
+
+	test.each([
+		["at the end of a line", "Look in .singularskills/legal", ["legal"]],
+		["before a full stop", "Look in .singularskills/legal.", ["legal"]],
+		["before a bracket", "(see .singularskills/legal)", ["legal"]],
+		["before a quotation mark", 'open ".singularskills/legal"', ["legal"]],
+		["in capitals", "Read `.SingularSkills/Legal/x.md`", ["legal"]],
+		["with two slashes", "Read `.singularskills//legal/x.md`", ["legal"]],
+		["as a list in braces", "Read `.singularskills/{research, legal,sales}/`", ["legal", "sales"]],
+		["as any folder", "List `.singularskills/*/<project>/`", ["*"]],
+		["as any depth", "List `.singularskills/**/*.md`", ["*"]],
+	])("finds a folder written %s", (_how, text, names) => {
+		expect(check(SKILL, text)).toEqual(names.map((name) => problem(SKILL, 1, name)));
+	});
+
+	test("finds a script line that joins the path from its parts, but not such a line of text", () => {
+		const line = 'os.path.join(root, ".singularskills", "legal", name)';
+		const file = "references/evidence/x.py";
+		expect(check(file, line)).toEqual([problem(file, 1, "legal")]);
+		expect(check("references/sales/x.py", line.replace("legal", "sales"))).toEqual([]);
+		expect(check(file, line.replace("legal", "research"))).toEqual([]);
+		expect(check(SKILL, 'Under `.singularskills/`, "legal" is private.')).toEqual([]);
+	});
+
+	test("lets a glob over every folder pass only in Recall and in the three readers", () => {
+		const glob = "List `.singularskills/*/<project>/`.";
+		for (const name of ["singular-status", "singular-report", "workflow"]) {
+			expect(check(`skills/${name}/SKILL.md`, glob), name).toEqual([]);
+		}
+		expect(check(SKILL, `**Recall.** ${glob}`)).toEqual([]);
+		expect(check("references/design/guide.md", `**Recall.** ${glob}`)).toHaveLength(1);
+		expect(check(SKILL, "**Recall.** Read `.singularskills/legal/`.")).toHaveLength(1);
+		expect(check("skills/singular-status/SKILL.md", "`.singularskills/legal/`")).toHaveLength(1);
+	});
+
+	test("passes a domain's own folder, open folders and the team's templates", () => {
+		expect(check("skills/legal-nda/SKILL.md", "Write `.singularskills/legal/<p>/x.md`")).toEqual(
+			[],
+		);
+		expect(check("references/legal/guide.md", "In `.singularskills/legal/`")).toEqual([]);
+		expect(check("skills/legal-nda/SKILL.md", "Read `.singularskills/sales/`")).toHaveLength(1);
+		expect(
+			check(
+				SKILL,
+				"`.singularskills/research/`, `.singularskills/legal-notes/`, `.singularskills/templates/legal/x.md`",
+			),
+		).toEqual([]);
+	});
+
+	test("an allowance covers one skill and its folders, and one nobody uses is a problem", () => {
+		const allowed = { "design-ideate": { folders: ["legal"], why: "a test" } };
+		expect(check(SKILL, "`.singularskills/legal/`", allowed)).toEqual([]);
+		expect(check(SKILL, "`.singularskills/sales/`", allowed)).toEqual([
+			problem(SKILL, 1, "sales"),
+			'ALLOWED_PRIVATE_READS: design-ideate no longer names "legal"; remove the allowance',
+		]);
+		expect(check("skills/design-test/SKILL.md", "`.singularskills/legal/`", allowed)).toHaveLength(
+			2,
+		);
+	});
+
+	test("the validator's list of cross-domain reads allows no private folder without an allowance", () => {
+		const names = privateDomains(repoRoot);
+		const pairs = Object.entries(CROSS_DOMAIN_READS).flatMap(([domain, folders]) =>
+			folders.filter((name) => names.includes(name)).map((name) => `${domain} ${name}`),
+		);
+		const allowances = Object.entries(ALLOWED_PRIVATE_READS).flatMap(([skill, { folders }]) =>
+			folders.map((name) => `${domainOf(skill)} ${name}`),
+		);
+		expect(pairs).toEqual(allowances);
+	});
+});
+
+describe("the skills that used to read a private folder", () => {
+	const skill = (name: string) => shipped(`skills/${name}/SKILL.md`);
+
+	test("ask the user in general terms, or for a file by name", () => {
+		expect(skill("ai-define")).toContain(
+			"What do customers contact support about here, in general terms?",
+		);
+		expect(skill("analytics-questions")).toContain(
+			"Which goals, KPIs and pending decisions from finance and support belong in this file, which others can read?",
+		);
+		expect(skill("analytics-metrics")).toContain(
+			"Do finance or support already define any of these metrics, and in which file?",
+		);
+		expect(skill("analytics-metrics")).toContain("never a figure, a customer or a quote");
+		expect(skill("ops-service-inventory")).toContain(
+			"a security artifact only when the user names the file, and copy no vulnerability from it",
+		);
+	});
+
+	test("ai-ship sees that compliance work exists and opens none of it", () => {
+		expect(skill("ai-ship")).toMatch(
+			/list the names of the files in `\.singularskills\/compliance\/<project>\/`[^.]*, and open none of them/,
+		);
+	});
+
+	test("the two references leave naming the file to the user", () => {
+		for (const file of [
+			"references/analytics/metric-definitions.md",
+			"references/compliance/grc-lifecycle-guide.md",
+		]) {
+			expect(shipped(file), file).toMatch(/the user names/);
+		}
 	});
 });

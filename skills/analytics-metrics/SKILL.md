@@ -26,7 +26,7 @@ Read `.singularskills/analytics/<project>/01-questions.md` for the decisions and
 
 ## Process
 
-1. **Find metrics already defined:** read `.singularskills/support/<project>/` and `.singularskills/finance/<project>/` artifacts and the user's existing reports. A metric defined there is referenced by its name and file, never redefined; note any conflicting definitions of the same name.
+1. **Find metrics already defined:** read the user's existing reports, and ask: "Do finance or support already define any of these metrics, and in which file?" Their folders are private: open only a file the user names, and take from it a metric's name, its definition and the file's name, never a figure, a customer or a quote. A metric defined there is referenced by its name and file, never redefined; note any conflicting definitions of the same name.
 
 2. **Build the metric tree** as `references/metric-definitions.md` describes: for each decision area, one primary metric, the input metrics that drive it, and the guardrails that must not get worse. Keep the tree to about a dozen metrics.
 

@@ -1,7 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { globSync } from "glob";
 import { privateDomains } from "./domains.js";
-import { writeIfChanged } from "./skills.js";
+import { canonical } from "./references.js";
+import { RECALL_MARKER } from "./skill-text.js";
+import { domainOf, writeIfChanged } from "./skills.js";
 
 /** The texts that carry the list of private folders between their markers. */
 export const PRIVATE_FILES = [
@@ -30,4 +33,90 @@ export function genPrivate(repoRoot: string, { check }: { check: boolean }): str
 		if (!check) writeIfChanged(target, renewed);
 		return true;
 	});
+}
+
+/** Private folders a skill may name although they belong to another domain, each with its reason. */
+export const ALLOWED_PRIVATE_READS: Record<string, { folders: string[]; why: string }> = {
+	"ai-ship": {
+		folders: ["compliance"],
+		why: "a launch must know that the assessment exists; it reads file names and opens none",
+	},
+};
+
+/** The skills whose job is every project: they list all folders and carry the private rule. */
+const READERS = ["singular-report", "singular-status", "workflow"];
+/**
+ * A folder below `.singularskills/`, a list in braces or a glob. It cannot see prose ("read the
+ * sales notes"), a placeholder (`<folder>`) or a relative path (`../sales/`).
+ */
+const FOLDER = /\.singularskills\/+(\{[^}]*\}|\*+|[a-z-]+)(?![a-z-])/gi;
+const SCRIPT = /\.(py|sh)$/;
+const QUOTED = /["']([a-z-]+)["']/gi;
+
+/** The folder names `line` holds, lower case; `*` for a glob. */
+function foldersIn(line: string, script: boolean): string[] {
+	const names = Array.from(line.matchAll(FOLDER), ([, name]) =>
+		name.startsWith("{") ? name.slice(1, -1).split(",") : [name],
+	).flat();
+	// A script can join the path from its parts.
+	if (script && line.includes(".singularskills")) {
+		names.push(...Array.from(line.matchAll(QUOTED), ([, name]) => name));
+	}
+	const plain = names.map((name) => name.trim().toLowerCase());
+	return [...new Set(plain.map((name) => (name.startsWith("*") ? "*" : name)))];
+}
+
+/** Every text of the pack that tells an agent what to read, without the generated copies. */
+function scannedFiles(repoRoot: string): { file: string; skill?: string; domain: string }[] {
+	const files = globSync("{skills,references}/**/*.{md,py,sh,json,yml}", {
+		cwd: repoRoot,
+		nodir: true,
+		posix: true,
+	}).sort();
+	return files.flatMap((file) => {
+		const [top, name, folder, ...rest] = file.split("/");
+		if (top === "references") return [{ file, domain: name }];
+		const domain = domainOf(name);
+		const source = folder === "references" ? canonical(domain, rest.join("/")) : undefined;
+		if (source && existsSync(path.join(repoRoot, source))) return [];
+		return [{ file, skill: name, domain }];
+	});
+}
+
+/**
+ * Every place where a skill, a reference or a script names another domain's private folder, and
+ * every allowance that is no longer needed; `[]` when the pack is clean.
+ */
+export function checkPrivate(repoRoot: string, allowed = ALLOWED_PRIVATE_READS): string[] {
+	const names = privateDomains(repoRoot);
+	const used = new Set<string>();
+	const problems = scannedFiles(repoRoot).flatMap(({ file, skill = "", domain }) => {
+		const isSkillText = file === `skills/${skill}/SKILL.md`;
+		const lines = readFileSync(path.join(repoRoot, file), "utf-8").split("\n");
+		return lines.flatMap((line, i) =>
+			foldersIn(line, SCRIPT.test(file))
+				.filter((name) => {
+					if (name === "*") {
+						// The validator holds a SKILL.md's Recall line to the generated text.
+						return !READERS.includes(skill) && !(isSkillText && line.startsWith(RECALL_MARKER));
+					}
+					if (!names.includes(name) || name === domain) return false;
+					if (!allowed[skill]?.folders.includes(name)) return true;
+					used.add(`${skill} ${name}`);
+					return false;
+				})
+				.map(
+					(name) =>
+						`${file}:${i + 1}: names the private folder "${name}"; let the user name the file instead`,
+				),
+		);
+	});
+	const unused = Object.entries(allowed).flatMap(([skill, { folders }]) =>
+		folders
+			.filter((name) => !used.has(`${skill} ${name}`))
+			.map(
+				(name) => `ALLOWED_PRIVATE_READS: ${skill} no longer names "${name}"; remove the allowance`,
+			),
+	);
+	return [...problems, ...unused];
 }

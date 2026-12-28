@@ -329,40 +329,41 @@ describe("artifact-root", () => {
 		).toEqual(["artifact-root"]);
 	});
 
-	it("lets ops skills read development, security, support and analytics only", () => {
-		const reads =
-			"Read `.singularskills/development/<p>/`, `.singularskills/security/<p>/`, `.singularskills/support/<p>/` and `.singularskills/analytics/<p>/`.";
+	it("lets ops skills read development and analytics only", () => {
+		const reads = "Read `.singularskills/development/<p>/` and `.singularskills/analytics/<p>/`.";
 		expect(rules(runAs("ops-incident-review", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("ops-incident-review", "Read `.singularskills/legal/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["legal", "security", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("ops-incident-review", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets sales skills read marketing, legal, research and support only", () => {
-		const reads =
-			"Read `.singularskills/marketing/<p>/`, `.singularskills/legal/<p>/`, `.singularskills/research/<p>/` and `.singularskills/support/<p>/`.";
+	it("lets sales skills read marketing and research only", () => {
+		const reads = "Read `.singularskills/marketing/<p>/` and `.singularskills/research/<p>/`.";
 		expect(rules(runAs("sales-win-loss", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("sales-win-loss", "Read `.singularskills/finance/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["finance", "legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("sales-win-loss", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets ai skills read research, support, analytics, development and compliance only", () => {
+	it("lets ai skills read research, analytics, development and compliance only", () => {
 		const reads =
-			"Read `.singularskills/research/<p>/`, `.singularskills/support/<p>/`, `.singularskills/analytics/<p>/`, `.singularskills/development/<p>/` and `.singularskills/compliance/<p>/`.";
+			"Read `.singularskills/research/<p>/`, `.singularskills/analytics/<p>/`, `.singularskills/development/<p>/` and `.singularskills/compliance/<p>/`.";
 		expect(rules(runAs("ai-red-team", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("ai-red-team", "Read `.singularskills/legal/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("ai-red-team", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets analytics skills read research, marketing, finance and support only", () => {
-		const reads =
-			"Read `.singularskills/research/<p>/`, `.singularskills/marketing/<p>/`, `.singularskills/finance/<p>/` and `.singularskills/support/<p>/`.";
+	it("lets analytics skills read research and marketing only", () => {
+		const reads = "Read `.singularskills/research/<p>/` and `.singularskills/marketing/<p>/`.";
 		expect(rules(runAs("analytics-investigate", reads))).not.toContain("artifact-root");
-		expect(
-			rules(runAs("analytics-investigate", "Read `.singularskills/legal/<p>/x.md`.")),
-		).toContain("artifact-root");
+		for (const folder of ["finance", "legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("analytics-investigate", read)), folder).toContain("artifact-root");
+		}
 	});
 
 	it("lets support skills read research, marketing and branding only", () => {

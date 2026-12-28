@@ -28,7 +28,7 @@ None — this is the first phase.
 
 ## Process
 
-1. **Read what exists:** artifacts in `.singularskills/research/<project>/`, `.singularskills/support/<project>/` and `.singularskills/analytics/<project>/`, for the users, their problems and the metrics already agreed.
+1. **Read what exists:** artifacts in `.singularskills/research/<project>/` and `.singularskills/analytics/<project>/`, for the users, their problems and the metrics already agreed. Support files are private, so ask instead: "What do customers contact support about here, in general terms?"
 
 2. **Ask the user what you could not find**, once and together:
    - What should the feature do, for whom, and at what moment in their work?

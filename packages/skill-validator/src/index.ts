@@ -19,6 +19,7 @@ export {
 	handoffParagraph,
 	outputSectionLines,
 	type PackContext,
+	CROSS_DOMAIN_READS,
 	RECALL_MARKER,
 	recallStep,
 	SHARED_PREFIXES,

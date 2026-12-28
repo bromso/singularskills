@@ -31,7 +31,7 @@ None — this is the first phase.
 
 ## Process
 
-1. **Read what exists:** the project's `AGENTS.md` or `CLAUDE.md` `Stack` section, any architecture or deploy docs the user names, and `.singularskills/development/<project>/` and `.singularskills/security/<project>/` artifacts when they exist.
+1. **Read what exists:** the project's `AGENTS.md` or `CLAUDE.md` `Stack` section, any architecture or deploy docs the user names, and `.singularskills/development/<project>/` artifacts when they exist. Security files are private: use a security artifact only when the user names the file, and copy no vulnerability from it.
 
 2. **Ask the user what you could not find**, once and together: the services or components, who owns each (a team, not a person's contact details), who uses them, and what happened in the last few incidents.
 

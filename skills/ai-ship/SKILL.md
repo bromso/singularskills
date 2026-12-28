@@ -22,7 +22,7 @@ Decide whether the AI feature in "$ARGUMENTS" is ready, and how it goes live saf
 
 Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"ai-ship","workflow":"ai","phase":7,"project":"<project>","event":"refused","artifact":"07-ship.md","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"ai-ship","workflow":"ai","phase":7,"project":"<project>","event":"started","artifact":"07-ship.md","note":""}`.
 
-Read `.singularskills/ai/<project>/06-evaluate.md` for the checks, results and judge validation. Read `.singularskills/ai/<project>/01-define.md` for the failure modes and their harm. Read `.singularskills/compliance/<project>/` when it exists, for compliance work already done.
+Read `.singularskills/ai/<project>/06-evaluate.md` for the checks, results and judge validation. Read `.singularskills/ai/<project>/01-define.md` for the failure modes and their harm. To see which compliance work exists, list the names of the files in `.singularskills/compliance/<project>/`, if it is there, and open none of them: they are private.
 
 ## Process
 
@@ -32,7 +32,7 @@ Read `.singularskills/ai/<project>/06-evaluate.md` for the checks, results and j
 
 3. **Plan the rollout:** internal users first, then a small share of real users, then everyone, with the evidence needed to move between stages, and the **kill switch**: who can turn the feature off, how fast, and what users see then.
 
-4. **Check the compliance work** that applies: `/compliance-eu-ai-act` for AI used in the EU, `/compliance-nist-ai-rmf` and `/compliance-iso42001` for risk-management frameworks. Name which apply and whether they are done; this skill does not assess them.
+4. **Check the compliance work** that applies: `/compliance-eu-ai-act` for AI used in the EU, `/compliance-nist-ai-rmf` and `/compliance-iso42001` for risk-management frameworks. Name which apply and whether they are done, asking the user where a file name does not settle it; this skill does not assess them.
 
 5. **Decide.** With no confirmed check, the decision is **hold**: a launch needs evidence, and groups that are only proposed give none. Otherwise: **launch** (every check meets its bar, review and rollout set), **hold** (a bar missed, evidence missing, or compliance open), or **fix** (a failure group needs a change first). For **fix**, name the phase to re-run: 3 for a prompt change, 5 for a build change, then 6.
 

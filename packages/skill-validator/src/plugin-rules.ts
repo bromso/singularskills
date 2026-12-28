@@ -547,16 +547,18 @@ const SINGULAR_DOMAIN = "singular";
 
 /**
  * Other domains' artifact folders a skill may read (never write). Every other
- * `.singularskills/<folder>/` reference outside the skill's own folder is an error.
+ * `.singularskills/<folder>/` reference outside the skill's own folder is an error. A private
+ * folder here also needs an entry in `ALLOWED_PRIVATE_READS` (packages/pack-tools/src/private.ts),
+ * which narrows it to one skill; a test there holds the two lists together.
  */
-const CROSS_DOMAIN_READS: Record<string, string[]> = {
+export const CROSS_DOMAIN_READS: Record<string, string[]> = {
 	coaching: ["accessibility", "branding", "design", "marketing"],
 	branding: ["marketing"],
 	support: ["research", "marketing", "branding"],
-	analytics: ["research", "marketing", "finance", "support"],
-	ai: ["research", "support", "analytics", "development", "compliance"],
-	sales: ["marketing", "legal", "research", "support"],
-	ops: ["development", "security", "support", "analytics"],
+	analytics: ["research", "marketing"],
+	ai: ["research", "analytics", "development", "compliance"],
+	sales: ["marketing", "research"],
+	ops: ["development", "analytics"],
 };
 
 /** The skill's artifact folder: its workflow's folder for a phase member, else its domain. */
