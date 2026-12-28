@@ -119,6 +119,12 @@ splits in two, the pointer chooses from the request.
   gated member and a visible one. It passes if both write their part, the gate
   runs and the user gets no more permission questions than today. **If it fails,
   the programme stops for a decision,** because most of the gain is gone.
+- **Tried on 2026-12-28, before the plan for project 2:** hiding alone fails in a
+  plugin install, because Claude Code refuses to start a hidden skill and asks
+  before reading its file. With a small script in the conductor (`member.sh`)
+  hidden members ran through two phases in 3 of 3 sessions, with fewer refusals
+  than today. The plan repeats the test on the real version and lists where it
+  departs from this design: `docs/superpowers/plans/2026-12-28-shared-engine.md`.
 - **What it does not give:** at a 200K context all names then fit, but only
   about eight descriptions do. Names must explain themselves. Each project tests
   that plain requests still find the right command.
