@@ -35,8 +35,8 @@ Check that `.singularskills/legal/<project>/00-assess.md` exists. If it does not
    - Read any existing draft or review artifacts in `.singularskills/legal/<project>/` for additional context
 
 2. **Determine CCPA applicability:**
-   - Annual gross revenue exceeds $25 million
-   - Annually buys, sells, or shares personal information of 100,000 or more consumers, households, or devices
+   - Annual gross revenue in the preceding calendar year exceeded $26,625,000, or $28,488,750 from 1 January 2027 (Civ. Code § 1798.140(d)(1)(A); adjusted every odd-numbered year, so check cppa.ca.gov). Checked against the official sources on 2026-12-28.
+   - Alone or in combination, annually buys, sells, or shares the personal information of 100,000 or more consumers or households
    - Derives 50% or more of annual revenue from selling or sharing consumers' personal information
    - Document which threshold(s) are met or potentially met
 
@@ -46,7 +46,7 @@ Check that `.singularskills/legal/<project>/00-assess.md` exists. If it does not
    - **Right to opt-out of sale/sharing** — mechanism for submitting opt-out requests, Global Privacy Control signal recognition
    - **Right to correct** — process for submitting and verifying correction requests
    - **Right to limit use of sensitive personal information** — categories of sensitive PI, link to limit use, processing restrictions
-   - Designated methods for submitting requests (at minimum: toll-free number and website)
+   - Designated methods for submitting requests (two or more, including a toll-free number, plus the website if there is one; a business operating exclusively online with a direct consumer relationship need only provide an email address)
 
 4. **Notice at collection requirements:**
    - Categories of personal information collected

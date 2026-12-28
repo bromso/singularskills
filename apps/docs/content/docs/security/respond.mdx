@@ -16,9 +16,11 @@ The Respond phase prepares the organization to handle security incidents effecti
 {"/security-incident-response <topic>"}
 </Command>
 
-Creates a comprehensive incident response plan. Covers incident classification, severity levels, response team roles, escalation procedures, and step-by-step response playbooks.
+**If an incident is happening now,** say so, in your own words. You get the first actions in the first reply, with no earlier phase and no project name needed: isolate, keep the evidence, close the ways in, protect the backups, who to call. It then keeps a timeline in a folder that git ignores. For who must be told by law, and by when, use `/compliance-breach-notification`.
 
-<Output>**Output:** Incident response plan with severity-based playbooks → `.singularskills/security/<topic>/04-respond.md`</Output>
+Otherwise it creates a comprehensive incident response plan. Covers incident classification, severity levels, response team roles, escalation procedures, and step-by-step response playbooks.
+
+<Output>**Output:** Incident response plan with severity-based playbooks → `.singularskills/security/<topic>/04-respond.md`; during an incident, a timeline → `.singularskills/security/<topic>/incidents/<date>-<slug>.md`</Output>
 
 ### Forensic Readiness
 

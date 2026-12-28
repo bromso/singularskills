@@ -1,143 +1,91 @@
 ---
 name: compliance-breach-notification
-description: Assess breach notification readiness across GDPR, US state laws, HIPAA, PCI DSS, NIS2 and contractual SLAs, with a notification decision tree and template library. Use when the user wants to check who they would have to notify after a data breach and whether their own process could meet every deadline they are bound by.
+description: "Determine who must be told about a data breach or security incident, and by when: regulators, individuals, customers, card brands and insurers, under EU, UK and US rules. Use when the user has had a breach or a leak, or wants to check in advance that they could meet the deadlines. Not for stopping an attack; see /security-incident-response."
 metadata:
-  argument-hint: "[project] [--skip-checks]"
-  workflow: compliance
-  phase: 1
-  artifact: 01-assess/
+  argument-hint: "[project] [what happened]"
 ---
 
-# Breach Notification Compliance Assessment
+# Breach notification
 
-Assess breach notification compliance for "$ARGUMENTS". Map notification requirements by jurisdiction, evaluate contractual SLA obligations, and create a notification decision tree and template library.
+Work out who must be told about "$ARGUMENTS", and by when, from `references/breach-deadlines.md`. If a breach or a leak has happened or may have happened, follow **If it has happened**. If the user wants to prepare, follow **To check in advance**. When it is unclear, treat it as having happened.
 
-**Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":1,"project":"<project>","event":"skipped","artifact":"01-assess/","note":"<reason or \"none given\">"}`.
+**Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
 ## Prerequisites
 
-**Part of a workflow.** This skill is phase 1 (Assess) of the GRC Lifecycle workflow (`compliance`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `compliance` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own, behind its gate.
+Nothing is required, and nothing here may delay the first answer. `<project>` is the project the user names, else the only folder in `.singularskills/compliance/`, else the affected system's name (for example `customer-portal`); never stop to ask for one. When the user names an incident file or notes, read them as a source. Read `.singularskills/compliance/<project>/00-scope.md` and an earlier `.singularskills/compliance/<project>/01-assess/breach-notification.md` when they exist.
 
-Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":1,"project":"<project>","event":"refused","artifact":"01-assess/","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":1,"project":"<project>","event":"started","artifact":"01-assess/","note":""}`.
-
-Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not exist, tell the user:
-
-> Phase 0 (Scope) has not been completed for "<project>". Run `/compliance-regulatory-landscape <project>` first, or use `--skip-checks` to bypass.
+If the attack may still be going on, say first that `/security-incident-response` gives the actions that stop it, then continue here: the clocks are already running.
 
 ## Process
 
-1. **Read context files:**
-   - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
-   - Read `references/assessment-template.md` for output structure
-   - Read `.singularskills/compliance/<project>/00-scope.md` for scope and control framework context
+### If it has happened
 
-2. **GDPR breach notification (Art 33-34):**
-   - Assess notification to supervisory authority procedures (72-hour timeline from awareness)
-   - Evaluate notification content requirements (nature of breach, categories/numbers affected, DPO contact, consequences, measures taken)
-   - Review notification to data subjects procedures (without undue delay if high risk to rights and freedoms)
-   - Assess breach severity assessment methodology (risk to individuals determination)
-   - Evaluate cross-border notification procedures (lead supervisory authority identification)
-   - Review breach record-keeping obligations (all breaches, not just notifiable ones)
+1. **Counsel first.** Open the reply by telling the user to call counsel, before anyone writes about causes, and to check the notice clause of the cyber insurance policy today. What is written now may be read later by a regulator or a court.
 
-3. **US state breach notification laws:**
-   - Map notification requirements across all applicable states
-   - Assess state-specific timelines (varies 30-90 days; some states have specific deadlines: Colorado 30 days, Florida 30 days, Washington 30 days)
-   - Evaluate Attorney General notification thresholds per state (e.g., 500+ individuals in many states)
-   - Review definition of "personal information" variations by state (some include login credentials, biometrics, health data)
-   - Assess consumer reporting agency notification requirements (typically 1,000+ individuals)
-   - Evaluate encryption and redaction safe harbors by state
-   - Review content requirements for notification letters per state
+2. **Answer with what is known.** In the same first reply, give the deadlines that can already be computed (steps 4 and 5). Do not wait for more answers.
 
-4. **HIPAA breach notification (if applicable):**
-   - Assess individual notification procedures (60 days from discovery, written notification)
-   - Evaluate HHS/OCR notification requirements (60 days for 500+ affected, annual log for under 500)
-   - Review media notification requirements (500+ individuals in a single state/jurisdiction)
-   - Assess breach risk assessment methodology (4-factor test: nature of PHI, unauthorized person, actual access/use, mitigation extent)
-   - Evaluate Business Associate notification obligations to Covered Entity (without unreasonable delay, no later than 60 days)
+3. **Ask once, all together,** only for what is still missing:
+   - what happened, when it was first noticed (date, time, place) and by whom, as a role;
+   - in which countries the company is established, and where its main establishment is;
+   - whose data, which kinds, and roughly how many people per country and per US state;
+   - whether the data is the user's own or a customer's: many companies are both controller and processor;
+   - the sector, whether its shares or bonds are traded and where, whether it falls under NIS2 or a financial regulator, and whether it is one of the kinds listed under **Only for certain kinds of company** in the file;
+   - whether card, health or identity data is involved, whether it was encrypted, and whether the key was taken too;
+   - what customer contracts and the insurance policy say about notice.
 
-5. **PCI DSS breach notification:**
-   - Assess card brand notification procedures and timelines
-   - Evaluate acquiring bank notification requirements
-   - Review forensic investigation requirements (PFI engagement)
-   - Assess card reissuance cost liability and recovery procedures
-   - Evaluate PCI Forensic Investigator engagement readiness
+4. **List every regime that applies or may apply,** with who files it. Go through every entry of `references/breach-deadlines.md`. A regime that cannot be ruled out from what the user said is marked **ask**, with the question that settles it; never drop it. Leave out only the entries the facts clearly exclude, and name those in one line. The European Union and the United Kingdom are filed separately. Under the GDPR, a company with its main establishment in the EU files with one authority; one without any establishment there files in every member state where affected people live. The file covers the European Union, the United Kingdom, Switzerland and the United States only: for every other country where affected people live or the company operates, add the line "not covered here: ask local counsel today, some limits are three days or less", and never present the list as complete. For data held on a customer's behalf, telling the customer comes first and does not wait for a risk assessment.
 
-6. **NIS2 breach notification (if applicable):**
-   - Assess early warning notification procedures (24 hours to CSIRT/competent authority)
-   - Evaluate incident notification requirements (72 hours with initial assessment)
-   - Review final report requirements (1 month with root cause analysis, mitigation measures, cross-border impact)
-   - Assess significant incident determination criteria
-   - Evaluate voluntary notification provisions for near-misses
+5. **Compute each deadline with a script** from the moment that starts that regime's own clock, in the user's time zone with its UTC offset: hours as hours, days as calendar days, business days only where the entry says so. If the time zone is not known, use the one of the place the user names, else this computer's, and say which. If the clock's starting moment is not known yet (for example a materiality decision), say what starts it instead of giving a date. Mark each one:
+   - **due**: the date and time, and how long is left;
+   - **passed**: the date and time it passed, and the entry's rule for late filing. The duty remains: file now;
+   - **ask**: the date it would have if the regime applies.
 
-7. **Contractual SLA obligations:**
-   - Map customer notification timelines from DPAs and BAAs
-   - Assess vendor/partner notification obligations (upstream and downstream)
-   - Evaluate contractual penalties for notification delays
-   - Review cooperation and information sharing obligations with customers
-   - Assess cyber insurance notification requirements and timelines
-   - Evaluate board and executive notification procedures (internal escalation)
+6. **Draft the most urgent notice** from known facts only, with `<unknown>` for the rest. For the GDPR and the UK GDPR it covers the nature of the breach, the categories and approximate numbers of people and records, a contact point, the likely consequences, and the measures taken or proposed. Say that missing information may follow in phases.
 
-8. **Notification decision tree:**
-   - Assess existence and accuracy of breach classification criteria (severity levels)
-   - Evaluate decision tree for determining notification obligations by breach type and jurisdiction
-   - Review escalation procedures from detection to notification decision
-   - Assess parallel notification workflow management (multiple jurisdictions simultaneously)
-   - Evaluate legal hold and privilege considerations in breach investigation
+7. **Never send or file anything.** The user and counsel do.
 
-9. **Template library and readiness:**
-   - Assess existence of pre-drafted notification templates per jurisdiction
-   - Evaluate template content compliance with jurisdiction-specific requirements
-   - Review communication channel readiness (email, postal, website substitute notice, media)
-   - Assess call center and response team readiness for individual notifications
-   - Evaluate credit monitoring and identity protection service arrangements
-   - Review regulatory filing templates and portal access (state AG portals, HHS portal)
+8. **Write the file.** First write `.singularskills/compliance/<project>/incidents/.gitignore` holding the single line `*`, unless it exists, so nothing here reaches git. Then write `.singularskills/compliance/<project>/incidents/<date>-<slug>.md`, where `<date>` is today as `YYYY-MM-DD` and `<slug>` is two to four words naming the affected system, never a person. Keep the script in the same folder. The file has the sections **Facts and times**, **Who must be told, and by when**, **Still to find out** and **Draft notice**. It has no section on causes, no conclusions about fault, and no names or contact details of affected people; staff appear by role. When the file exists, update it and keep the earlier times.
 
-10. **Write the artifact** to `.singularskills/compliance/<project>/01-assess/breach-notification.md` following the assessment template structure with:
-    - **GDPR Notification** — 72-hour process, content, and data subject notification readiness
-    - **US State Laws** — jurisdiction map, timelines, AG thresholds, and safe harbors
-    - **HIPAA Notification** — individual, HHS, and media notification procedures (if applicable)
-    - **PCI DSS Notification** — card brand and forensic investigation readiness (if applicable)
-    - **NIS2 Notification** — early warning, incident notification, and final report procedures (if applicable)
-    - **Contractual SLAs** — customer and vendor notification timeline compliance
-    - **Decision Tree** — breach classification, determination workflow, and escalation
-    - **Template Library** — pre-drafted templates and communication readiness
-    - **Evidence Inventory** — existing evidence and evidence gaps
-    - **Remediation Priorities** — ranked list of gaps to address
+During an incident, append nothing to `.singularskills/log.jsonl`: that file is shared.
 
-## Output
+### To check in advance
 
-The breach notification assessment written to `.singularskills/compliance/<project>/01-assess/breach-notification.md`. Present a summary to the user highlighting:
-- Number of jurisdictions mapped and notification timeline compliance readiness
-- Fastest required notification timeline and current capability to meet it
-- Template and communication readiness score — score = (Compliant + 0.5 × Partial) ÷ applicable step-9 readiness items (N/A excluded), as a percentage
-- Top 3 gaps requiring remediation
+Append this line to `.singularskills/log.jsonl` before you start (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":null,"project":"<project>","event":"started","artifact":"breach-readiness.md","note":""}`.
 
-**Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":1,"project":"<project>","event":"finished","artifact":"01-assess/","note":""}`.
+1. **Regimes:** go through every entry of `references/breach-deadlines.md` and list those that apply or may apply, with the shortest deadline first. Ask where the company is established and where customers, patients or cardholders live, by country and US state. List the countries the file does not cover, for local counsel.
+2. **Contracts:** collect the notice clauses of customer agreements, data processing agreements, business associate agreements, supplier agreements and the insurance policy. Note where a contract is stricter than the law.
+3. **Detection to decision:** who decides that the company is aware, or that an incident is material, and is that moment written down?
+4. **Severity and risk:** is there a written method for judging the risk to individuals (GDPR), the four-factor assessment (HIPAA) and significance (NIS2)?
+5. **Safe harbors:** which data is encrypted or redacted, and are the keys kept apart? Definitions of personal information differ by US state.
+6. **Who files:** for each regime, the role that files, a stand-in for weekends and holidays, and access to the portal (supervisory authority, CSIRT, HHS, Attorney General) tested in advance.
+7. **Templates:** a draft per regime with the content it requires, reviewed by counsel; letters to individuals; a notice to customers.
+8. **Reaching people:** email, post, website and media notices, a support line, and credit monitoring where it is expected.
+9. **Records:** a register of every breach, also those that were not notified, with the reasons. Agree with counsel in advance how the investigation is kept privileged and what is preserved.
+10. **Score:** mark each of steps 1 to 9 Compliant, Partial or Non-Compliant with its evidence, then readiness = (Compliant + 0.5 × Partial) ÷ applicable steps, as a percentage.
 
-Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `passed` when the gate ran clean and `skipped` under `--skip-checks`):
+Write the result to `.singularskills/compliance/<project>/breach-readiness.md` with the sections **Regimes and deadlines**, **Readiness** (a row per step), **Decision tree** (from detection to each filing), **Gaps** (ranked, each with an owner and a date), **Decisions** and **Open questions**. It opens with this frontmatter:
 
 ```yaml
 ---
 skill: compliance-breach-notification
 workflow: compliance
-phase: 1
+phase: null
 project: <project>
 started: <ISO timestamp>
 finished: <ISO timestamp>
 agent: <the agent you run in, or "unknown">
-gate: <passed|skipped>
+gate: none
 ---
 ```
 
-End the artifact with `## Decisions` and `## Open questions`, in this shape:
+Then append the `started` line again with `"event":"finished"`.
 
-```markdown
-## Decisions
-- <what was chosen> — <why> — <what was rejected>
+## Output
 
-## Open questions
-- <what the next phase or a reviewer must settle>
-```
+**If it has happened:** the deadlines first, soonest at the top, passed ones marked, each with who must be told, who files and the source; then what is still unknown and which deadlines it could change; then where the file is. If an entry used was checked more than six months ago, say so. **In advance:** the shortest deadline and whether the company could meet it today, the readiness score, and the three gaps to close first.
+
+The reply ends with the same paragraph as the file.
 
 End the artifact with this paragraph, verbatim:
 

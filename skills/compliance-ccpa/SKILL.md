@@ -34,8 +34,8 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `.singularskills/compliance/<project>/00-scope.md` for scope and control framework context
 
 2. **Applicability threshold assessment:**
-   - Assess annual gross revenue threshold ($25M+)
-   - Evaluate personal information volume threshold (100,000+ consumers/households/devices)
+   - Assess the annual gross revenue threshold: more than $26,625,000 in the preceding calendar year, or $28,488,750 from 1 January 2027 (Civ. Code § 1798.140(d)(1)(A); adjusted every odd-numbered year, so check cppa.ca.gov). Checked against the official sources on 2026-12-28.
+   - Evaluate personal information volume threshold (buys, sells or shares the personal information of 100,000 or more consumers or households a year, alone or in combination)
    - Assess revenue derived from selling/sharing personal information (50%+ of revenue)
    - Determine if organization is a "business," "service provider," or "contractor"
    - Document applicability determination with rationale
@@ -46,7 +46,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - **Right to Opt-Out of Sale/Sharing** — assess opt-out mechanisms and signal honoring
    - **Right to Correct** — assess correction request procedures
    - **Right to Limit Use of Sensitive PI** — assess sensitive PI identification and use limitation
-   - Evaluate response timelines (45 days, 90-day extension)
+   - Evaluate response timelines, counted from receipt of the request: know, delete and correct requests confirmed within 10 business days and answered within 45 calendar days, extendable once by 45 (90 in total) if the consumer is told why within the first 45 days (11 CCR § 7021); opt-out and limit requests acted on as soon as feasibly possible, at most 15 business days (11 CCR §§ 7026(f), 7027(g))
    - Review identity verification procedures (reasonable security)
    - Assess authorized agent request handling
 

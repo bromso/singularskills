@@ -18,7 +18,6 @@ phases:
     skills:
       - compliance-ada-wcag
       - compliance-bank-partnership
-      - compliance-breach-notification
       - compliance-ccpa
       - compliance-csa-star
       - compliance-dora

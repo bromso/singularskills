@@ -1,2 +1,2 @@
-description = "Assess ISO 27701 privacy information management (PIMS) compliance — controller and processor controls, mapped to GDPR articles and CCPA sections. Use when the user has or is pursuing ISO 27001 and wants to assess how far their own privacy program is from a certifiable ISO 27701 PIMS."
+description = "Assess ISO 27701:2025 privacy information management (PIMS) compliance — controller and processor controls, mapped to GDPR articles and CCPA sections. Use when the user wants to assess how far their own privacy program is from a certifiable PIMS, with or without ISO 27001."
 prompt = "Use the compliance-iso27701 skill with these arguments: {{args}}"

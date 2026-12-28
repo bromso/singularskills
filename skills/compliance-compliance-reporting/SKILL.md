@@ -30,6 +30,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read `.singularskills/compliance/<project>/00-scope.md` for scope and applicable regulations
    - Read `.singularskills/compliance/<project>/01-assess/*.md` for per-regulation assessment results and scores
+   - Read `.singularskills/compliance/<project>/breach-readiness.md` if it exists; it replaces an older `01-assess/breach-notification.md`
    - Read `.singularskills/compliance/<project>/02-remediate.md` for gap and remediation status
    - Read `.singularskills/compliance/<project>/03-certify.md` for certification status
    - Read `.singularskills/compliance/<project>/04-monitor.md` for monitoring and calendar data

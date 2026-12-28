@@ -95,7 +95,7 @@
 - [ ] Assign incident ID: `INC-{{YYYY}}-{{NNN}}`
 - [ ] Classify severity (P1–P4) using the classification criteria above
 - [ ] Activate response team based on severity level
-- [ ] Open incident channel (e.g., dedicated Slack channel or war room)
+- [ ] Open an incident channel outside the affected systems (for example a phone bridge)
 - [ ] Begin incident timeline documentation
 - [ ] Notify stakeholders per the escalation matrix
 
@@ -166,10 +166,10 @@
 | Condition | Contact | Timeline |
 |-----------|---------|----------|
 | Customer data breach (GDPR) | Data Protection Authority | Within 72 hours of awareness |
-| Customer data breach (CCPA) | California AG + affected individuals | Without unreasonable delay |
-| Critical infrastructure (CISA) | CISA | Within 72 hours |
+| Breach affecting California residents (Civ. Code § 1798.82) | Affected residents; Attorney General if more than 500 residents | Residents within 30 calendar days of discovery or notification of the breach; Attorney General within 15 calendar days of notifying residents |
+| Critical infrastructure (CIRCIA, US) | CISA | Voluntary until CISA's final rule takes effect (not in force as of 2026-12-28; check again). The statute then requires 72 hours after reasonably believing a covered incident occurred and 24 hours after a ransom payment |
 | Law enforcement involvement | Legal Counsel first, then FBI/IC3 | As directed by Legal |
-| Cyber insurance claim | Insurance broker | Within 24 hours |
+| Cyber insurance claim | Insurer or broker named in the policy | As the policy's notice clause requires; look it up before an incident |
 
 ---
 

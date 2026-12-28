@@ -334,3 +334,10 @@ describe("skill-validator's workflow loader", () => {
 		expectTypeOf<ValidatorWorkflow>().toEqualTypeOf<Workflow>();
 	});
 });
+
+test("compliance phase 1 no longer waits for breach notification", () => {
+	const compliance = loadWorkflows(workflowsDir).find((wf) => wf.name === "compliance");
+	const assess = compliance?.phases.find((phase) => phase.phase === 1);
+	expect(assess?.skills).toHaveLength(29);
+	expect(assess?.skills).not.toContain("compliance-breach-notification");
+});

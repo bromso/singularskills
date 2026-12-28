@@ -1,13 +1,13 @@
 ---
 title: "Phase 4: Proposal"
-description: Draft the proposal with options priced from your policy; anything beyond it is marked for approval.
+description: Draft a clean proposal for the buyer, and an internal file with anything that needs approval.
 command: "/sales-proposal <deal>"
 kind: phase
 ---
 
 ## Purpose
 
-The Proposal phase drafts what the buyer receives, opening with their situation in their words.
+The Proposal phase drafts what the buyer receives, opening with their situation in their words. Discount limits, approvals and open questions go in a separate internal file, so the proposal is safe to send.
 
 ## Usage
 
@@ -27,16 +27,17 @@ Requires `.singularskills/sales/<deal>/02-discovery.md` and `03-solution.md`. Us
 <Step>Opens with the buyer's situation</Step>
 <Step>Sets scope and outcomes tied to their metrics</Step>
 <Step>Offers two or three options within policy</Step>
-<Step>Marks anything beyond policy for approval</Step>
+<Step>Writes the buyer's proposal to its own file, with nothing internal in it</Step>
+<Step>Marks anything beyond policy for approval in the internal file</Step>
 </Steps>
 
 ## Output
 
 <Output>
-Creates `.singularskills/sales/<deal>/04-proposal.md` containing:
+Creates two files in `.singularskills/sales/<deal>/`:
 
-- Proposal draft
-- For approval
+- `proposal-for-buyer.md`: the proposal, ready to send. An earlier version is kept with its date.
+- `04-proposal.md`: internal. Options against the policy, assumptions, next steps and what needs approval. The close plan reads this one.
 </Output>
 
 ## Next Phase

@@ -20,6 +20,7 @@ None — this is a utility skill.
 1. **Read context files:**
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read all assessment files from `.singularskills/compliance/<project>/01-assess/` if they exist
+   - Read `.singularskills/compliance/<project>/breach-readiness.md` if it exists; it replaces an older `01-assess/breach-notification.md`
    - Read `.singularskills/compliance/<project>/00-scope.md` for compliance priorities and weights (if available)
 
 2. **Per-regulation scoring:**

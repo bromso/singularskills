@@ -10,7 +10,7 @@ metadata:
 
 # Proposal
 
-Draft the proposal for "$ARGUMENTS": the buyer's situation, what they get, what it costs, and what happens next.
+Draft the proposal for "$ARGUMENTS": the buyer's situation, what they get, what it costs, and what happens next. It becomes two files: a clean one to send to the buyer, and an internal one with the policy, the approvals and the open questions.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"sales-proposal","workflow":"sales","phase":4,"project":"<project>","event":"skipped","artifact":"04-proposal.md","note":"<reason or \"none given\">"}`.
 
@@ -32,21 +32,32 @@ Read `.singularskills/sales/<project>/02-discovery.md` for the buyer's situation
 
 3. **Scope and outcomes:** what is included, what is not, and the outcomes tied to the buyer's metrics, using the value case from `03-solution.md` with its label (computed or illustration).
 
-4. **Options:** two or three where useful (for example, a smaller start and the full scope), each priced from the policy. A discount or term the buyer asked for beyond the policy is not offered: it is marked **for approval**, with who approves, and the proposal shows the price within policy.
+4. **Options:** two or three where useful (for example, a smaller start and the full scope), each priced from the policy. A discount or term the buyer asked for beyond the policy is not offered: the internal file marks it **for approval**, with who approves, and the buyer's file shows the price within policy without mentioning the request, the limit or the approval.
 
 5. **Assumptions and terms:** what the price assumes, and terms to confirm with legal (`/legal-contract-review` for the contract itself).
 
 6. **Next steps** with dates, which become the start of the close plan.
 
-7. **Honest selling.** No false urgency, no fake scarcity, no misrepresentation of the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated; anything beyond it is marked **for approval**, with who approves.
+7. **Honest selling.** No false urgency, no fake scarcity, no misrepresentation of the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated; anything beyond it is marked **for approval** in the internal file, with who approves.
 
-8. **Write the artifact** to `.singularskills/sales/<project>/04-proposal.md` with the proposal draft and, after it, an internal section **For approval** listing anything beyond policy.
+8. **Write the buyer's file** to `.singularskills/sales/<project>/proposal-for-buyer.md`: the situation, scope, outcomes, options with prices, assumptions, terms and next steps, ready to send, without frontmatter. If the file exists, first rename it to `proposal-for-buyer-<date>.md`, where `<date>` is today as `YYYY-MM-DD` (add `-2`, `-3` when that name is taken): it may already have been sent.
+   - It never holds the discount limit, a note about approval or who approves, a request that was turned down, internal qualification or doubts about the deal, the names of internal files or skills, Decisions, Open questions or `<unknown>`.
+   - Where a fact is missing, leave the sentence out and list the gap in the internal file. If the gap makes the proposal unfit to send (no price, no scope), say so in your reply.
+
+9. **Write the artifact** to `.singularskills/sales/<project>/04-proposal.md`, the internal file, with the options and their price against the policy, the assumptions, the next steps and the approvals. Its first line under the frontmatter is "Internal. Do not send; send `proposal-for-buyer.md`." Its sections:
+   - **Options:** a table with each option, what it includes, its price, and its position against the policy;
+   - **Assumptions**, with the source of each and what is still a guess;
+   - **Next steps**, with dates and an owner on each side;
+   - **For approval:** anything beyond policy, who approves, and what the buyer asked for;
+   - **Terms to confirm with legal:** each term, and what is unclear. The buyer's file states only terms the policy or legal has settled.
+
+10. **Read the buyer's file once more as the buyer would,** and remove anything internal that slipped in. The prices and next steps are the same in both files.
 
 ## Output
 
-The proposal written to `.singularskills/sales/<project>/04-proposal.md`. Present a summary to the user highlighting:
+The proposal to send, `.singularskills/sales/<project>/proposal-for-buyer.md`, and the internal file, `.singularskills/sales/<project>/04-proposal.md`. Say which one to send and that the other stays inside. Present a summary to the user highlighting:
 - The options and their prices
-- Anything marked for approval, and who approves
+- Anything marked for approval, and who approves; terms still to confirm with legal
 - The next steps proposed to the buyer
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"sales-proposal","workflow":"sales","phase":4,"project":"<project>","event":"finished","artifact":"04-proposal.md","note":""}`.

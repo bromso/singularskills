@@ -1,6 +1,6 @@
 ---
 name: compliance-csa-star
-description: Assess CSA STAR readiness against the Cloud Controls Matrix v4 domains, choose between STAR Level 1 and Level 2, and map to existing ISO 27001 or SOC 2 controls. Use when a cloud provider wants a CSA STAR registry listing or STAR certification and needs to know which level to target. Not for a one-off customer questionnaire; see /compliance-compliance-questionnaire.
+description: Assess CSA STAR readiness against the Cloud Controls Matrix v4.1 domains, choose between STAR Level 1 and Level 2, and map to existing ISO 27001 or SOC 2 controls. Use when a cloud provider wants a CSA STAR registry listing or STAR certification and needs to know which level to target. Not for a one-off customer questionnaire; see /compliance-compliance-questionnaire.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: compliance
@@ -10,7 +10,7 @@ metadata:
 
 # CSA STAR Assessment
 
-Assess CSA STAR (Security, Trust, Assurance, and Risk) compliance for "$ARGUMENTS". Evaluate against the Cloud Controls Matrix (CCM) v4 domains and complete a Consensus Assessments Initiative Questionnaire (CAIQ) self-assessment.
+Assess CSA STAR (Security, Trust, Assurance, and Risk) compliance for "$ARGUMENTS". Evaluate against the 17 domains of the Cloud Controls Matrix (CCM) v4.1 and complete a Consensus Assessments Initiative Questionnaire (CAIQ) v4.1 self-assessment.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"compliance-csa-star","workflow":"compliance","phase":1,"project":"<project>","event":"skipped","artifact":"01-assess/","note":"<reason or \"none given\">"}`.
 
@@ -34,27 +34,29 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 2. **STAR level determination:**
    - Assess current maturity to determine target STAR level:
      - Level 1: Self-Assessment (CAIQ submission)
-     - Level 2: Third-Party Audit (based on SOC 2 or ISO 27001)
-     - Level 3: Continuous Monitoring (future standard)
+     - Level 2: Third-Party Audit (CAIQ submission plus ISO/IEC 27001 certification, SOC 2 attestation, or C-STAR for Greater China)
+     - Level 3 (continuous auditing) is not offered on CSA's STAR page; do not target it
+   - Start new work on CCM and CAIQ v4.1. Confirm with CSA until when it accepts v4.0
    - Document rationale for target level
 
-3. **Cloud Controls Matrix (CCM) v4 assessment:**
+3. **Cloud Controls Matrix (CCM) v4.1 assessment (17 domains):** v4.1 has 207 controls, v4.0 had 197. Checked against the official sources on 2026-12-28.
+   - **Audit & Assurance (A&A)** — assess audit planning, independent audits, compliance mapping
    - **Application & Interface Security (AIS)** — assess application security, API security, data integrity
-   - **Audit Assurance & Compliance (AAC)** — assess audit planning, independent audits, compliance mapping
-   - **Business Continuity Management (BCM)** — assess business continuity planning, testing, redundancy
-   - **Change Control & Configuration (CCC)** — assess change management, configuration baselines, unauthorized change detection
-   - **Data Security & Privacy (DSP)** — assess data classification, handling, retention, deletion, privacy
-   - **Encryption & Key Management (EKM)** — assess encryption standards, key management lifecycle
-   - **Governance, Risk & Compliance (GRC)** — assess governance framework, risk management, policy management
-   - **Human Resources (HRS)** — assess background checks, training, acceptable use, offboarding
+   - **Business Continuity Management & Operational Resilience (BCR)** — assess business continuity planning, testing, redundancy
+   - **Change Control & Configuration Management (CCC)** — assess change management, configuration baselines, unauthorized change detection
+   - **Cryptography, Encryption & Key Management (CEK)** — assess encryption standards, key management lifecycle
+   - **Datacenter Security (DCS)** — assess physical access, equipment protection, secure disposal, or the provider's evidence for them
+   - **Data Security & Privacy Lifecycle Management (DSP)** — assess data classification, handling, retention, deletion, privacy
+   - **Governance, Risk Management & Compliance (GRC)** — assess governance framework, risk management, policy management
+   - **Human Resources Security (HRS)** — assess background checks, training, acceptable use, offboarding
    - **Identity & Access Management (IAM)** — assess identity lifecycle, authentication, authorization, privilege management
-   - **Infrastructure & Virtualization (IVS)** — assess network security, virtualization hardening, workload security
    - **Interoperability & Portability (IPY)** — assess data portability, API interoperability, vendor lock-in mitigation
-   - **Mobile Security (MOS)** — assess mobile device management, BYOD, mobile application security
-   - **Security Incident Management (SEF)** — assess incident response, forensics, notification procedures
-   - **Supply Chain Management (STA)** — assess supply chain risk, vendor assessment, data supply chain
+   - **Infrastructure Security (I&S; Infrastructure & Virtualization Security, IVS, in v4.0)** — assess network security, virtualization hardening, workload security
+   - **Logging & Monitoring (LOG)** — assess log coverage, protection, retention, alerting
+   - **Security Incident Management, E-Discovery & Cloud Forensics (SEF)** — assess incident response, forensics, notification procedures
+   - **Supply Chain Management, Transparency & Accountability (STA)** — assess supply chain risk, vendor assessment, data supply chain
    - **Threat & Vulnerability Management (TVM)** — assess vulnerability scanning, penetration testing, threat intelligence
-   - **Universal Endpoint Management (UEM)** — assess endpoint security, patching, monitoring
+   - **Universal Endpoint Management (UEM)** — assess endpoint security, mobile devices, BYOD, patching, monitoring
    - Score each domain: Implemented / Partially Implemented / Not Implemented
 
 4. **CAIQ self-assessment:**
@@ -70,7 +72,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 
 6. **Write the artifact** to `.singularskills/compliance/<project>/01-assess/csa-star.md` following the assessment template structure with:
    - **STAR Level Target** — selected level with rationale
-   - **CCM Domain Assessment** — all 16 domains scored with findings
+   - **CCM Domain Assessment** — all 17 domains scored with findings
    - **CAIQ Self-Assessment Summary** — completion status and key responses
    - **Certification Mapping** — overlap with ISO 27001 / SOC 2
    - **Overall Compliance Score** — score = (Implemented + 0.5 × Partially Implemented) ÷ the CCM domains, as a percentage; show it with a heatmap
