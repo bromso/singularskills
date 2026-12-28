@@ -175,6 +175,13 @@ describe("the real pack", () => {
 			]) {
 				expect(has(name, file), `${name}: ${file}`).toBe(true);
 			}
+			// Claude Code compares a command with this rule letter by letter.
+			const text = readFileSync(path.join(repoRoot, "skills", name, "SKILL.md"), "utf-8");
+			const script = "${CLAUDE_SKILL_DIR}/references/evidence/evidence.py";
+			expect(text, name).toContain(
+				`\nallowed-tools: Bash(python3 "${script}":*), Bash(python3 ${script}:*)\n`,
+			);
+			expect(text, name).toContain(`\`python3 "${script}" <command>\``);
 		}
 	});
 

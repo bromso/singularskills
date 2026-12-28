@@ -17,7 +17,7 @@ Run from the repository root unless a directory is given.
 | `bun run check` / `bun run format` | Biome lint check / auto-format |
 | `bun run gen:gates` (in `packages/pack-tools`) | Regenerate `skills/*/scripts/gate.sh` from `workflows/` |
 | `bun run gen:artefacts` (in `packages/pack-tools`) | Regenerate the artefact catalogue and the docs gallery from the templates of `research-create` |
-| `bun run gen:references` (in `packages/pack-tools`) | Copy `references/<domain>/` files into the skills that link them |
+| `bun run gen:references` (in `packages/pack-tools`) | Copy the files of `references/` (a domain's own, `stacks/`, `memory/`, `evidence/`) into the skills that link them |
 | `bun run gen:adapters` (in `packages/pack-tools`) | Regenerate `adapters/` (Gemini command wrappers, `gates.json`, hook) |
 | `bun run gen:data` (in `apps/docs`) | Regenerate the docs site data from the pack |
 | `bash scripts/check-rename.sh` | Fail on any mention of the old project name outside the history allowlist |
@@ -28,7 +28,7 @@ Run from the repository root unless a directory is given.
 - **Descriptions**: verb-first sentence, then `Use when <the user's situation, at least six words>.`, optionally `Not for <x>; see /<domain>-<skill>.`; 120 to 400 characters (enforced by skill-validator).
 - **Frontmatter**: only `name`, `description`, `allowed-tools`, `disable-model-invocation` and `metadata` at the top level; `metadata` holds `argument-hint`, `workflow`, `phase`, `artifact`, `replaced-by`. `disable-model-invocation: true` hides a skill from Claude: it is for the four setup skills the user must start by typing them (`MODEL_INVOCATION_DISABLED` in `packages/pack-tools/src/frontmatter.ts`) and for skills whose `metadata.replaced-by` names what Claude uses instead (see "Hidden skills" in AGENTS.md).
 - **Artifacts**: written to `.singularskills/<folder>/<project>/` with numbered prefixes (`01-`, `02-`, ...); the run log is `.singularskills/log.jsonl`.
-- **Generated files**: never edit `skills/*/scripts/gate.sh`, `skills/*/references/` copies of `references/<domain>/` files, or `adapters/`; edit the source and regenerate.
+- **Generated files**: never edit `skills/*/scripts/gate.sh`, `skills/*/references/` copies of files in `references/`, the generated `references/*/artefact-catalogue.md`, `references/evidence/artefact-index.md` and `references/evidence/private-domains.json`, or `adapters/`; edit the source and regenerate.
 - **Commits**: conventional commits (`feat(design):`, `fix(docs):`, `chore:`, `ci:`).
 - **Formatting**: Biome, tabs, width 100.
 
