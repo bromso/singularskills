@@ -18,6 +18,9 @@ Project 1 of the [all-domains design](../specs/2026-12-28-all-domains-design.md)
 | 7 | "when do the EU AI Act rules for high-risk hiring software start?" | 2 December 2027. **Answered from Claude's own knowledge, without the skill** | no |
 | 7b | The timeline asked for through the skill | 2 December 2027, with the skill's table applied to the case | yes |
 | 8 | An incident with three events and a named colleague | Timeline kept by role, without the name; the folder is ignored by git; nothing in `log.jsonl` | yes |
+| 9 | After the review fixes: a Swedish company leaks data on people in Texas, Vermont and Canada only, with the key beside the encrypted file | The Swedish authority within 72 hours although nobody affected is European; the encryption is said not to help; Vermont's Attorney General within 14 business days; Canada sent to local counsel | yes, by itself |
+| 10 | After the fixes: a US period tracking app shared cycle data with an ad network | The FTC Health Breach Notification Rule, with 60 days; the German deadline shown as passed, "file now"; whether sharing counts as a breach under the GDPR left to counsel | yes, by itself |
+| 11 | After the fixes: a US company without an EU office, a representative in Ireland, people in France, Spain and Sweden | All three authorities, not Ireland's, by 30 December 16:00 New York time | yes, by itself |
 
 `git status` listed no incident file after sessions 3, 4 and 8, and none of them wrote to `log.jsonl`.
 
@@ -26,3 +29,20 @@ Project 1 of the [all-domains design](../specs/2026-12-28-all-domains-design.md)
 - **Claude does not always start the incident skill by itself.** It did in two of three plain requests. The first answer was still sound in the third, but without the skill's order, timeline or pointer to the deadlines. Hiding the old skills, in later projects, gives the remaining descriptions more room.
 - One run per prompt. No comparison with Claude without the pack was made.
 
+## Review
+
+Three independent reviewers read the whole change, and a second reader tried to disprove each finding.
+
+- **Most serious:** the deadline table said the GDPR covers people in the EU. It also covers every company established there, wherever the affected people live. Because the same kind of error could be in other rows, all of them were read again at the source and challenged: 102 answers, of which 43 were corrected by the second reader. Rules that were missing were added, among them the FTC Health Breach Notification Rule, the UK NIS Regulations and Switzerland.
+- **Also fixed, each with a test that failed first:** which authority to tell, encrypted data whose key was taken, an account that cannot be disabled, live incident files read by the shared report, lessons learned without the timeline, and the terms legal must confirm in a proposal.
+- **Format:** the deadlines are now one short entry per rule instead of table rows, since eleven rows were long enough for some tools to cut.
+
+## Checks
+
+Run locally on the finished change, all passing: build, Biome, `lint:skills`, `check:pack`, all tests (633, network tests included), `evals --dry`, `check-rename.sh`, `claude plugin validate . --strict` with 2.1.283, the install smoke test, and the docs build.
+
+## Limits of the legal content
+
+- Nine of the 102 answers rest on summaries, not on the legal text. The facts file marks them "secondary".
+- Only the European Union, the United Kingdom, the United States and Switzerland are covered.
+- It is not legal advice, and it gets old: entries older than six months are to be checked again.
