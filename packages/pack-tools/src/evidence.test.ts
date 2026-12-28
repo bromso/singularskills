@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -749,5 +749,23 @@ describe("check: what the final review found", () => {
 		expect(run("menu", "shop", "--catalogue", "catalogue.md").stdout).toBe(
 			"Not yet   Trust map (needs one of: interview, diary)\n",
 		);
+	});
+});
+
+describe("the recorded checkout study", () => {
+	// Recorded with the script as it was before other domains shared it. A change here is a change
+	// in what research does: record it again only when that is the point of the change.
+	const FIXTURES = path.join(import.meta.dirname, "__fixtures__");
+	const golden: Record<string, ReturnType<typeof run>> = JSON.parse(
+		readFileSync(path.join(FIXTURES, "checkout-golden.json"), "utf-8"),
+	);
+
+	test.each(Object.keys(golden))("%s prints what it printed", (args) => {
+		cpSync(path.join(FIXTURES, "checkout/singularskills"), path.join(root, ".singularskills"), {
+			recursive: true,
+		});
+		const study = path.join(REPO, "evals/research-create/fixtures/study");
+		cpSync(study, path.join(root, "study"), { recursive: true });
+		expect(run(...args.split(" "))).toEqual(golden[args]);
 	});
 });
