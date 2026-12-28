@@ -1,4 +1,6 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -143,5 +145,43 @@ describe("breach notification stands alone", () => {
 		expect(body()).toContain("`references/breach-deadlines.md`");
 		expect(body()).toMatch(/counsel/i);
 		expect(body().search(/counsel/i)).toBeLessThan(body().search(/what went wrong|cause/i));
+	});
+});
+
+describe("security incident help", () => {
+	const body = () => skillBody("security-incident-response");
+	const live = () => {
+		const start = body().indexOf("## If an incident may be happening now");
+		return start < 0 ? "" : body().slice(start, body().indexOf("## Prerequisites"));
+	};
+	/** Runs the shipped gate hook for a `Write` of `file` in a project without any artifact. */
+	function runHook(file: string): number | null {
+		const project = mkdtempSync(path.join(tmpdir(), "pack-tools-incident-"));
+		try {
+			const input = JSON.stringify({
+				tool_name: "Write",
+				tool_input: { file_path: path.join(project, file), content: "x" },
+			});
+			const hook = path.join(repoRoot, "adapters/claude/gate-hook.sh");
+			return spawnSync("bash", [hook], { input, encoding: "utf-8" }).status;
+		} finally {
+			rmSync(project, { recursive: true, force: true });
+		}
+	}
+	test("comes before the gate", () => {
+		expect(live().length).toBeGreaterThan(400);
+		expect(live()).not.toContain("gate.sh");
+	});
+	test("isolates before powering off, and keeps evidence", () => {
+		expect(live()).toMatch(/isolate[\s\S]*last resort/i);
+		expect(live()).toMatch(/\.gitignore[^\n]*`\*`/);
+		expect(live()).toContain("/compliance-breach-notification");
+	});
+	test("the description covers an attack in progress", () => {
+		expect(body()).toMatch(/^description: .*happening now/m);
+	});
+	test("the hook lets the incident file through without 00-govern.md, but not the plan", () => {
+		expect(runHook(".singularskills/security/acme/incidents/2026-12-28-login.md")).toBe(0);
+		expect(runHook(".singularskills/security/acme/04-respond.md")).toBe(2);
 	});
 });
