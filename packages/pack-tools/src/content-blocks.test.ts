@@ -162,4 +162,16 @@ describe("addCompute", () => {
 	it("leaves non-money plugins unchanged", () => {
 		expect(addCompute(financeSkill, "security")).toBe(financeSkill);
 	});
+
+	it("goes right after the Arguments paragraph of a private domain", () => {
+		const args = ARGS_PARAGRAPH("finance", "first-token", {
+			skill: "finance-x",
+			phase: null,
+			private: true,
+		});
+		const text = `---\nname: finance-x\n---\n\n# X\n\n${args}\n\nMore.\n\n## Process\n`;
+		expect(addCompute(text, "finance", "finance-x", ["finance"])).toContain(
+			`${args}\n\n${COMPUTE_PARAGRAPH}\n\nMore.`,
+		);
+	});
 });

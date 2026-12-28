@@ -3,7 +3,7 @@ import path from "node:path";
 import { globSync } from "glob";
 import { privateDomains } from "./domains.js";
 import { canonical } from "./references.js";
-import { RECALL_MARKER } from "./skill-text.js";
+import { READERS, RECALL_MARKER } from "./skill-text.js";
 import { domainOf, writeIfChanged } from "./skills.js";
 
 /** The texts that carry the list of private folders between their markers. */
@@ -39,43 +39,71 @@ export function genPrivate(repoRoot: string, { check }: { check: boolean }): str
 export const ALLOWED_PRIVATE_READS: Record<string, { folders: string[]; why: string }> = {
 	"ai-ship": {
 		folders: ["compliance"],
-		why: "a launch must know that the assessment exists; it reads file names and opens none",
+		why: "a launch must know that the assessment exists; it reads the file names in 01-assess/ and opens none",
 	},
 };
 
-/** The skills whose job is every project: they list all folders and carry the private rule. */
-const READERS = ["singular-report", "singular-status", "workflow"];
 /**
- * A folder below `.singularskills/`, a list in braces or a glob. It cannot see prose ("read the
- * sales notes"), a placeholder (`<folder>`) or a relative path (`../sales/`).
+ * A folder below `.singularskills/`, a list in braces, or a name with a wildcard. The check cannot
+ * see prose ("read the sales notes"), a placeholder (`<folder>`) or a relative path (`../sales/`).
  */
-const FOLDER = /\.singularskills\/+(\{[^}]*\}|\*+|[a-z-]+)(?![a-z-])/gi;
-const SCRIPT = /\.(py|sh)$/;
-const QUOTED = /["']([a-z-]+)["']/gi;
+const FOLDER = /\.singularskills["']?\/+(\{[^}]*\}|[a-z-]*[*?[][^\s/]*|[a-z-]+(?![a-z-]))/gi;
+/** The store itself, with nothing below it. */
+const STORE = /\.singularskills(?:\/+(?![a-z0-9<{*?[$/-])|(?![/a-z0-9-]))/gi;
+const READ =
+	/^(read|open|list|search|index|scan|grep|rg|find|ls|tree|cat|r?glob|walk|listdir|scandir|iterdir)$/i;
+const WRITE = /^(write|writes|written|append|create|creates|save|saves|put|commit)$/i;
+/** The gate hook, which matches the path of a file about to be written and reads none. */
+const HOOKS = "packages/pack-tools/hooks/";
+/** Text that is not a program; every other file is read as a script. */
+const TEXT = /\.(md|mdx|json|ya?ml|txt|html|csv)$/;
 
-/** The folder names `line` holds, lower case; `*` for a glob. */
-function foldersIn(line: string, script: boolean): string[] {
+/** Whether a sentence of `line` has the whole store read: the last verb before it, or one after. */
+function readsStore(line: string): boolean {
+	// The one harmless read is an instruction to leave the private folders out.
+	if (/private folders/i.test(line)) return false;
+	return Array.from(line.matchAll(STORE), ({ index, 0: store }) => {
+		const before =
+			line
+				.slice(0, index)
+				.split(/[.;:]\s/)
+				.at(-1) ?? "";
+		const after = line.slice(index + store.length).split(/[.;:](?:\s|$)/)[0];
+		const verbs = before.match(/[a-z]+/gi)?.filter((word) => READ.test(word) || WRITE.test(word));
+		return READ.test(verbs?.at(-1) ?? "") || /\b(read|open|search)\b/i.test(after);
+	}).some(Boolean);
+}
+
+/** The folder names `line` holds, lower case; `*` for a wildcard or the whole store. */
+function foldersIn(line: string): string[] {
 	const names = Array.from(line.matchAll(FOLDER), ([, name]) =>
 		name.startsWith("{") ? name.slice(1, -1).split(",") : [name],
 	).flat();
-	// A script can join the path from its parts.
-	if (script && line.includes(".singularskills")) {
-		names.push(...Array.from(line.matchAll(QUOTED), ([, name]) => name));
-	}
-	const plain = names.map((name) => name.trim().toLowerCase());
-	return [...new Set(plain.map((name) => (name.startsWith("*") ? "*" : name)))];
+	const plain = names.map((name) => name.trim().toLowerCase().split("/")[0]);
+	return plain.map((name) => (/[*?[]/.test(name) ? "*" : name));
+}
+
+/**
+ * The same for a script that mentions the store anywhere: it can build the path from parts, so
+ * every word counts, and so does a call that lists what is there.
+ */
+function foldersInScript(line: string): string[] {
+	const words = line.match(/[a-z-]+/g) ?? [];
+	const lists = line.match(STORE) && (words.some((word) => READ.test(word)) || /["']\*/.test(line));
+	return [...words, ...(lists ? ["*"] : [])];
 }
 
 /** Every text of the pack that tells an agent what to read, without the generated copies. */
 function scannedFiles(repoRoot: string): { file: string; skill?: string; domain: string }[] {
-	const files = globSync("{skills,references}/**/*.{md,py,sh,json,yml}", {
+	const files = globSync("{skills,references,workflows,packages/pack-tools/hooks}/**/*", {
 		cwd: repoRoot,
 		nodir: true,
 		posix: true,
+		dot: true,
 	}).sort();
 	return files.flatMap((file) => {
 		const [top, name, folder, ...rest] = file.split("/");
-		if (top === "references") return [{ file, domain: name }];
+		if (top !== "skills") return [{ file, domain: top === "references" ? name : "" }];
 		const domain = domainOf(name);
 		const source = folder === "references" ? canonical(domain, rest.join("/")) : undefined;
 		if (source && existsSync(path.join(repoRoot, source))) return [];
@@ -92,13 +120,23 @@ export function checkPrivate(repoRoot: string, allowed = ALLOWED_PRIVATE_READS):
 	const used = new Set<string>();
 	const problems = scannedFiles(repoRoot).flatMap(({ file, skill = "", domain }) => {
 		const isSkillText = file === `skills/${skill}/SKILL.md`;
-		const lines = readFileSync(path.join(repoRoot, file), "utf-8").split("\n");
-		return lines.flatMap((line, i) =>
-			foldersIn(line, SCRIPT.test(file))
+		const text = readFileSync(path.join(repoRoot, file), "utf-8");
+		if (text.includes("\0")) return [];
+		const script = !TEXT.test(file) && text.includes(".singularskills");
+		return text.split("\n").flatMap((line, i) => {
+			const found = [
+				...foldersIn(line),
+				...(script ? foldersInScript(line) : readsStore(line) ? ["*"] : []),
+			];
+			return [...new Set(found)]
 				.filter((name) => {
 					if (name === "*") {
 						// The validator holds a SKILL.md's Recall line to the generated text.
-						return !READERS.includes(skill) && !(isSkillText && line.startsWith(RECALL_MARKER));
+						return (
+							!READERS.includes(skill) &&
+							!file.startsWith(HOOKS) &&
+							!(isSkillText && line.startsWith(RECALL_MARKER))
+						);
 					}
 					if (!names.includes(name) || name === domain) return false;
 					if (!allowed[skill]?.folders.includes(name)) return true;
@@ -108,8 +146,8 @@ export function checkPrivate(repoRoot: string, allowed = ALLOWED_PRIVATE_READS):
 				.map(
 					(name) =>
 						`${file}:${i + 1}: names the private folder "${name}"; let the user name the file instead`,
-				),
-		);
+				);
+		});
 	});
 	const unused = Object.entries(allowed).flatMap(([skill, { folders }]) =>
 		folders

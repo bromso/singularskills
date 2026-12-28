@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { genAdapters } from "./adapters.js";
 import { privateDomains } from "./domains.js";
 import { genGates } from "./gates.js";
+import { privateStep } from "./skill-text.js";
 import { listSkills } from "./skills.js";
 import { checkWorkflows, loadWorkflows } from "./workflows.js";
 
@@ -52,6 +53,10 @@ description: Create a finance document from the material you supply. Use when th
 # Create
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
+## Prerequisites
+
+${privateStep(privateDomains(repoRoot).filter((name) => name !== "finance"))}
 
 ## Output
 

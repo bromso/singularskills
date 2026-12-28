@@ -11,12 +11,14 @@ import {
 	FIGMA_MARKER,
 	FIGMA_STEP,
 	type HandoffFields,
+	PRIVATE_MARKER,
 	type PackContext,
 	RECALL_MARKER,
 	STACK_STEP,
 	STANDARD_ARGS_PARAGRAPH,
 	buildPackContext,
 	handoffParagraph,
+	privateStep,
 	recallStep,
 	standardArgsParagraph,
 	validatePackSkill,
@@ -66,9 +68,11 @@ const ctx: PackContext = {
 		"skills/development-plan/references/plan-template.md",
 	],
 	hiddenSkills: new Map([["singular-init", ""]]),
-	privateDomains: ["legal", "sales"],
+	privateDomains: [],
 };
-const recall = (shared: boolean, skip = ["legal", "sales"]) => recallStep({ shared, skip });
+/** The same pack with two private domains, for the rules about them. */
+const privateCtx: PackContext = { ...ctx, privateDomains: ["legal", "sales"] };
+const recall = (shared: boolean, skip: string[] = []) => recallStep({ shared, skip });
 
 /** The handoff paragraph every member fixture of design phase 1 must open Prerequisites with. */
 const EMPATHIZE_HANDOFF = handoffParagraph({
@@ -85,8 +89,8 @@ function fm(name: string, metadata = '  argument-hint: "[project]"\n'): string {
 }
 
 /** Validate `body` as skill `name` (default `development-plan`) at skills/<name>/SKILL.md. */
-function runAs(name: string, body: string, front = fm(name)): ValidationIssue[] {
-	return validatePackSkill(parseSkill(`${front}${body}`, `/r/skills/${name}/SKILL.md`), ctx);
+function runAs(name: string, body: string, front = fm(name), pack = ctx): ValidationIssue[] {
+	return validatePackSkill(parseSkill(`${front}${body}`, `/r/skills/${name}/SKILL.md`), pack);
 }
 
 const run = (body: string) => runAs("development-plan", body);
@@ -615,6 +619,69 @@ describe("recall-step", () => {
 	});
 });
 
+describe("private-step", () => {
+	const empathizeFront = fm(
+		"design-empathize",
+		'  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n',
+	);
+	const defineFront = fm(
+		"design-define-component",
+		'  argument-hint: "[project]"\n  workflow: design\n  phase: 2\n  artifact: 02-define.md\n',
+	);
+	const defineHandoff = handoffParagraph({
+		phase: 2,
+		phaseTitle: "Define",
+		workflowTitle: "Design Thinking",
+		workflowName: "design",
+		first: false,
+	});
+	const step = privateStep(["legal", "sales"]);
+	const flagged = (name: string, body: string, front = fm(name)) =>
+		rules(runAs(name, body, front, privateCtx)).includes("private-step");
+
+	it("a utility and a later phase must carry it, word for word and in its place", () => {
+		expect(step.startsWith(PRIVATE_MARKER)).toBe(true);
+		expect(flagged("development-plan", `## Prerequisites\n\n${step}\n`)).toBe(false);
+		expect(flagged("development-plan", "## Prerequisites\n\nNone.\n")).toBe(true);
+		expect(flagged("development-plan", "## Process\n\n1. Go.\n")).toBe(true);
+		const other = privateStep(["legal"]);
+		expect(flagged("development-plan", `## Prerequisites\n\n${other}\n`)).toBe(true);
+		const late = (lead: string) => `# D\n\n## Prerequisites\n\n${lead}\n`;
+		const run = (lead: string) => flagged("design-define-component", late(lead), defineFront);
+		expect(run(`${defineHandoff}\n\n${step}`)).toBe(false);
+		const swapped = late(`${step}\n\n${defineHandoff}`);
+		expect(rules(runAs("design-define-component", swapped, defineFront, privateCtx))).toContain(
+			"workflow-handoff",
+		);
+		expect(run(defineHandoff)).toBe(true);
+	});
+
+	it("a skill with Recall and a reader must not carry it", () => {
+		const first = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, ["legal", "sales"])}\n`;
+		expect(flagged("design-empathize", first, empathizeFront)).toBe(false);
+		expect(flagged("design-empathize", `${first}\n${step}\n`, empathizeFront)).toBe(true);
+		expect(flagged("singular-status", "## Process\n\n1. Go.\n")).toBe(false);
+		expect(flagged("singular-status", `## Prerequisites\n\n${step}\n`)).toBe(true);
+	});
+
+	it("a domain's own folder is not listed, and a pack without private domains needs none", () => {
+		const legal = (names: string[]) =>
+			flagged("legal-nda", `## Prerequisites\n\n${privateStep(names)}\n`);
+		expect(legal(["sales"])).toBe(false);
+		expect(legal(["legal", "sales"])).toBe(true);
+		const file = "/r/skills/development-plan/SKILL.md";
+		const parsed = parseSkill(`${fm("development-plan")}## Process\n\n1. Go.\n`, file);
+		expect(rules(validatePackSkill(parsed, ctx))).not.toContain("private-step");
+	});
+
+	it("a second Recall paragraph is found wherever it sits", () => {
+		const twice = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, ["legal", "sales"])}\n\n## Process\n\n${RECALL_MARKER} Read all.\n`;
+		expect(rules(runAs("design-empathize", twice, empathizeFront, privateCtx))).toContain(
+			"recall-step",
+		);
+	});
+});
+
 describe("workflow-handoff", () => {
 	const memberFront = fm(
 		"design-define-component",
@@ -729,7 +796,7 @@ describe("skip-checks-standard", () => {
 			standardArgsParagraph("legal", "first-token", { skill: "legal-x", phase: null, ...fields });
 		const front = fm("legal-x", '  argument-hint: "[project]"\n');
 		const flagged = (fields: object) =>
-			rules(runAs("legal-x", legal(fields), front)).includes("skip-checks-standard");
+			rules(runAs("legal-x", legal(fields), front, privateCtx)).includes("skip-checks-standard");
 		expect(flagged({ private: true })).toBe(false);
 		expect(flagged({})).toBe(true);
 		expect(

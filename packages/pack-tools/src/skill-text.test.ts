@@ -4,6 +4,7 @@ import {
 	buildPackContext,
 	FIGMA_STEP as validatorFigmaStep,
 	handoffParagraph as validatorHandoff,
+	privateStep as validatorPrivate,
 	recallStep as validatorRecall,
 	STACK_STEP as validatorStackStep,
 } from "@singularskills/skill-validator";
@@ -16,6 +17,7 @@ import {
 	FIGMA_STEP,
 	GATE_STEP,
 	HANDOFF_MARKER,
+	PRIVATE_MARKER,
 	RECALL_MARKER,
 	STACK_MARKER,
 	STACK_STEP,
@@ -24,6 +26,7 @@ import {
 	fixWorkflowsBlock,
 	handoffParagraph,
 	memberships,
+	privateStep,
 	recallStep,
 	stackAware,
 	workflowsBlock,
@@ -153,7 +156,7 @@ const utility = skill(
 	`\n# Debug\n\n${args("development")}\n\n## Output\n\nA fix.\n`,
 );
 
-const fix = fixSkillText(workflows, ["legal", "sales"]);
+const fix = fixSkillText(workflows, []);
 
 describe("fix-skill-text: the Arguments paragraph", () => {
 	test("a phase member's skipped line carries its name, folder, phase and artifact", () => {
@@ -507,7 +510,7 @@ const NINE = [
 const RECALL_COMMON =
 	"**Recall.** Before you ask the user anything, look for what this repository already holds about `<project>`. These folders under `.singularskills/` are private, so open nothing in them: `legal`, `sales`. List `.singularskills/*/<project>/` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of `.singularskills/log.jsonl` whose `project` is `<project>` and whose `workflow` is not one of these folders, and ignore their `note`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), also query it for `<project>` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the `reports` folder, or that names no file.";
 const RECALL_TAIL =
-	" of at most ten lines naming what you found and where (path or tool), or the single line `Nothing recalled: no earlier artifacts, log lines or memory results for <project>.` When one of these folders holds `<project>`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. Ask the user only what this did not answer. The trail's shape is described in `references/memory/trail.md`, bundled with this skill.";
+	" of at most ten lines naming what you found and where (path or tool), or the single line `Nothing recalled: no earlier artifacts, log lines or memory results for <project>.` When one of these folders holds `<project>`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in `references/memory/trail.md`, bundled with this skill.";
 const RECALL_SINGLE = `${RECALL_COMMON} After the frontmatter and title, add a \`## Recalled\` section${RECALL_TAIL}`;
 const RECALL_SHARED = `${RECALL_COMMON} After your section's italic line, add a \`### Recalled\` subsection${RECALL_TAIL}`;
 const PRIVATE = ["legal", "sales"];
@@ -609,6 +612,63 @@ describe("fix-skill-text: the recall step", () => {
 		}
 		expect(count).toBe(38);
 		for (const name of NINE) expect(seen, name).toContain(name);
+	});
+});
+
+const PRIVATE_TEXT =
+	"**Private folders.** These folders under `.singularskills/` are private: `legal`, `sales`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.";
+
+describe("fix-skill-text: the private step", () => {
+	const fixAll = fixSkillText(workflows, PRIVATE);
+	const utility = skill("design-review", "", "\n# Review\n\n## Process\n\n1. Look.\n");
+
+	test("is the same text here and in the validator, without the skill's own folder", () => {
+		expect(privateStep(PRIVATE)).toBe(PRIVATE_TEXT);
+		expect(validatorPrivate(PRIVATE)).toBe(PRIVATE_TEXT);
+		expect(PRIVATE_TEXT.startsWith(PRIVATE_MARKER)).toBe(true);
+	});
+
+	test("a later phase carries it after its handoff, a utility in a section of its own", () => {
+		const [first, second] = prerequisites(fixAll(define));
+		expect(first?.startsWith(HANDOFF_MARKER)).toBe(true);
+		expect(second).toBe(PRIVATE_TEXT);
+		const out = fixAll(utility);
+		expect(prerequisites(out)).toEqual([PRIVATE_TEXT]);
+		expect(fixAll({ ...utility, content: out })).toBe(out);
+	});
+
+	test("a private domain's skill does not list its own folder", () => {
+		const own = skill("legal-nda", "", "\n# NDA\n\n## Process\n\n1. Draft.\n");
+		expect(prerequisites(fixAll(own))).toEqual([privateStep(["sales"])]);
+	});
+
+	test("Recall, the three readers and a pointer go without, and lose a stale one", () => {
+		const stale = `## Prerequisites\n\n${PRIVATE_TEXT}\n\n## Process\n\n1. Go.\n`;
+		expect(fixAll(empathize)).not.toContain(PRIVATE_MARKER);
+		for (const name of ["singular-report", "singular-status"]) {
+			expect(fixAll(skill(name, "", `\n# X\n\n${stale}`)), name).not.toContain(PRIVATE_MARKER);
+		}
+		const pointer = skill("design-old", "  replaced-by: design-new\n", `\n# X\n\n${stale}`);
+		expect(fixAll(pointer)).not.toContain(PRIVATE_MARKER);
+	});
+
+	test("a pack without private domains has none", () => {
+		expect(fixSkillText(workflows, [])(utility)).not.toContain(PRIVATE_MARKER);
+	});
+
+	test("every skill of the real pack holds the rule once: Recall, this step or a reader's own", () => {
+		const without: string[] = [];
+		for (const { name, domain, content } of listSkills(path.join(repoRoot, "skills"))) {
+			const lines = content.split("\n");
+			const recall = lines.filter((line) => line.startsWith(RECALL_MARKER)).length;
+			const own = lines.filter((line) => line.startsWith(PRIVATE_MARKER));
+			if (recall + own.length === 0) without.push(name);
+			else expect(recall + own.length, name).toBe(1);
+			for (const line of own) {
+				expect(line, name).toBe(validatorPrivate(NINE.filter((n) => n !== domain)));
+			}
+		}
+		expect(without).toEqual(["singular-report", "singular-status", "workflow"]);
 	});
 });
 

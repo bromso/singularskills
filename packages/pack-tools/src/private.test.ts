@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -58,10 +59,12 @@ describe("what the readers do with a private folder", () => {
 	const runLog = () => shipped("skills/workflow/references/run-log.md");
 	const trail = () => shipped("references/memory/trail.md");
 
-	test("the report leaves them out unless the user names one or an open run lists it", () => {
+	test("the report leaves them out unless the user names one or its own run lists it", () => {
 		expect(report()).toContain("open no file in them and use no log line whose `workflow` is one");
 		expect(report()).toContain('"Everything" is not such a request');
-		expect(report()).toContain("Include only the folders that run lists");
+		expect(report()).toContain("the `workflow` skill is running you now as a phase");
+		expect(report()).toContain("left open by an earlier conversation, changes nothing");
+		expect(report()).toContain("nothing this conversation already holds from them");
 		expect(report()).toContain("**Private folders left out:**");
 	});
 
@@ -80,8 +83,15 @@ describe("what the readers do with a private folder", () => {
 		expect(report()).toContain("the private folders you do not include");
 		expect(report()).toContain("every folder that holds its own `.gitignore`");
 		expect(report()).toContain(
-			"Leave out a Recalled line whose source is in a private folder or in `reports/`",
+			"Keep a Recalled line only when the source it names is a file in a folder that is neither private nor `reports/`",
 		);
+		expect(report()).toContain("the run log, a tool or missing");
+	});
+
+	test("the report does not call left-out work missing, and looks at an old report before replacing it", () => {
+		expect(report()).toContain("else **private, not shown**; never call it missing");
+		expect(report()).toContain("Before you write, look through the reports directly in");
+		expect(report()).toContain("git history keeps the old version if it was committed");
 	});
 
 	test("the status shows private projects by phase and date only", () => {
@@ -102,7 +112,9 @@ describe("what the readers do with a private folder", () => {
 	});
 
 	test("the conductor keeps a private phase out of the log and of other folders", () => {
-		expect(conductor()).toContain("<the user's words, briefly; empty for a private phase>");
+		expect(conductor()).toContain(
+			"<the user's words, briefly; empty for a private phase, and for every phase of a workflow that lists a private folder>",
+		);
 		expect(conductor()).toContain(
 			"write no name, amount, reason or quote from it into the run log or into another folder's artifact",
 		);
@@ -111,8 +123,17 @@ describe("what the readers do with a private folder", () => {
 		);
 	});
 
+	test("the conductor lets only the internal report carry private material, and shows no old reason", () => {
+		expect(conductor()).toContain(
+			"One exception: when a phase runs `singular-report`, its internal report in `.singularskills/reports/internal/` may hold what that skill says it includes",
+		);
+		expect(conductor()).toContain("artifact and note (no note for a private folder)");
+	});
+
 	test("the run log says what its lines about private folders hold", () => {
 		expect(runLog()).toContain("never reasons or quotes");
+		expect(runLog()).toContain("project names, dates, phases, file names and refused gates");
+		expect(runLog()).toContain("or `reason not logged` in a private folder");
 		expect(runLog()).toContain("readers ignore their notes");
 		expect(runLog()).not.toMatch(/^`?\.singularskills\/`? is meant to be committed/m);
 	});
@@ -128,6 +149,7 @@ describe("what the readers do with a private folder", () => {
 		expect(trail()).toContain("skill: <skill name>");
 		expect(trail()).not.toContain("skill: design-empathize");
 		expect(shipped("references/memory/README.md")).toContain("private folders");
+		expect(trail()).toContain("not a finding: no other artifact repeats it");
 	});
 });
 
@@ -194,6 +216,13 @@ describe("check-private", () => {
 		["as a list in braces", "Read `.singularskills/{research, legal,sales}/`", ["legal", "sales"]],
 		["as any folder", "List `.singularskills/*/<project>/`", ["*"]],
 		["as any depth", "List `.singularskills/**/*.md`", ["*"]],
+		["as a glob of letters", "List `.singularskills/[a-z]*/<project>/`", ["*"]],
+		["below a brace", "Read `.singularskills/{research/<p>,legal/<p>}/`", ["legal"]],
+		["below a brace, with a glob", "Read `.singularskills/{legal/*,research}/`", ["legal"]],
+		["as the whole store, by command", 'Run `grep -rl "<project>" .singularskills/`.', ["*"]],
+		["as the whole store, by find", "`find .singularskills -name '*.md'`", ["*"]],
+		["as the whole store, in words", "Read every artifact below `.singularskills/`", ["*"]],
+		["as the whole store, read after", "If `.singularskills/` has files, read them", ["*"]],
 	])("finds a folder written %s", (_how, text, names) => {
 		expect(check(SKILL, text)).toEqual(names.map((name) => problem(SKILL, 1, name)));
 	});
@@ -205,6 +234,63 @@ describe("check-private", () => {
 		expect(check("references/sales/x.py", line.replace("legal", "sales"))).toEqual([]);
 		expect(check(file, line.replace("legal", "research"))).toEqual([]);
 		expect(check(SKILL, 'Under `.singularskills/`, "legal" is private.')).toEqual([]);
+	});
+
+	test.each([
+		"Scripts read the user's files where they keep them and write only counts under `.singularskills/`.",
+		"Leave the private folders out when you index the files under `.singularskills/`.",
+		"The gate reads `.singularskills/log.jsonl`. It never lists a folder.",
+		"Check that `.singularskills/` exists.",
+	])("does not take a harmless sentence for a read: %s", (text) => {
+		expect(check(SKILL, text)).toEqual([]);
+	});
+
+	test.each([
+		["a constant", 'STORE = ".singularskills"\nos.listdir(os.path.join(root, STORE, "legal"))', 2],
+		["a path below", 'os.path.join(".singularskills", "legal/acme")', 1],
+		["several lines", 'os.path.join(\n\t".singularskills",\n\t"legal",\n)', 3],
+		["a shell loop", "for d in legal research; do\ncat .singularskills/$d/*; done", 1],
+		["a quoted root", 'cat "$ROOT/.singularskills"/legal/x', 1],
+	])("finds a script that builds the path with %s", (_how, text, line) => {
+		expect(check("skills/design-ideate/scripts/x", text)).toContain(
+			problem("skills/design-ideate/scripts/x", line, "legal"),
+		);
+	});
+
+	test("finds a script that walks the store", () => {
+		for (const line of [
+			"Path('.singularskills').rglob('*.md')",
+			"os.listdir('.singularskills')",
+			"os.path.join('.singularskills', '*', 'acme')",
+		]) {
+			const file = "references/evidence/x.py";
+			expect(check(file, line), line).toEqual([problem(file, 1, "*")]);
+		}
+	});
+
+	test.each([
+		"skills/design-ideate/scripts/x.mjs",
+		"skills/design-ideate/tool",
+		"skills/design-ideate/.hidden.md",
+		"references/design/x.yaml",
+		"references/design/x.txt",
+		"workflows/x.yml",
+		"packages/pack-tools/hooks/x.sh",
+	])("looks in %s", (file) => {
+		expect(check(file, "read .singularskills/legal/x")).toEqual([problem(file, 1, "legal")]);
+	});
+
+	test("the command prints what it finds and fails, and check:pack runs it", () => {
+		const cli = path.join(repoRoot, "packages/pack-tools/dist/cli.js");
+		const run = () => spawnSync("node", [cli, "check-private", root], { encoding: "utf-8" });
+		write("skills/ai-ship/SKILL.md", "`.singularskills/compliance/`");
+		write("references/compliance/domain.json", '{ "domain": "compliance", "git": "private" }');
+		expect(run()).toMatchObject({ status: 0, stdout: "" });
+		write(SKILL, "Read `.singularskills/legal/`.");
+		expect(run()).toMatchObject({ status: 1, stdout: `${problem(SKILL, 1, "legal")}\n` });
+		const { scripts } = JSON.parse(shipped("packages/pack-tools/package.json"));
+		expect(scripts.check).toContain("cli.js check-private ../..");
+		expect(scripts.check).toContain("cli.js gen-private ../.. --check");
 	});
 
 	test("lets a glob over every folder pass only in Recall and in the three readers", () => {
@@ -277,8 +363,35 @@ describe("the skills that used to read a private folder", () => {
 
 	test("ai-ship sees that compliance work exists and opens none of it", () => {
 		expect(skill("ai-ship")).toMatch(
-			/list the names of the files in `\.singularskills\/compliance\/<project>\/`[^.]*, and open none of them/,
+			/list the names of the files in `\.singularskills\/compliance\/<project>\/01-assess\/`[^.]*, and open none of them/,
 		);
+		expect(skill("ai-ship")).toContain("List nothing else in the compliance folder");
+	});
+
+	test("shipping and reviewing code leave the artifacts out of the commit and the diff", () => {
+		expect(skill("development-ship")).toContain("by name, never with `git add -A`");
+		expect(skill("development-ship")).toContain(
+			"Do not add an untracked file under `.singularskills/` on your own",
+		);
+		for (const name of ["development-review", "development-debug"]) {
+			expect(skill(name), name).toContain("`-- ':(top)' ':(top,exclude).singularskills'`");
+		}
+	});
+
+	test("improving a private domain's skill opens no artifact by itself and copies nothing from one", () => {
+		expect(skill("singular-improve-skill")).toContain("read one only if the user names the file");
+		expect(skill("singular-improve-skill")).toContain(
+			"Nothing from an artifact, such as a name, an amount or a quote, goes into the skill or a web search",
+		);
+	});
+
+	test("a review deck repeats no Recalled line, and two marketing skills name their own folder", () => {
+		expect(skill("design-design-review")).toContain("leave out its `## Recalled` section");
+		for (const name of ["marketing-analytics-tracking", "marketing-marketing-ideas"]) {
+			expect(skill(name), name).toContain(
+				"any existing phase artifacts in `.singularskills/marketing/<project>/`",
+			);
+		}
 	});
 
 	test("the two references leave naming the file to the user", () => {
@@ -292,6 +405,7 @@ describe("the skills that used to read a private folder", () => {
 });
 
 describe("the documentation of private folders", () => {
+	const runLog = () => shipped("skills/workflow/references/run-log.md");
 	const docs = "apps/docs/content/docs";
 	const link = "/docs/overview/storage#private-folders";
 
@@ -315,6 +429,34 @@ describe("the documentation of private folders", () => {
 				/(support|finance)\W.*artifacts (inform|for)/i,
 			);
 		}
+	});
+
+	test("the advice on untracking a folder says that git then deletes the files", () => {
+		const storage = shipped(`${docs}/overview/storage.mdx`);
+		expect(storage).not.toContain("The files stay on your disk");
+		expect(storage).toContain("Git then deletes the files from disk");
+		expect(storage).toContain("Keep a backup outside the repository");
+		expect(storage).toContain("The run log gives project names, dates, phases and file names");
+	});
+
+	test("every page gives the same advice on committing", () => {
+		const pages = ["storage", "workflows", "installation"].map(
+			(page) => `${docs}/overview/${page}.mdx`,
+		);
+		for (const file of ["README.md", ...pages]) {
+			expect(shipped(file), file).toMatch(/private[^\n]*, decide as a team first/);
+			expect(shipped(file), file).not.toMatch(/except what is \[?private/);
+		}
+		expect(runLog()).not.toContain("except what is private");
+		expect(runLog()).toContain("is the team's choice");
+	});
+
+	test("the pages that name an exception name it as it is", () => {
+		expect(shipped(`${docs}/overview/report.mdx`)).toContain(
+			"The report at the end of a compliance audit includes the legal folder without being asked",
+		);
+		expect(shipped(`${docs}/compliance/index.mdx`)).not.toMatch(/reads artifacts from both/);
+		expect(shipped(`${docs}/compliance/index.mdx`)).toContain(link);
 	});
 
 	test("README and AGENTS.md explain it once and point to the source", () => {
