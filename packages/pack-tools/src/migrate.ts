@@ -169,8 +169,8 @@ export function rewriteBody(content: string, ctx: MigrationContext): string {
 
 /**
  * The new frontmatter block: `name` is the flat name, `description` stays verbatim, and
- * `metadata` holds `argument-hint`, `disable-model-invocation` and, for a member of a domain
- * workflow, `workflow`, `phase` and (when the phase has one) `artifact`.
+ * `metadata` holds `argument-hint` and, for a member of a domain workflow, `workflow`, `phase`
+ * and (when the phase has one) `artifact`. `disable-model-invocation` stays at the top level.
  */
 export function newFrontmatter(blocks: FrontmatterBlock[], ctx: MigrationContext): string {
 	const entries: [string, string][] = [];

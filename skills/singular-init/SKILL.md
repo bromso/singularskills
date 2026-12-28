@@ -1,8 +1,7 @@
 ---
 name: singular-init
 description: Initialize singularskills in a project — create the workspace directory, choose which domains to activate and record the project configuration. Use when the user is starting to use singularskills in a new project or wants to change which domains are active in it.
-metadata:
-  disable-model-invocation: true
+disable-model-invocation: true
 ---
 
 # Init

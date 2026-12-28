@@ -24,7 +24,7 @@ The agent picked `research-define`, and the Skill tool returned one line ("Use t
 
 Four probes confirmed it, with and without the commands. Commands are now generated only for the four user-only skills. After that, run 7 passed two times out of two: Create started, collected first, then wrote the map, with 0 errors.
 
-The probes also showed that those four skills (`singular-init`, `singular-create-skill`, `singular-find-skill`, `singular-improve-skill`) can be started by the model, before and after this change. Claude Code reads `disable-model-invocation` only at the top level of the frontmatter, which the pack's own rule does not allow.
+The probes also showed that those four skills (`singular-init`, `singular-create-skill`, `singular-find-skill`, `singular-improve-skill`) can be started by the model, before and after this change. Claude Code reads `disable-model-invocation` only at the top level of the frontmatter, which the pack's own rule did not allow. Fixed in the follow-up: the rule allows it there, and Claude Code then refuses to start them unless the user types the command.
 
 ## Paid eval: no evidence yet that the skill beats plain Claude
 

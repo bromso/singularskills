@@ -166,7 +166,7 @@ describe("buildPackContext", () => {
 describe("frontmatter-shape", () => {
 	it("accepts name, description, allowed-tools and metadata with the known keys", () => {
 		const front =
-			'---\nname: design-empathize\ndescription: Plan x\nallowed-tools: Read\nmetadata:\n  argument-hint: "[project]"\n  disable-model-invocation: true\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n---\n';
+			'---\nname: design-empathize\ndescription: Plan x\nallowed-tools: Read\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n---\n';
 		expect(
 			runAs(
 				"design-empathize",
@@ -188,6 +188,24 @@ describe("frontmatter-shape", () => {
 		const front =
 			'---\nname: development-plan\ndescription: Plan x\nargument-hint: "[project]"\n---\n';
 		expect(rules(runAs("development-plan", "# X\n", front))).toEqual(["frontmatter-shape"]);
+	});
+
+	it("flags disable-model-invocation under metadata, where Claude Code ignores it", () => {
+		const issues = runAs(
+			"development-plan",
+			"# X\n",
+			fm("development-plan", "  disable-model-invocation: true\n"),
+		);
+		expect(rules(issues)).toEqual(["frontmatter-shape"]);
+		expect(issues[0].message).toContain("top level");
+	});
+
+	it("flags a disable-model-invocation that is not a boolean", () => {
+		const front =
+			'---\nname: development-plan\ndescription: Plan x\ndisable-model-invocation: "yes"\n---\n';
+		const issues = runAs("development-plan", "# X\n", front);
+		expect(rules(issues)).toEqual(["frontmatter-shape"]);
+		expect(issues[0].message).toContain("`true` or `false`");
 	});
 
 	it("flags an unknown metadata key", () => {

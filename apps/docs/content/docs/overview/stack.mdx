@@ -32,7 +32,7 @@ Fourteen skills are **stack-aware**: `development-plan`, `development-build`, `d
 
 - read the `Stack` section and use its commands exactly as written, its `layout` for where files go and its `rules` as requirements;
 - when it names a `profile`, read that profile, bundled with the skill, for everything the section leaves out;
-- when there is no section, run `singular-detect`, say what was inferred in one line, and offer to write the section with `singular-init`;
+- when there is no section, run `singular-detect`, say what was inferred in one line, and tell you that typing `/singular-init` writes the section;
 - never assume a package manager, test runner or formatter the project did not declare.
 
 So `/development-test demo` in a Bun workspace runs `bun run test:services` and never `npm test`, and `/development-review` in a Rust workspace cites the crate dependency rules the profile carries.

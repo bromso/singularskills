@@ -109,10 +109,11 @@ function metadataOf(parsed: ParsedSkill): Record<string, unknown> {
 		: {};
 }
 
-const TOP_LEVEL_KEYS = new Set(["name", "description", "allowed-tools", "metadata"]);
+/** Set on the skills only the user may start. Claude Code reads it at the top level only. */
+const USER_ONLY_KEY = "disable-model-invocation";
+const TOP_LEVEL_KEYS = new Set(["name", "description", "allowed-tools", USER_ONLY_KEY, "metadata"]);
 const METADATA_KEYS = new Set([
 	"argument-hint",
-	"disable-model-invocation",
 	"workflow",
 	"phase",
 	"artifact",
@@ -126,7 +127,15 @@ function checkFrontmatterShape(parsed: ParsedSkill): ValidationIssue[] {
 	if (extra.length > 0) {
 		issues.push({
 			rule: "frontmatter-shape",
-			message: `Frontmatter has unknown top-level key(s) ${extra.join(", ")}; only ${[...TOP_LEVEL_KEYS].join(", ")} are allowed (argument-hint and disable-model-invocation go under \`metadata\`). Run \`pack-tools fix-frontmatter\`.`,
+			message: `Frontmatter has unknown top-level key(s) ${extra.join(", ")}; only ${[...TOP_LEVEL_KEYS].join(", ")} are allowed (argument-hint goes under \`metadata\`). Run \`pack-tools fix-frontmatter\`.`,
+			severity: "error",
+		});
+	}
+	const userOnly = parsed.frontmatter[USER_ONLY_KEY];
+	if (userOnly !== undefined && typeof userOnly !== "boolean") {
+		issues.push({
+			rule: "frontmatter-shape",
+			message: `Frontmatter \`${USER_ONLY_KEY}\` must be \`true\` or \`false\`.`,
 			severity: "error",
 		});
 	}
@@ -142,7 +151,7 @@ function checkFrontmatterShape(parsed: ParsedSkill): ValidationIssue[] {
 		if (extraMeta.length > 0) {
 			issues.push({
 				rule: "frontmatter-shape",
-				message: `Frontmatter \`metadata\` has unknown key(s) ${extraMeta.join(", ")}; only ${[...METADATA_KEYS].join(", ")} are allowed.`,
+				message: `Frontmatter \`metadata\` has unknown key(s) ${extraMeta.join(", ")}; only ${[...METADATA_KEYS].join(", ")} are allowed${extraMeta.includes(USER_ONLY_KEY) ? ` (${USER_ONLY_KEY} goes at the top level; run \`pack-tools fix-frontmatter\`)` : ""}.`,
 				severity: "error",
 			});
 		}
@@ -249,7 +258,7 @@ export const STACK_MARKER = "**Stack.**";
  * The stack step (stack spec §6), verbatim for every stack-aware skill. MUST stay identical to
  * `STACK_STEP` in packages/pack-tools/src/skill-text.ts — an equality test there enforces it.
  */
-export const STACK_STEP = `${STACK_MARKER} Before you build, test, lint, run or generate code, read the \`Stack\` section of the project's \`AGENTS.md\`, or of \`CLAUDE.md\` when \`AGENTS.md\` has none. Use its commands exactly as written, its \`layout\` for where files go and its \`rules\` as requirements. If it names a \`profile\`, also read the file \`<profile>.md\` in the \`stacks\` folder of this skill's bundled references for the full commands, layout and rules; the project's own keys win where both speak. If there is no \`Stack\` section, run the \`singular-detect\` skill, state what you inferred in one line, and offer to write the section with \`singular-init\`. Never assume a package manager, test runner or formatter the project did not declare.`;
+export const STACK_STEP = `${STACK_MARKER} Before you build, test, lint, run or generate code, read the \`Stack\` section of the project's \`AGENTS.md\`, or of \`CLAUDE.md\` when \`AGENTS.md\` has none. Use its commands exactly as written, its \`layout\` for where files go and its \`rules\` as requirements. If it names a \`profile\`, also read the file \`<profile>.md\` in the \`stacks\` folder of this skill's bundled references for the full commands, layout and rules; the project's own keys win where both speak. If there is no \`Stack\` section, run the \`singular-detect\` skill, state what you inferred in one line, and tell the user that typing \`/singular-init\` writes the section. Never assume a package manager, test runner or formatter the project did not declare.`;
 
 /** First words of the recall step, carried by every first-phase member. */
 export const RECALL_MARKER = "**Recall.**";
