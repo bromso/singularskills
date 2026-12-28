@@ -19,10 +19,19 @@ describe("the workflow conductor skill", () => {
 		expect(content).not.toBe("");
 	});
 
-	it("has only name, description and metadata.argument-hint in its frontmatter", () => {
-		expect(Object.keys(parsed.frontmatter).sort()).toEqual(["description", "metadata", "name"]);
+	it("has only name, description, metadata.argument-hint and the permission for its own script", () => {
+		expect(Object.keys(parsed.frontmatter).sort()).toEqual([
+			"allowed-tools",
+			"description",
+			"metadata",
+			"name",
+		]);
 		expect(parsed.frontmatter.name).toBe("workflow");
 		expect(parsed.frontmatter.metadata).toEqual({ "argument-hint": "<workflow> <project>" });
+		// Claude Code compares the rule with the command literally, so each way to write it has one.
+		expect(parsed.frontmatter["allowed-tools"]).toBe(
+			'Bash(sh "${CLAUDE_SKILL_DIR}/scripts/member.sh":*), Bash(sh ${CLAUDE_SKILL_DIR}/scripts/member.sh:*)',
+		);
 	});
 
 	it("has a description the validator accepts (verb-first, Use when, 120–400 chars)", () => {
@@ -149,11 +158,42 @@ describe("the workflow conductor skill", () => {
 		expect(body).toMatch(/"event":"run-finished"/);
 	});
 
-	it("finds the workflow file next to skills/ first, then in its bundled references", () => {
-		expect(body).toMatch(/the `workflows\/` folder next to the `skills\/` folder of this pack/);
+	it("reads its own files and its members through member.sh", () => {
+		const script = 'sh "${CLAUDE_SKILL_DIR}/scripts/member.sh"';
+		expect(body).toContain(`\`${script} <skill>\``);
+		expect(body).toContain(`\`${script} <skill> references/<file>\``);
+		expect(body).toContain(`\`${script} <skill> gate <project> <project root>\``);
+		expect(body).toContain(`\`${script} workflow references/workflows/<workflow>.yml\``);
+		expect(existsSync(path.join(repoRoot, "skills/workflow/scripts/member.sh"))).toBe(true);
+	});
+
+	it("reads the sibling folder without the script, and starts a member with the Skill tool only as a last resort", () => {
+		const order = [
+			"If you cannot run the script, read the same files in `../<skill>/`",
+			"If you cannot read them either, start a member your list of skills shows with the Skill tool",
+			"for one it does not show, say that you cannot read it, and stop",
+		].map((text) => body.indexOf(text));
+		expect(order[0]).toBeGreaterThan(0);
+		expect(order).toEqual([...order].sort((a, b) => a - b));
+		expect(body).toMatch(/put this skill's own folder in its place/);
+		expect(body).not.toMatch(/or invoke the skill by name/);
+	});
+
+	it("gets its permission back once per phase, and prints a phase's members in one go", () => {
 		expect(body).toMatch(
-			/if it is not there, the `workflows\/<name>\.yml` file bundled in this skill's `references\/`/,
+			/append the `phase-approved` line, invoke the `workflow` skill again with `<workflow> <project>`/,
 		);
+		expect(body).toMatch(/in one go, before you ask the user anything/);
+		expect(body).toMatch(/\*\*Invoked by yourself to go on\.\*\*[^\n]*go on where you were/);
+	});
+
+	it("does not take a question the user turned down for a refusal or a skip", () => {
+		expect(body).toMatch(/A permission question the user turns down is not a refusal by the gate/);
+		expect(body).toMatch(/never write a `skipped` line for it/);
+	});
+
+	it("runs no gate for a member the user asked to bypass", () => {
+		expect(body).toMatch(/do not run the gate for it/);
 	});
 
 	it("links every workflow file as a reference", () => {

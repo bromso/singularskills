@@ -71,7 +71,7 @@ In agents without commands, ask for the skill by name ("run the workflow skill f
 
 1. **Reads the state.** It reads the workflow file, the project's artifact folder and the run log.
 2. **Reports where the run stands.** It lists the approved phases, quoting each one's Decisions briefly, then names the first unapproved phase and any gate that was refused or skipped for this project, in this workflow or, in a cross-domain run, in any member's folder.
-3. **Runs the first unapproved phase.** With one member, it follows that skill as if you had invoked it. With several, it runs them all in the listed order, unless you name a subset ("only seo-audit and copywriting"). Each member asks what it cannot infer before it writes, one question at a time.
+3. **Runs the first unapproved phase.** It prints the instructions of the phase's members and runs their gates first, then follows each one as if you had invoked it. With several, it runs them all in the listed order, unless you name a subset ("only seo-audit and copywriting"). Each member asks what it cannot infer before it writes, one question at a time.
 4. **Stops.** It plays back the phase's Decisions and Open questions, says what the next phase will do, and asks whether to approve. "Approve", "continue" or "go on" records the approval and runs the next phase. A correction re-runs the members you name. Any other answer ends the run with everything on disk and no approval recorded.
 5. **Finishes.** After the last phase is approved, it summarises the whole run.
 
