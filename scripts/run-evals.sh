@@ -6,7 +6,8 @@
 #   --dry      List every case as `<skill>  graders=N  scaffold|-` and the total,
 #              and check that no prompt.md names its own skill (the case
 #              directory name, as a whole word, any case) or contains
-#              `/<skill>`. Exits 1 naming the offending file. Spends nothing.
+#              `/<skill>`, and that no case tests a skill hidden from Claude.
+#              Exits 1 naming the offending file. Spends nothing.
 #   --report   Print the summary table from an existing results file without
 #              running anything. Spends nothing.
 #
@@ -90,6 +91,15 @@ if [ "$dry" -eq 1 ]; then
     fi
     if grep -qiwF -- "$skill" "$prompt"; then
       echo "run-evals: $rel names its skill \"$skill\"" >&2
+      bad=1
+    fi
+  done
+  # A skill keeps its case until the case has moved to what replaces the skill.
+  for skill in "${skills[@]}"; do
+    skill_file="$EVALS_DIR/../skills/$skill/SKILL.md"
+    [ -f "$skill_file" ] || continue
+    if awk '/^---$/ { n++ } n == 1 && /^disable-model-invocation: *true *$/ { f = 1 } END { exit !f }' "$skill_file"; then
+      echo "run-evals: evals/$skill tests a skill Claude cannot start; move the case to its replacement" >&2
       bad=1
     fi
   done

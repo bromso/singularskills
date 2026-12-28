@@ -32,11 +32,11 @@ export function referenceLinks(content: string): string[] {
 }
 
 /**
- * Reference folders shared by every domain: a `references/stacks/<id>.md` or
- * `references/memory/<file>` link resolves to the pack's `references/<prefix>…`, not to the
+ * Reference folders shared by every domain: a `references/stacks/<id>.md`,
+ * `references/memory/<file>` or `references/evidence/<file>` link resolves to the pack's `references/<prefix>…`, not to the
  * skill's domain folder. Mirrored by the validator's `reference-resolvable` rule.
  */
-export const SHARED_PREFIXES = ["stacks/", "memory/"];
+export const SHARED_PREFIXES = ["stacks/", "memory/", "evidence/"];
 
 /** Repo-relative canonical source of a skill's `references/<rel>` link. */
 export function canonical(domain: string, rel: string): string {
@@ -49,10 +49,16 @@ export function canonical(domain: string, rel: string): string {
 
 const isFile = (file: string) => existsSync(file) && statSync(file).isFile();
 
-/** Files below `dir`, as posix paths relative to it; `[]` when `dir` does not exist. */
+/** Files below `dir`, as posix paths relative to it, without what Python caches; `[]` when `dir` does not exist. */
 function filesBelow(dir: string): string[] {
 	if (!existsSync(dir)) return [];
-	return globSync("**/*", { cwd: dir, nodir: true, dot: true, posix: true }).sort();
+	return globSync("**/*", {
+		cwd: dir,
+		nodir: true,
+		dot: true,
+		posix: true,
+		ignore: "**/__pycache__/**",
+	}).sort();
 }
 
 /** Removes every empty directory below and including `dir`, deepest first. */

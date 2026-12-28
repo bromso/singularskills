@@ -11,7 +11,8 @@
 # that design-define-component/scripts/gate.sh arrived executable, and that the gate
 # fixture works the way the skill's gate step runs it (`sh <skill folder>/scripts/gate.sh
 # <project> <project root>`, from an unrelated working directory): exit 1 without
-# 01-empathize.md, exit 0 once it exists. Prints
+# 01-empathize.md, exit 0 once it exists; and that workflow/scripts/member.sh, the
+# conductor's script, prints that member and runs its gate. Prints
 # "<agent>: <n> skills, gate ok" per agent and exits non-zero on any failure.
 #
 # Needs network access for `npx skills` itself. Override the installer package with
@@ -114,6 +115,14 @@ for agent in $agents; do
 	echo "# Empathize" >"$project/.singularskills/design/date-picker/01-empathize.md"
 	if ! (cd / && sh "$gate" date-picker "$project"); then
 		fail "$agent" "gate failed with 01-empathize.md present"
+		continue
+	fi
+
+	# The conductor's script finds its members in the installed layout.
+	member=$dir/workflow/scripts/member.sh
+	if ! (cd / && sh "$member" design-define-component | grep -qx 'name: design-define-component' &&
+		sh "$member" design-define-component gate date-picker "$project"); then
+		fail "$agent" "workflow/scripts/member.sh cannot reach a member"
 		continue
 	fi
 

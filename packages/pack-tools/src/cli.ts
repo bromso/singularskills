@@ -5,7 +5,7 @@ import { standardizeArgs } from "./args.js";
 import { genArtefacts } from "./artefacts.js";
 import { addCompute, addDisclaimer } from "./content-blocks.js";
 import { checkCounts } from "./counts.js";
-import { fixFrontmatter } from "./frontmatter.js";
+import { fixFrontmatter, isPointer } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { migrate } from "./migrate.js";
 import { applyPhaseFiles } from "./phase-files.js";
@@ -14,7 +14,7 @@ import { checkRename } from "./rename-check.js";
 import { rewriteSharedRefs } from "./shared-refs.js";
 import { fixSkillText } from "./skill-text.js";
 import { type SkillFile, assertPackRoot, listSkills, writeIfChanged } from "./skills.js";
-import { checkWorkflows, loadWorkflows } from "./workflows.js";
+import { type Workflow, checkWorkflows, loadWorkflows } from "./workflows.js";
 
 type Transform = (content: string, domain: string, name: string) => string;
 type SkillTransform = (skill: SkillFile) => string;
@@ -55,15 +55,29 @@ const fixDisclaimer: Command = () => (skill) => {
 	return result.content;
 };
 
+/** The workflows live next to the pack: `<packRoot>/../workflows`. */
+function packWorkflows(packRoot: string): Workflow[] {
+	const dir = path.join(packRoot, "..", "workflows");
+	return existsSync(dir) ? loadWorkflows(dir) : [];
+}
+
+/** `command` for every skill but the pointers, whose text is not a skill's own work. */
+const unlessPointer =
+	(command: Command): Command =>
+	(skills, packRoot) => {
+		const workflows = packWorkflows(packRoot);
+		const transform = command(skills, packRoot);
+		return (skill) => (isPointer(skill, workflows) ? skill.content : transform(skill));
+	};
+
 /** Commands that rewrite SKILL.md files under a pack root. */
 const commands: Record<string, Command> = {
 	"fix-shared-refs": perSkill(rewriteSharedRefs),
 	"fix-args": perSkill(standardizeArgs),
 	"fix-phase-files": applyPhaseFiles,
 	"fix-frontmatter": perSkill(fixFrontmatter),
-	"fix-disclaimer": fixDisclaimer,
-	"fix-compute": perSkill(addCompute),
-	// The workflows live next to the pack: `<packRoot>/../workflows`.
+	"fix-disclaimer": unlessPointer(fixDisclaimer),
+	"fix-compute": unlessPointer(perSkill(addCompute)),
 	"fix-skill-text": (_skills, packRoot) =>
 		fixSkillText(loadWorkflows(path.join(packRoot, "..", "workflows"))),
 };

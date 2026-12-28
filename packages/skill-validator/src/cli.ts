@@ -46,10 +46,15 @@ export function runValidator(rootDir: string): ValidatorRunResult {
 		if (!result.pass) hasErrors = true;
 	}
 
-	// Reference docs aren't skills; only skill-ref-exists applies to them.
+	// Reference docs aren't skills; only the rules about references to skills apply to them.
 	for (const filePath of discoverSharedDocs(rootDir)) {
 		const parsed = parseSkill(readFileSync(filePath, "utf-8"), filePath);
-		const errors = validateSkillRefs(parsed, ctx);
+		const [owner, folder] = path.relative(rootDir, filePath).split(path.sep);
+		const errors = validateSkillRefs(
+			parsed,
+			ctx,
+			owner !== ".." && folder === "references" ? owner : undefined,
+		);
 		const result: ValidationResult = { pass: errors.length === 0, errors, warnings: [] };
 
 		results.push({ filePath, result });

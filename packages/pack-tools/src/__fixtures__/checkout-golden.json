@@ -1,0 +1,52 @@
+{
+	"files checkout study": {
+		"status": 0,
+		"stdout": "known\tS06\t3e60473645998f58add1c4431a132b28b823f5361d8b8936eb538d23b3cde01e\tstudy/checkout-metrics.csv\nknown\tS01\t98b22e17f840f3e3aacf945a964dbd11b97403dc903fbdaa69239eb33eb6800d\tstudy/interview-1.txt\nknown\tS02\t984aaa41533420f9006815df216221bc6cf4de47f716947fd35af96e8d72f5b3\tstudy/interview-2.txt\nknown\tS03\t077da846d7dd50922cd1e5155c665c3c40eb79a15a64be827bf5d91c1de46d3a\tstudy/interview-3.vtt\nchanged\tS04\tc803f77b044b12b778c6d677b65a0acfee007e615d74c2888cdcbaa54c95433c\tstudy/interview-4.txt\nnew\t–\t9ad63ca341f8c48950b4399eaa30e913a45275696d511263af5f212eae753c5f\tstudy/interview-5.txt\nunreadable\tS07\t0633fae713ca40c80e211ea83e6883003ad81a26c2f6bce70f832ae077e1a153\tstudy/session-6.mov\nknown\tS05\t0805f7aa9e32a5d503b9f8237653fb98aa72fbd13cdf74e7ecfcd3dcb875785e\tstudy/survey.csv\n",
+		"stderr": ""
+	},
+	"files nobody study": {
+		"status": 0,
+		"stdout": "new\t–\t3e60473645998f58add1c4431a132b28b823f5361d8b8936eb538d23b3cde01e\tstudy/checkout-metrics.csv\nnew\t–\t98b22e17f840f3e3aacf945a964dbd11b97403dc903fbdaa69239eb33eb6800d\tstudy/interview-1.txt\nnew\t–\t984aaa41533420f9006815df216221bc6cf4de47f716947fd35af96e8d72f5b3\tstudy/interview-2.txt\nnew\t–\t077da846d7dd50922cd1e5155c665c3c40eb79a15a64be827bf5d91c1de46d3a\tstudy/interview-3.vtt\nnew\t–\tc803f77b044b12b778c6d677b65a0acfee007e615d74c2888cdcbaa54c95433c\tstudy/interview-4.txt\nnew\t–\t9ad63ca341f8c48950b4399eaa30e913a45275696d511263af5f212eae753c5f\tstudy/interview-5.txt\nunreadable\t–\t0633fae713ca40c80e211ea83e6883003ad81a26c2f6bce70f832ae077e1a153\tstudy/session-6.mov\nnew\t–\t0805f7aa9e32a5d503b9f8237653fb98aa72fbd13cdf74e7ecfcd3dcb875785e\tstudy/survey.csv\n",
+		"stderr": ""
+	},
+	"menu checkout": {
+		"status": 0,
+		"stdout": "Ready     Affinity diagram, Empathy map, Our personas, Research readout, UX metrics scorecard, Opportunity solution tree, Problem statement and HMW\nThin      User journey map (4 participants; 5 or more is safer)\nNot yet   Usability test findings (needs one of: usability)\n          Trust map (needs: desk)\n          SWOT analysis (needs one of: desk, internal)\nAny time  Discussion guide, Research plan\nnot checked: templates/broken.md: unknown kind \"gossip\"\n",
+		"stderr": ""
+	},
+	"menu nobody": {
+		"status": 0,
+		"stdout": "Not yet   Affinity diagram (needs one of: interview, diary, usability, survey, support)\n          Empathy map (needs one of: interview, diary, usability)\n          Our personas (needs one of: interview)\n          Research readout (needs one of: interview, diary, usability, survey, metrics, support)\n          Usability test findings (needs one of: usability)\n          UX metrics scorecard (needs one of: metrics, survey)\n          Trust map (needs: interview, desk)\n          User journey map (needs one of: interview, diary, usability)\n          Opportunity solution tree (needs one of: interview, diary, usability, survey, support)\n          Problem statement and HMW (needs one of: interview, diary, usability, survey, support)\n          SWOT analysis (needs one of: desk, internal)\nAny time  Discussion guide, Research plan\nnot checked: templates/broken.md: unknown kind \"gossip\"\n",
+		"stderr": ""
+	},
+	"check checkout": {
+		"status": 1,
+		"stdout": "error: evidence/findings/S03.md:6: F007 is not in S03\nerror: artefacts/user-journey-map.md:18: holds an email address\nerror: artefacts/user-journey-map.md:18: holds a phone number\nerror: artefacts/user-journey-map.md:18: holds a participant's name (P01)\nerror: artefacts/user-journey-map.md:11: no finding cited, and not marked (assumption)\nerror: artefacts/user-journey-map.md:12: F099 does not exist\nerror: artefacts/user-journey-map.md:13: quote does not match F004\nerror: artefacts/user-journey-map.md:15: cites 1 participant, not 3\nerror: artefacts/user-journey-map.md:16: says of 6, but the study has 4 participants\nerror: artefacts/user-journey-map.md:19: F005 is not a quote; write it without quotation marks\nout of date: S04 changed since it was read; collect it again\nout of date: artefacts/user-journey-map.md cites F003, which was replaced\n10 errors, 2 out of date, 0 not checked\n",
+		"stderr": ""
+	},
+	"check nobody": {
+		"status": 2,
+		"stdout": "",
+		"stderr": "nobody has no evidence yet\n"
+	},
+	"text study/interview-1.txt": {
+		"status": 0,
+		"stdout": "Checkout study, interview 1, 3 November\n\nInterviewer: Thanks for doing this, Maria. Tell me about the last time you ordered groceries online.\nMaria: That was Sunday evening. It's always Sunday evening. The kids are in bed and I sit down with a cup of tea and the list.\nInterviewer: What list is that?\nMaria: We keep a paper list on the fridge all week. I plan seven dinners, then I check what we already have. After that it's just typing it in.\nInterviewer: How long does it take?\nMaria: Forty minutes, maybe. Most of it is the planning. I start from last week's order and change what needs changing.\nInterviewer: What happened when you got to the checkout?\nMaria: I picked Monday between five and seven. I need to be home, I finish at Norrvik Hospital at four. If that slot is gone the whole week falls apart.\nInterviewer: Has that happened?\nMaria: Two weeks ago. I had filled the basket and then the only times left were in the middle of the day. I had to start calling my sister.\nInterviewer: What did you do in the end?\nMaria: She took the delivery. But I was annoyed. Show me the times before I spend forty minutes, not after.\nInterviewer: And the delivery cost, how do you think about that?\nMaria: Oh, I don't really care about the delivery cost. It's a big order, it disappears in the total.\nInterviewer: Do you look at it?\nMaria: I see it on the page where you choose the time. I couldn't tell you what it was last Sunday.\nInterviewer: Is there anything else that gets in the way?\nMaria: When something is out of stock and they swap it. I got lactose-free cream once, for a cake. I'd rather they left it out and told me.\nInterviewer: What should I have asked that I didn't?\nMaria: Maybe who else is involved. My husband adds things to the basket from his phone, and then I don't know what's new.\n\n",
+		"stderr": ""
+	},
+	"text study/interview-3.vtt": {
+		"status": 0,
+		"stdout": "WEBVTT\n\n1\n00:00:04.000 --> 00:00:09.000\n<v Interviewer>Henrik, tell me about your last grocery order.\n\n2\n00:00:09.500 --> 00:00:16.000\n<v Henrik>Thursday. I do it every Thursday at lunch,\nso it comes on Friday for the week ahead.\n\n3\n00:00:16.500 --> 00:00:19.000\n<v Interviewer>How do you put it together?\n\n4\n00:00:19.500 --> 00:00:29.000\n<v Henrik>I have a spreadsheet with the meals for four weeks,\nand it repeats. So I know what goes in before I open the page.\n\n5\n00:00:29.500 --> 00:00:33.000\n<v Interviewer>What happens at the checkout?\n\n6\n00:00:33.500 --> 00:00:42.000\n<v Henrik>I choose the same time every week. I would like it\nto remember that. It asks me every single time.\n\n7\n00:00:42.500 --> 00:00:46.000\n<v Interviewer>What do you think about the delivery cost?\n\n8\n00:00:46.500 --> 00:00:53.000\n<v Henrik>It makes no difference to me. I order once a week,\nso it's once a week.\n\n9\n00:00:53.500 --> 00:00:57.000\n<v Interviewer>Is there anything you wish were different?\n\n10\n00:00:57.500 --> 00:01:08.000\n<v Henrik>Yes. A voice assistant. I've thought about this a lot.\nI should be able to stand in the kitchen and just say what's missing.\n\n11\n00:01:08.500 --> 00:01:19.000\n<v Henrik>I work with speech systems at Tellvane, so I know it can be done.\nYou say \"we're out of milk\", and it goes in the basket.\n\n12\n00:01:19.500 --> 00:01:31.000\n<v Henrik>And it could read the order back to you. It could ask\nif you want the usual. My hands are always wet when I notice something is gone.\n\n13\n00:01:31.500 --> 00:01:43.000\n<v Henrik>I would use that every day. Honestly, I think everyone would.\nIf you build one thing, build the voice assistant.\n\n14\n00:01:43.500 --> 00:01:47.000\n<v Interviewer>What do you do today when something runs out?\n\n15\n00:01:47.500 --> 00:01:56.000\n<v Henrik>I write it on the board by the door and copy it over\non Thursday. Sometimes I forget to look at the board.\n\n16\n00:01:56.500 --> 00:02:00.000\n<v Interviewer>And when an item is out of stock?\n\n17\n00:02:00.500 --> 00:02:11.000\n<v Henrik>That spoils the plan. If the fish is missing, I have\none dinner fewer and I find out when the bags are on the floor.\n\n18\n00:02:11.500 --> 00:02:15.000\n<v Interviewer>Anything I should have asked?\n\n19\n00:02:15.500 --> 00:02:20.000\n<v Henrik>No. Just write down the part about the voice assistant.\n\n",
+		"stderr": ""
+	},
+	"text study/survey.csv": {
+		"status": 0,
+		"stdout": "answer,orders_per_month,what_do_you_shop_for,how_much_does_delivery_cost_matter_1_to_5,comment\n1,5,the week,2,\n2,2,tonight,2,\n3,4,the week,1,The times are gone when I get to the end\n4,3,the week,2,\n5,1,tonight,3,\n6,5,the week,3,\n7,2,tonight,3,\n8,1,tonight,1,\n9,4,the week,3,I want to know when it comes before I choose\n10,3,tonight,3,\n11,2,tonight,4,\n12,3,the week,2,\n13,3,the week,3,\n14,4,the week,2,\n15,3,the week,2,\n16,6,tonight,1,\n17,3,the week,1,They swapped my bread\n18,1,tonight,3,\n19,6,tonight,3,\n20,2,tonight,4,\n21,3,the week,2,\n22,5,the week,3,\n23,4,the week,3,\n24,5,the week,3,Too expensive for small orders\n25,4,the week,2,\n26,4,the week,2,\n27,5,the week,2,\n28,4,the week,4,\n29,3,tonight,5,\n30,4,the week,2,\n31,1,tonight,1,Works fine\n32,5,the week,2,\n33,3,tonight,4,\n34,3,the week,1,\n35,2,tonight,1,\n36,5,the week,1,\n37,2,tonight,5,\n38,4,the week,2,Let me book the time first\n39,4,the week,3,\n40,4,the week,3,\n41,5,the week,3,\n42,3,the week,1,\n43,4,the week,2,\n44,3,tonight,3,\n45,6,tonight,2,\n46,3,the week,1,Write to me at k.lund@example.com if you want to hear more\n47,3,the week,2,\n48,2,tonight,4,\n49,5,the week,2,\n50,4,the week,2,\n51,4,the week,1,\n52,5,the week,5,Delivery took too long\n53,2,tonight,3,\n54,6,tonight,5,\n55,1,tonight,1,\n56,6,tonight,1,\n57,4,the week,5,\n58,4,the week,3,\n59,2,tonight,4,\n60,3,tonight,1,\n\n",
+		"stderr": ""
+	},
+	"text study/session-6.mov": {
+		"status": 1,
+		"stdout": "",
+		"stderr": "cannot read: .mov files hold no text\n"
+	}
+}

@@ -29,6 +29,5 @@
 		"finance"
 	],
 	"skills": "./skills",
-	"commands": "./adapters/claude/commands",
 	"hooks": "./adapters/claude/hooks.json"
 }

@@ -60,7 +60,7 @@ export const agents: Agent[] = [
 		href: "/docs/overview/installation#claude-code",
 		install: {
 			command: "/plugin marketplace add bromso/singularskills",
-			note: "Then /plugin install singularskills@singularskills, which also adds the command wrappers and the gate hook.",
+			note: "Then /plugin install singularskills@singularskills, which also adds the gate hook.",
 		},
 	},
 	{

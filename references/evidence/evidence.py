@@ -1,199 +1,129 @@
 #!/usr/bin/env python3
-"""Reads study files and checks research evidence. Standard library only, no network.
+"""Reads a project's files and checks its evidence. Standard library only, no network.
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
   evidence.py menu <project>              print which artefacts the evidence can support
+  evidence.py show <artefact>             print an artefact's template, the team's own first
   evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
-It reports; it never edits a file.
+It reports; it never edits a file. It refuses files of other private domains. What its domain declares is in ../domain.json.
 """
 import argparse
 import csv
-import hashlib
 import json
 import os
 import re
 import sys
 import unicodedata
-import zipfile
-import zlib
-import xml.etree.ElementTree as ElementTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The skill's references/: domain.json, artefact-catalogue.md and, in a create skill, artefacts/.
+REFERENCES = os.path.dirname(HERE)
+sys.dont_write_bytecode = True  # Leave no __pycache__ in the installed skill.
+sys.path.insert(0, HERE)
+from reading import (  # noqa: E402
+    DATE_OR_TIME, EMAIL, PARTICLES, PHONE, QUOTE_MARKS, Unreadable,
+    decode, forms, name_hit, quote_in, read_file, read_text, sha256, squeeze,
+)
 
 NONE = "–"
-PLAIN = {".txt", ".md", ".csv", ".tsv", ".json", ".vtt", ".srt"}
-# Formats the agent opens itself: this script cannot check quotes from them.
-AGENT_READS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".html", ".htm"}
-
-
-class Unreadable(Exception):
-    """A file this script cannot turn into text; `agent_reads` when the agent can."""
-
-    def __init__(self, reason, agent_reads=False):
-        super().__init__(reason)
-        self.agent_reads = agent_reads
 
 
 class BadTable(Exception):
     """An evidence file without the columns this script reads."""
 
 
-# --- Reading files ---------------------------------------------------------------------------
+class Incomplete(Exception):
+    """This copy of the script lacks a file it is bundled with."""
 
 
-def decode(data):
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16", errors="replace")
+def bundled(path, kind):
+    """The JSON file at `path` below the skill's references/, a `kind`; raises Incomplete."""
+    path = os.path.join(REFERENCES, path)
     try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return data.decode("cp1252", errors="replace")
+        value = json.loads(read_file(path))
+        if not isinstance(value, kind):
+            raise TypeError
+        return value
+    except (OSError, ValueError, TypeError) as error:
+        raise Incomplete("cannot read %s (%s)" % (path, type(error).__name__))
 
 
-def local(element):
-    return element.tag.rsplit("}", 1)[-1]
+def load_domain():
+    """What the domain declares: its name, kinds, groups and units (see domains.ts)."""
+    return dict({"kinds": [], "groups": {}, "units": {}}, **bundled("domain.json", dict))
 
 
-def docx_text(archive):
-    lines = []
-    for paragraph in ElementTree.fromstring(archive.read("word/document.xml")).iter():
-        if local(paragraph) != "p":
-            continue
-        parts = []
-        for node in paragraph.iter():
-            if local(node) == "t":
-                parts.append(node.text or "")
-            elif local(node) in ("tab", "br"):
-                parts.append(" ")
-        lines.append("".join(parts))
-    return "\n".join(lines)
+# --- What it refuses to read -----------------------------------------------------------------
+
+STORE = ".singularskills"
+# Google Drive shows a shared folder through a link into the second of these.
+NOT_HIDDEN = (STORE, ".shortcut-targets-by-id")
 
 
-def all_text(element):
-    return "".join(node.text or "" for node in element.iter() if local(node) == "t")
+class Private(Unreadable):
+    """A file of another domain that keeps its files to itself."""
 
 
-def column(reference):
-    """The zero-based column of a cell reference such as `C2`."""
-    number = 0
-    for letter in re.match(r"[A-Z]*", reference).group():
-        number = number * 26 + ord(letter) - 64
-    return number - 1
+class Hidden(Unreadable):
+    """A file where programs keep sign-ins and settings."""
 
 
-def xlsx_text(archive):
-    names = archive.namelist()
-    shared = []
-    if "xl/sharedStrings.xml" in names:
-        table = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
-        shared = [all_text(item) for item in table if local(item) == "si"]
-    sheets = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
-    lines = []
-    for name in sorted(sheets, key=lambda n: int(re.search(r"\d+", n).group())):
-        for row in ElementTree.fromstring(archive.read(name)).iter():
-            if local(row) != "row":
-                continue
-            cells = []
-            for cell in row:
-                at = column(cell.get("r", ""))
-                while len(cells) < at:
-                    cells.append("")
-                value = next((n.text or "" for n in cell if local(n) == "v"), "")
-                if cell.get("t") == "s" and value:
-                    value = shared[int(value)]
-                elif cell.get("t") == "inlineStr":
-                    value = all_text(cell)
-                cells.append(value)
-            lines.append("\t".join(cells))
-    return "\n".join(lines)
+def plain(name):
+    """`name` as a disk that ignores case and letter forms may take it."""
+    return unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", name).casefold())
 
 
-def read_text(path):
-    """The readable text of `path`; raises Unreadable with the reason when there is none."""
-    extension = os.path.splitext(path)[1].lower()
-    if not os.path.isfile(path):
-        raise Unreadable("the file does not exist")
-    if extension in AGENT_READS:
-        raise Unreadable("open it with the agent's own reader", agent_reads=True)
-    if extension not in PLAIN and extension not in (".docx", ".xlsx"):
-        raise Unreadable("%s files hold no text" % (extension or "such"))
+def lies_in(path, folder):
+    """Whether `path` is `folder` or below it, asking the disk, so that spelling does not matter."""
     try:
-        if extension in PLAIN:
-            with open(path, "rb") as handle:
-                text = decode(handle.read())
-        else:
-            with zipfile.ZipFile(path) as archive:
-                text = docx_text(archive) if extension == ".docx" else xlsx_text(archive)
-    except (OSError, KeyError, ValueError, IndexError, zipfile.BadZipFile, zlib.error) as error:
-        raise Unreadable("the file is damaged or locked (%s)" % type(error).__name__)
-    except ElementTree.ParseError:
-        raise Unreadable("the file is damaged or locked (ParseError)")
-    if not text.strip():
-        raise Unreadable("the file is empty")
-    return text
-
-
-CUE_TIME = re.compile(r"^\s*(\d+:)?\d{1,2}:\d{2}[.,]\d{3}\s*-->.*$")
-CUE_RANGE = re.compile(r"^\s*\[[\d:.,]+\s*-->\s*[\d:.,]+\]")
-SPEAKER = re.compile(r"^\s*[^\s:][^:\n]{0,30}:\s+")
-STAMP = re.compile(r"[\[(]?\b\d{1,2}:\d{2}(:\d{2})?\b[\])]?")
-QUOTE_MARKS = {ord(c): '"' for c in "“”„«»"}
-QUOTE_MARKS.update({ord(c): "'" for c in "‘’‚"})
-
-
-def squeeze(text):
-    """Case, quotation-mark style, letter composition, emphasis and white space made equal."""
-    text = unicodedata.normalize("NFKC", text).translate(QUOTE_MARKS)
-    text = re.sub(r"\*+|__", "", text)
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
-def normalise(text, stamps=False):
-    """`squeeze`, after dropping subtitle cues, speaker labels and, unless `stamps`, times."""
-    kept = []
-    lines = text.splitlines()
-    for number, line in enumerate(lines):
-        following = lines[number + 1] if number + 1 < len(lines) else ""
-        # The line above a cue's times is its number or name.
-        if CUE_TIME.match(line) or CUE_TIME.match(following) or re.match(r"^\s*(WEBVTT.*|\d+)\s*$", line):
-            continue
-        line = CUE_RANGE.sub("", re.sub(r"</?v[^>]*>", "", line))
-        if not stamps:
-            line = STAMP.sub(" ", line)
-        kept.append(SPEAKER.sub("", line))
-    return squeeze("\n".join(kept))
-
-
-def strings_in(value):
-    """Every string inside parsed JSON."""
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, (list, dict)):
-        for item in value.values() if isinstance(value, dict) else value:
-            yield from strings_in(item)
-
-
-def forms(path, text):
-    """The ways a quote may stand in a source: each is searched."""
-    extension = os.path.splitext(path)[1].lower()
-    found = [normalise(text), normalise(text, stamps=True), squeeze(text)]
-    if extension in (".csv", ".tsv"):
-        found.append(squeeze(text.replace('""', '"')))
-    elif extension == ".json":
+        target = os.stat(folder)
+    except OSError:
+        return False
+    while True:
         try:
-            found.append(squeeze("\n".join(strings_in(json.loads(text)))))
-        except ValueError:
-            pass
-    return found
+            if os.path.samestat(os.stat(path), target):
+                return True
+        except OSError:
+            pass  # A file or folder that is not there; the one above it may be.
+        parent = os.path.dirname(path)
+        if parent == path:
+            return False
+        path = parent
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def refuse_private(path, options):
+    """Raises Private when `path`, as given or as resolved, lies in another private domain."""
+    given, real = os.path.abspath(path), os.path.realpath(path)
+    named = set()
+    for whole in (given, real):
+        parts = [plain(part) for part in whole.split(os.sep)]
+        named.update(domain for folder, domain in zip(parts, parts[1:]) if folder == STORE)
+    for domain in options.private:
+        if domain == options.domain["domain"]:
+            continue
+        # The store, or the domain's folder in it, may be a link to a folder with another name.
+        folders = [os.path.join(root, STORE, domain) for root in (".", options.root)]
+        if domain in named or any(lies_in(real, folder) for folder in folders):
+            raise Private("%s is private: only its own skills read it" % domain)
+
+
+def refuse(path, options):
+    """Raises Private or Hidden for what no source may be: a private domain's file, or a hidden
+    one outside the folder this runs in."""
+    refuse_private(path, options)
+    for whole in (os.path.abspath(path), os.path.realpath(path)):
+        parts = [part for part in whole.split(os.sep) if part.startswith(".")]
+        if any(plain(part) not in NOT_HIDDEN for part in parts) and not lies_in(whole, "."):
+            raise Hidden("it is hidden, or in a hidden folder, outside this project")
+
+
+def read_source(path, options):
+    """`read_text` of a file the user named."""
+    refuse(path, options)
+    return read_text(path)
 
 
 # --- Reading the evidence --------------------------------------------------------------------
@@ -219,11 +149,6 @@ def parse_table(markdown):
             values += [NONE] * (len(header) - len(values))
             rows.append(dict(zip(header, values), line=number))
     return rows
-
-
-def read_file(path):
-    with open(path, "rb") as handle:
-        return decode(handle.read())
 
 
 def read_csv(path):
@@ -263,24 +188,6 @@ def load_sources(project_dir):
 
 # --- Checks ----------------------------------------------------------------------------------
 
-PLACEHOLDER = re.compile(r"<[^\W\d_][\w -]*>")
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE = re.compile(r"(?<![\w.,])\+?\(?\d[\d ()-]{7,}\d(?!\w)")
-DATE_OR_TIME = re.compile(
-    r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b"
-    r"|\b20\d{6}([-_ T]?\d{6})?\b|\b(19|20)\d{2}([ ,]+(19|20)\d{2})+\b"
-)
-# Small words inside surnames; alone they are not a name.
-PARTICLES = set("van von der den del della dos das des die ter ten the and och bin ibn abu".split())
-# Names that are also everyday words: pointed out, not called an error.
-COMMON_WORDS = set(
-    "angel april art august bill brown carol chance chase dawn dean drew faith frank grace "
-    "grant green hope hunter iris ivy jack joy june king lane long mark mason may miles olive "
-    "page pat price ray rich rob rose ruby sky star stone summer sue victor wade white will "
-    "wood young".split()
-)
-
-
 class Report:
     def __init__(self):
         self.lines = {"error": [], "out of date": [], "not checked": []}
@@ -299,15 +206,6 @@ class Report:
         return 1 if counts[0] else 0
 
 
-def quote_in(quote, texts):
-    """Whether `quote` is word for word in one of `texts`; a placeholder spans at most 60 characters."""
-    pieces = [re.escape(squeeze(piece)) for piece in PLACEHOLDER.split(quote)]
-    body = r"\s?.{0,60}?\s?".join(pieces)
-    # Not cut inside a word: "I can" is not in "I can't".
-    pattern = re.compile(r"(?<!\w)%s(?!'?\w)" % body, re.DOTALL)
-    return any(pattern.search(text) for text in texts)
-
-
 def participants(row):
     return set(re.findall(r"\bP\d+\b", row.get("people", "")))
 
@@ -324,19 +222,6 @@ def load_people(project_dir):
         if names:
             people.append((row.get("participant") or "?", names))
     return people
-
-
-def name_hit(name, line, any_case):
-    """None, "sure" or "maybe": whether `line` holds `name`, also with a genitive s."""
-    pattern = r"(?<![^\W_])%s(?:'?s)?(?![^\W_])" % re.escape(name)
-    hits = [match.group() for match in re.finditer(pattern, line, re.IGNORECASE)]
-    if not hits:
-        return None
-    whole = " " in name or any_case
-    if whole or any(hit[0].isupper() for hit in hits):
-        return "maybe" if name.lower() in COMMON_WORDS else "sure"
-    # In lower case it is more often a word (berg, will) than a name.
-    return None if name.lower() in COMMON_WORDS else "maybe"
 
 
 def check_personal(report, project_dir, path, people):
@@ -364,6 +249,12 @@ def source_texts(report, options, source):
     """The source's text ready for matching, or None (reported) when it cannot be compared."""
     number = source["source"]
     path = os.path.join(options.root, source["path"]) if source["path"] else None
+    try:
+        if path:
+            refuse(path, options)
+    except Unreadable as error:
+        report.add("not checked", "%s: quotes not compared (%s)" % (number, error))
+        return None
     if not path or not os.path.isfile(path):
         report.add("not checked", "%s cannot be found" % number)
         return None
@@ -579,14 +470,6 @@ def text_files(folder, skip):
 
 # --- The menu --------------------------------------------------------------------------------
 
-KINDS = ("interview", "usability", "diary", "survey", "metrics", "support", "desk", "internal")
-GROUPS = ("before", "understand", "map", "decide")
-UNITS = {
-    "participants": ("participant", "participants"),
-    "answers": ("answer", "answers"),
-    "kinds": ("kind of source", "kinds of source"),
-}
-
 
 def words(value):
     return [word.strip() for word in value.split(",") if word.strip() and word.strip() != NONE]
@@ -597,6 +480,7 @@ def load_catalogue(path):
         {
             "slug": row["slug"],
             "title": row["title"],
+            "names": [row["slug"], row["title"]] + words(row.get("aliases", "")),
             "group": row["group"],
             "any": words(row["needs one of"]),
             "all": words(row["needs all of"]),
@@ -606,12 +490,12 @@ def load_catalogue(path):
     ]
 
 
-def team_template(path):
+def team_template(path, domain):
     """A team's own template, read as catalogue entry; raises ValueError with what is wrong."""
     lines = read_file(path).splitlines()
     if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
         raise ValueError("no frontmatter")
-    entry = {"any": [], "all": [], "safer": {}}
+    entry = {"any": [], "all": [], "safer": {}, "aliases": [], "path": path}
     parent = items = None
     for line in lines[1:]:
         if line.strip() == "---":
@@ -629,23 +513,57 @@ def team_template(path):
             parent = key
             if key in ("slug", "title", "group"):
                 entry[key] = value
+            elif key == "aliases":
+                entry[key] = items = [name.strip("\"'") for name in words(value.strip("[]"))]
         elif parent == "needs" and key in ("any", "all"):
             entry[key] = items = words(value.strip("[]"))
-        elif parent == "safer-from" and key in UNITS and value.isdigit():
+        elif parent == "safer-from" and key in domain["units"] and value.isdigit():
             entry["safer"][key] = int(value)
     if entry.get("slug") != os.path.splitext(os.path.basename(path))[0]:
         raise ValueError("slug is not the file name")
     if not entry.get("title"):
         raise ValueError("no title")
-    if entry.get("group") not in GROUPS:
+    if entry.get("group") not in domain["groups"]:
         raise ValueError('unknown group "%s"' % entry.get("group", ""))
     for kind in entry["any"] + entry["all"]:
-        if kind not in KINDS:
+        if kind not in domain["kinds"]:
             raise ValueError('unknown kind "%s"' % kind)
+    entry["names"] = [entry["slug"], entry["title"]] + entry["aliases"]
     return entry
 
 
-def status_of(entry, kinds, have):
+# Where research kept a team's templates before each domain had a folder of its own.
+OLD_TEMPLATES = "research"
+
+
+def load_entries(options):
+    """The artefacts by slug, the team's own first and in place of the pack's; and what is wrong."""
+    pack = {entry["slug"]: entry for entry in load_catalogue(options.catalogue)}
+    team, problems, domain = {}, [], options.domain["domain"]
+    for folder in (["templates"] if domain == OLD_TEMPLATES else []) + ["templates/%s" % domain]:
+        path = os.path.join(options.root, STORE, folder)
+        for name in sorted(os.listdir(path)) if os.path.isdir(path) else []:
+            if not name.endswith(".md") or name.startswith("."):
+                continue
+            try:
+                entry = team_template(os.path.join(path, name), options.domain)
+                team[entry["slug"]] = dict(entry, file="%s/%s" % (folder, name))
+            except ValueError as error:
+                problems.append("not checked: %s/%s: %s" % (folder, name, error))
+            except OSError:
+                problems.append("not checked: %s/%s: cannot be read" % (folder, name))
+    for slug, entry in team.items():
+        # The other names of the artefact it replaces still find it.
+        entry["names"] += pack.pop(slug, {}).get("names", [])
+    return dict(team, **pack), problems
+
+
+def same_name(name):
+    """`name` as two names are compared. MUST agree with `sameName` in artefacts.ts."""
+    return re.sub(r"[\s-]+", " ", unicodedata.normalize("NFC", name).lower()).strip()
+
+
+def status_of(entry, kinds, have, units):
     """(status, why) of one artefact, from the kinds and counts the evidence holds."""
     if not entry["any"] and not entry["all"]:
         return "Any time", ""
@@ -658,7 +576,7 @@ def status_of(entry, kinds, have):
     if missing:
         return "Not yet", "; ".join(missing)
     short = [
-        "%d %s; %d or more is safer" % (have[key], UNITS[key][have[key] != 1], least)
+        "%d %s; %d or more is safer" % (have[key], units[key][have[key] != 1], least)
         for key, least in entry["safer"].items()
         if have[key] < least
     ]
@@ -684,7 +602,10 @@ def walk(root, paths):
 def shown(root, path):
     """`path` as sources.md writes it: from the project root when inside it, else absolute."""
     path = unicodedata.normalize("NFC", os.path.abspath(path))
-    relative = os.path.relpath(path, unicodedata.normalize("NFC", os.path.abspath(root)))
+    try:
+        relative = os.path.relpath(path, unicodedata.normalize("NFC", os.path.abspath(root)))
+    except ValueError:  # Another drive, on Windows.
+        return path
     return path if relative.startswith("..") else relative.replace(os.sep, "/")
 
 
@@ -698,13 +619,18 @@ def command_files(options):
         )
         state, digest = "new", NONE
         try:
+            refuse(path, options)
             digest = sha256(path)
             read_text(path)
         except OSError:
             state = "unreadable"
+        except Private:
+            state = "private"
+        except Hidden:
+            state = "hidden"
         except Unreadable as error:
             state = "new" if error.agent_reads else "unreadable"
-        if source and state != "unreadable":
+        if source and state == "new":
             state = "known" if source.get("sha-256") == digest else "changed"
         print("\t".join([state, source["source"] if source else NONE, digest, name]))
     return 0
@@ -712,7 +638,7 @@ def command_files(options):
 
 def command_text(options):
     try:
-        print(read_text(os.path.join(options.root, options.file)))
+        print(read_source(os.path.join(options.root, options.file), options))
     except Unreadable as error:
         print("cannot read: %s" % error, file=sys.stderr)
         return 1
@@ -720,17 +646,7 @@ def command_text(options):
 
 
 def command_menu(options):
-    entries = {entry["slug"]: entry for entry in load_catalogue(options.catalogue)}
-    problems = []
-    team = os.path.join(options.root, ".singularskills", "templates")
-    for name in sorted(os.listdir(team)) if os.path.isdir(team) else []:
-        if not name.endswith(".md"):
-            continue
-        try:
-            entry = team_template(os.path.join(team, name))
-            entries[entry["slug"]] = entry
-        except ValueError as error:
-            problems.append("not checked: templates/%s: %s" % (name, error))
+    entries, problems = load_entries(options)
     read = [s for s in load_sources(project_folder(options)) if s.get("status") == "read"]
     people, answers = set(), 0
     for source in read:
@@ -740,9 +656,10 @@ def command_menu(options):
             answers = max(answers, int(re.sub(r"\D", "", counted.group(1))))
     kinds = {source.get("kind") for source in read}
     have = {"participants": len(people), "answers": answers, "kinds": len(kinds)}
+    groups = list(options.domain["groups"])
     lines = {"Ready": [], "Thin": [], "Not yet": [], "Any time": []}
-    for entry in sorted(entries.values(), key=lambda e: (GROUPS.index(e["group"]), e["title"].lower())):
-        status, why = status_of(entry, kinds, have)
+    for entry in sorted(entries.values(), key=lambda e: (groups.index(e["group"]), e["title"].lower())):
+        status, why = status_of(entry, kinds, have, options.domain["units"])
         lines[status].append("%s (%s)" % (entry["title"], why) if why else entry["title"])
     for status, titles in lines.items():
         if status in ("Ready", "Any time"):
@@ -752,6 +669,35 @@ def command_menu(options):
     for problem in problems:
         print(problem)
     return 0
+
+
+def command_show(options):
+    asked = " ".join(options.artefact)
+    entries, problems = load_entries(options)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    found = []
+    for entry in entries.values():
+        path = entry.get("path") or os.path.join(REFERENCES, "artefacts", entry["slug"] + ".md")
+        names = [same_name(name) for name in entry["names"]]
+        if same_name(asked) in names and os.path.isfile(path):
+            # The team's own first; of those its slug, its title, another name; the old folder last.
+            old = os.path.dirname(entry.get("file", "")) == "templates"
+            found.append((not entry.get("file"), min(names.index(same_name(asked)), 2), old, len(found), path, entry))
+    if found:
+        others = sorted(entry["file"] for *_, entry in sorted(found)[1:] if entry.get("file"))
+        if others:
+            print('"%s" is also a name of %s' % (asked, ", ".join(others)), file=sys.stderr)
+        print(read_file(sorted(found)[0][4]), end="")
+        return 0
+    for row in parse_table(read_file(os.path.join(HERE, "artefact-index.md"))):
+        if same_name(asked) in map(same_name, [row["slug"], row["title"]] + words(row["other names"])):
+            print("%s is made by %s %s" % (row["title"], row["command"], row["slug"]), file=sys.stderr)
+            return 1
+    print('no artefact is called "%s"; there are:' % asked, file=sys.stderr)
+    for entry in entries.values():
+        print("  " + ", ".join(dict.fromkeys(entry["names"])), file=sys.stderr)
+    return 1
 
 
 def command_check(options):
@@ -779,7 +725,7 @@ def command_check(options):
 
 
 def project_folder(options):
-    return os.path.join(options.root, ".singularskills", "research", options.project)
+    return os.path.join(options.root, STORE, options.domain["domain"], options.project)
 
 
 def main(arguments):
@@ -794,18 +740,32 @@ def main(arguments):
     text.set_defaults(run=command_text)
     menu = commands.add_parser("menu")
     menu.add_argument("project")
-    here = os.path.dirname(os.path.abspath(__file__))
-    menu.add_argument("--catalogue", default=os.path.join(here, "artefact-catalogue.md"))
+    catalogue = os.path.join(REFERENCES, "artefact-catalogue.md")
+    menu.add_argument("--catalogue", default=catalogue)
     menu.set_defaults(run=command_menu)
+    show = commands.add_parser("show")
+    show.add_argument("artefact", nargs="+")
+    show.set_defaults(run=command_show, catalogue=catalogue)
     check = commands.add_parser("check")
     check.add_argument("project")
     check.set_defaults(run=command_check)
     for command in commands.choices.values():
         command.add_argument("--root", default=".")
     options = parser.parse_args(arguments)
+    project = getattr(options, "project", None)
+    if project is not None and (project.strip() in ("", ".", "..") or re.search(r"[\\/]", project)):
+        print("not a project name: %s" % project, file=sys.stderr)
+        return 2
     try:
+        options.domain = load_domain()
+        options.private = bundled(os.path.join("evidence", "private-domains.json"), list)
+        if project is not None:
+            refuse_private(project_folder(options), options)
         return options.run(options)
-    except BadTable as error:
+    except Private as error:
+        print("cannot read: %s" % error, file=sys.stderr)
+        return 2
+    except (BadTable, Incomplete) as error:
         print(error, file=sys.stderr)
         return 2
 

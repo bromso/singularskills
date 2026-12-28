@@ -8,11 +8,12 @@ Instructions for agents working on this repository. singularskills is one pack o
 skills/<domain>-<skill>/     # the pack, flat: SKILL.md, scripts/gate.sh (when gated), references/
 skills/workflow/             # the conductor skill: runs a workflow phase by phase
 workflows/<name>.yml         # one workflow: phases, member skills, artifact, requires
-references/<domain>/         # canonical reference docs shared by several skills of a domain
+references/<domain>/         # canonical reference docs shared by several skills of a domain, and domain.json (see "Domains")
+references/evidence/         # the evidence script every domain can bundle, and two generated lists
 skills/research-create/references/artefacts/  # artefact templates (see "Artefact templates")
 references/stacks/           # stack profiles (empty until project 2; see "Stack" below)
 evals/<skill>/               # claude plugin eval cases: prompt.md, graders/, fixtures, scaffold
-adapters/claude/             # generated: commands for the user-only skills, gates.json, gate-hook.sh, hooks.json
+adapters/claude/             # generated: gates.json, gate-hook.sh; hooks.json is written by hand
 adapters/gemini/commands/    # generated: Gemini CLI command wrappers
 .claude-plugin/              # the one Claude plugin manifest and its marketplace entry
 packages/skill-validator/    # validates every SKILL.md (lint:skills)
@@ -33,6 +34,18 @@ The domains are `accessibility`, `accounting`, `ai`, `analytics`, `bookkeeping`,
 
 Edit the workflow file, never a generated gate or adapter, then regenerate.
 
+## Hidden skills
+
+A skill with a top-level `disable-model-invocation: true` is hidden: Claude neither sees nor starts it, but the user can still type its name.
+
+- **Replacement:** except for the four setup skills, a hidden skill names what Claude uses instead in `metadata.replaced-by: <skill> [<template>]` (several separated by commas). The skill must be visible and the template must exist in its `references/artefacts/`.
+- **Workflow member:** keeps its full text, with its `## Process`, and its gate. The conductor runs it through `skills/workflow/scripts/member.sh`.
+- **Pointer:** a hidden skill that no workflow lists is cut down to a few lines that name the replacement and pass on `$ARGUMENTS`. Take it out of every workflow first, the cross-domain ones included. It needs no Output section, disclaimer or compute paragraph.
+- **References:** a visible skill, its description and its bundled references never send Claude to a hidden skill. Name the replacement, or write "type `/<skill>`" for the user to do.
+- **Evals:** move the case to the replacement; `bun run evals --dry` rejects a case for a hidden skill.
+
+`lint:skills` checks this with the rules `hidden-skill` and `hidden-skill-ref`.
+
 ## Checks
 
 Run from the repository root:
@@ -48,7 +61,7 @@ bun run check          # Biome (tabs, width 100)
 
 `bun run evals` without `--dry` runs `claude plugin eval` and spends credits (capped by `EVALS_MAX_COST_USD`). `scripts/check-rename.sh` fails on any mention of the old project name outside the history allowlist.
 
-Inside `claude plugin eval` runs the sandbox denies reads of the plugin's own files: skills cannot open their `references/`, and the conductor uses the workflows block built into its SKILL.md instead of the workflow files. To be reported upstream; the conductor handoff acceptance record carries the issue link once filed.
+Inside `claude plugin eval` runs the sandbox denies reads of the plugin's own files: skills cannot open their `references/`, and the conductor uses the workflows block built into its SKILL.md instead of the workflow files, and starts members with the Skill tool when its member script cannot run. To be reported upstream; the conductor handoff acceptance record carries the issue link once filed.
 
 To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
 
@@ -70,17 +83,31 @@ rules: Biome, tabs, width 100. Conventional commits. Never edit generated gates,
 
 Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites with a generated **Stack** step that reads the section, uses its commands exactly, reads the named profile bundled under their own `references/stacks/` for the rest, and runs `singular-detect` when there is no section. Every stack-aware skill links every profile in `references/stacks/` (the validator's `stack-step` rule checks this), so adding a profile means adding its link line to those 14 skills and, when a match rule exists, to `singular-init` and `singular-detect`.
 
+## Domains
+
+`references/<domain>/domain.json` says how a domain treats its files. Two keys are required; the others are for a domain that makes artefacts from evidence:
+
+- `domain`: the folder's name;
+- `git`: `private` when nothing the domain writes may be read by, or reported to, another domain; else `evidence`;
+- `kinds`: the kinds of source material its templates may ask for;
+- `groups`: the menu's groups in order, each with its heading in the docs;
+- `units`: what `safer-from` may count (`participants`, `answers`, `kinds`), each as singular and plural.
+
+`gen:artefacts` checks these files and writes the private domains to `references/evidence/private-domains.json`. The evidence script refuses to read another private domain's folder, and any hidden file outside the project it runs in.
+
 ## Artefact templates
 
-The research domain pairs two commands with many templates: `research-collect` turns a user's files into numbered evidence, and `research-create` makes an artefact from it with the template of that name. `references/research/evidence.py` (standard library only, Python 3.9 or later) reads the files, prints the menu and checks quotes, citations, counts and names. Both skills bundle a copy.
+The research domain pairs two commands with many templates: `research-collect` turns a user's files into numbered evidence, and `research-create` makes an artefact from it with the template of that name. `references/evidence/evidence.py` with `reading.py` (standard library only, Python 3.9 or later) reads the files, prints the menu and the templates, and checks quotes, citations, counts and names. It knows its domain from the `domain.json` beside it. Both skills bundle a copy, and their `allowed-tools` lets Claude Code run it without a permission question until the user's next message, after which the skill has to be invoked again; that works only while the text and the rule name the same command, which a test checks.
+
+To give another domain the script, write its `domain.json`, and let its skills link `references/evidence/`, `references/domain.json` and `references/artefact-catalogue.md` and carry the same `allowed-tools` line. A name (slug, title or alias) is unique across the pack; case, spaces and hyphens do not count.
 
 To add an artefact, write `skills/research-create/references/artefacts/<slug>.md`, at most 120 lines, with this frontmatter and the five sections the existing ones have:
 
-- `slug` (the file name), `title`, `aliases`, and `group`: `before`, `understand`, `map` or `decide`;
-- `needs`: `any` and `all`, lists of evidence kinds; leave it out when no evidence is needed;
+- `slug` (the file name), `title`, `aliases`, and `group`: one of the domain's groups (research: `before`, `understand`, `map` or `decide`);
+- `needs`: `any` and `all`, lists of the domain's kinds; leave it out when no evidence is needed;
 - `safer-from`: the least number of `participants`, `answers` or `kinds` for a dependable result.
 
-Then, in `packages/pack-tools`, run `gen:artefacts` and `gen:references`; `check:pack` fails when the catalogue, its copies or the docs gallery are out of date. No new skill, command or docs page is needed.
+Then, in `packages/pack-tools`, run `gen:artefacts` and `gen:references`; `check:pack` fails when the catalogue, the index of all artefacts, their copies or the docs gallery are out of date. No new skill, command or docs page is needed.
 
 ## Figma
 

@@ -16,14 +16,14 @@ import { type Workflow, loadWorkflows } from "./workflows.js";
 /** Canonical gate hook, copied into the Claude adapter. */
 const HOOK_SOURCE = "packages/pack-tools/hooks/gate-hook.sh";
 const HOOK_MODE = 0o755;
+/**
+ * Holds nothing: Claude Code runs a typed skill itself, and a command of the same name would hide
+ * it. Kept so that a file left there is reported and removed.
+ */
 const CLAUDE_COMMANDS = "adapters/claude/commands";
 const GEMINI_COMMANDS = "adapters/gemini/commands";
 
-type Frontmatter = {
-	description?: unknown;
-	"disable-model-invocation"?: unknown;
-	metadata?: { "argument-hint"?: unknown };
-};
+type Frontmatter = { description?: unknown };
 
 /** The pack's identity, read from the Claude manifest (the one hand-written manifest). */
 type Manifest = {
@@ -43,25 +43,6 @@ function frontmatter(skill: SkillFile): Frontmatter {
 	const data = parse(block) as Frontmatter | null;
 	if (typeof data?.description !== "string") throw new Error(`${skill.name}: no description`);
 	return data;
-}
-
-/**
- * `/<name>` in Claude Code, only for a skill the model may not start itself; undefined for the
- * rest. Claude Code lists every plugin skill as a command already, and a command of the same name
- * hides the skill: the Skill tool then returns the command's text instead of the skill's.
- * The skill's own top-level `disable-model-invocation` is what stops the model; the command only
- * adds the argument hint, which Claude Code does not read from `metadata`.
- */
-function claudeCommand(skill: SkillFile): string | undefined {
-	const { description, metadata, "disable-model-invocation": userOnly } = frontmatter(skill);
-	if (userOnly !== true) return undefined;
-	const lines = ["---", `description: ${JSON.stringify(description)}`];
-	const hint = metadata?.["argument-hint"];
-	if (typeof hint === "string") lines.push(`argument-hint: ${JSON.stringify(hint)}`);
-	const file = `\${CLAUDE_PLUGIN_ROOT}/skills/${skill.name}/SKILL.md`;
-	lines.push("disable-model-invocation: true", "---", "");
-	lines.push(`Read \`${file}\` and follow it with these arguments: $ARGUMENTS`, "");
-	return lines.join("\n");
 }
 
 /** `/<name>` in Gemini CLI. A JSON string literal is a valid TOML basic string. */
@@ -155,8 +136,8 @@ function codexMarketplace(manifest: Manifest): string {
 
 /**
  * Writes the agent adapters under `repoRoot` from `skills/`, `workflows/` and
- * `.claude-plugin/plugin.json`: a Claude and a Gemini command wrapper per skill (deleting
- * wrappers of skills that no longer exist), the Claude gate hook and its `gates.json`, and the
+ * `.claude-plugin/plugin.json`: a Gemini command wrapper per skill (deleting wrappers of
+ * skills that no longer exist), the Claude gate hook and its `gates.json`, and the
  * Codex and Copilot CLI manifests. Returns the sorted repo-relative paths that change (with
  * `check`, that would change; nothing is written).
  */
@@ -167,8 +148,6 @@ export function genAdapters(repoRoot: string, { check }: { check: boolean }): st
 	const skills = listSkills(path.join(repoRoot, "skills"));
 	const wanted = new Map<string, { content: string; mode?: number }>();
 	for (const skill of skills) {
-		const command = claudeCommand(skill);
-		if (command) wanted.set(`${CLAUDE_COMMANDS}/${skill.name}.md`, { content: command });
 		wanted.set(`${GEMINI_COMMANDS}/${skill.name}.toml`, { content: geminiCommand(skill) });
 	}
 	wanted.set("adapters/claude/gates.json", {

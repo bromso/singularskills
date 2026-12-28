@@ -136,6 +136,7 @@ describe("addDisclaimer", () => {
 			workflows: [],
 			multiWriterFiles: new Map(),
 			referenceFiles: [],
+			hiddenSkills: new Map(),
 		});
 		expect(issues).toEqual([]);
 	});

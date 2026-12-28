@@ -76,4 +76,4 @@ A phase counts as complete only when you approved it, which the conductor record
 
 ## Workflow Files
 
-Workflows are YAML files in the pack's `workflows/` folder. Each lists phases with a title, an artifact, the artifacts it requires and its member skills. The `workflow` skill also carries a copy of every file in its own `references/workflows/` folder, so it works wherever the skills were installed. It reads `workflows/<workflow>.yml` next to the `skills/` folder first, and falls back to that copy.
+Workflows are YAML files in the pack's `workflows/` folder. Each lists phases with a title, an artifact, the artifacts it requires and its member skills. The `workflow` skill also carries a copy of every file in its own `references/workflows/` folder, and reads that copy, so it works wherever the skills were installed. In Claude Code it asks when Claude starts it, when it moves to the next phase, when it goes on after an answer from you, and once more for every six further skills in a large phase. Reading its skills and running their gates then needs no question; writing files and other commands may still ask.

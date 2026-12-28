@@ -1,0 +1,144 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import {
+	buildPackContext,
+	parseSkill,
+	validatePackSkill,
+	validateSkill,
+} from "@singularskills/skill-validator";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { genAdapters } from "./adapters.js";
+import { genGates } from "./gates.js";
+import { listSkills } from "./skills.js";
+import { checkWorkflows, loadWorkflows } from "./workflows.js";
+
+// What a domain project will do to its old skills: a hidden member keeps its text and gate, a
+// skill turned into an artefact becomes a pointer, and a visible command makes both artefacts.
+
+const here = import.meta.dirname;
+const repoRoot = path.resolve(here, "../../..");
+const skillText = (name: string) =>
+	readFileSync(path.join(repoRoot, "skills", name, "SKILL.md"), "utf-8");
+
+const FIXERS = [
+	"fix-args",
+	"fix-phase-files",
+	"fix-frontmatter",
+	"fix-disclaimer",
+	"fix-compute",
+	"fix-skill-text",
+];
+
+const POINTER = `---
+name: finance-ratios
+description: Calculate a set of financial ratios from the statements you supply. Use when the user asks how healthy the company's numbers look. Not for a forecast; see /finance-create.
+disable-model-invocation: true
+metadata:
+  replaced-by: finance-create ratios
+---
+
+# Ratios
+
+This skill is now an artefact. Invoke the \`finance-create\` skill for the artefact \`ratios\`, passing on: $ARGUMENTS
+`;
+const COMMAND = `---
+name: finance-create
+description: Create a finance document from the material you supply. Use when the user asks for a report on the company's numbers.
+---
+
+# Create
+
+**Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
+## Output
+
+The document.
+
+End the artifact with this paragraph, verbatim:
+
+> **Not financial or tax advice.** This artifact is generated analysis for review by a qualified accountant or financial professional before any filing, reporting or decision relies on it.
+`;
+
+let root: string;
+function write(file: string, content: string): void {
+	const target = path.join(root, file);
+	mkdirSync(path.dirname(target), { recursive: true });
+	writeFileSync(target, content);
+}
+
+beforeEach(() => {
+	root = mkdtempSync(path.join(tmpdir(), "pack-tools-hidden-"));
+	write("skills/finance-ratios/SKILL.md", POINTER);
+	write("skills/finance-create/SKILL.md", COMMAND);
+	write("skills/finance-create/references/artefacts/ratios.md", "# Ratios\n");
+	for (const name of ["design-empathize", "design-define-component"]) {
+		write(`skills/${name}/SKILL.md`, skillText(name));
+	}
+	const member = skillText("design-define-component")
+		.replace("\nmetadata:\n", "\ndisable-model-invocation: true\nmetadata:\n")
+		.replace(/\n---\n/, "\n  replaced-by: finance-create\n---\n");
+	write("skills/design-define-component/SKILL.md", member);
+	write(
+		"workflows/design.yml",
+		[
+			"name: design",
+			"title: Design Thinking",
+			"folder: design",
+			"phases:",
+			"  - { phase: 1, title: Empathize, artifact: 01-empathize.md, requires: [], skills: [design-empathize] }",
+			"  - { phase: 2, title: Define, artifact: 02-define.md, requires: [01-empathize.md], skills: [design-define-component] }",
+			"",
+		].join("\n"),
+	);
+	write(".claude-plugin/plugin.json", '{ "name": "p", "version": "1.0.0", "description": "P" }');
+	write("packages/pack-tools/hooks/gate-hook.sh", "#!/bin/sh\n");
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe("a pack with a hidden member and a pointer", () => {
+	test("the validator knows both and accepts their frontmatter and shape", () => {
+		const ctx = buildPackContext(root);
+		expect([...ctx.hiddenSkills]).toEqual([
+			["design-define-component", "finance-create"],
+			["finance-ratios", "finance-create ratios"],
+		]);
+		for (const skill of listSkills(path.join(root, "skills"))) {
+			const parsed = parseSkill(skill.content, skill.path);
+			expect(validateSkill(parsed).errors, skill.name).toEqual([]);
+			const rules = validatePackSkill(parsed, ctx).map((issue) => issue.rule);
+			// The two design skills name neighbours and references this small pack does not have.
+			const missing = ["skill-ref-exists", "reference-resolvable"];
+			expect(
+				rules.filter((rule) => !missing.includes(rule)),
+				skill.name,
+			).toEqual([]);
+		}
+		expect(
+			checkWorkflows(
+				loadWorkflows(path.join(root, "workflows")),
+				listSkills(path.join(root, "skills")),
+			),
+		).toEqual([]);
+	});
+
+	test.each(FIXERS)("%s leaves every skill as it is", (fixer) => {
+		const cli = path.join(repoRoot, "packages/pack-tools/dist/cli.js");
+		const args = [cli, fixer, path.join(root, "skills"), "--check"];
+		const { status, stdout, stderr } = spawnSync("node", args, { encoding: "utf-8" });
+		expect({ status, stdout, stderr }).toEqual({ status: 0, stdout: "", stderr: "" });
+	});
+
+	test("the member keeps its gate, the pointer gets none, and both get a Gemini wrapper", () => {
+		genGates(root, loadWorkflows(path.join(root, "workflows")), { check: false });
+		expect(existsSync(path.join(root, "skills/design-define-component/scripts/gate.sh"))).toBe(
+			true,
+		);
+		expect(existsSync(path.join(root, "skills/finance-ratios/scripts"))).toBe(false);
+		const written = genAdapters(root, { check: false });
+		for (const name of ["design-define-component", "finance-ratios"]) {
+			expect(written).toContain(`adapters/gemini/commands/${name}.toml`);
+		}
+	});
+});

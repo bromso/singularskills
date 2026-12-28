@@ -20,7 +20,7 @@ None — utility skill, run anytime. With no `.singularskills/` folder, say that
    - every `skipped` and `refused` line (skill, phase, artifact, note);
    - the latest `ts` of any line, and whether the last `run-started` was followed by a `run-finished`.
 
-3. **Scan the artifacts.** List `.singularskills/*/*/` — each `<folder>/<project>` pair (skip `reports/`). For each pair, read the frontmatter of each artifact present (`skill`, `workflow`, `phase`, `finished`, `gate`).
+3. **Scan the artifacts.** List `.singularskills/*/*/` — each `<folder>/<project>` pair (skip `templates/`, the team's own artefact templates, and `reports/`). For each pair, read the frontmatter of each artifact present (`skill`, `workflow`, `phase`, `finished`, `gate`).
 
 4. **Match projects to workflows.** A project belongs to a workflow when the log has lines for that `{workflow, project}`, or when its folder holds artifacts named in that workflow's phases for that folder. A domain folder usually matches its domain workflow; a project that appears in a cross-domain workflow's log is shown under that workflow too.
 

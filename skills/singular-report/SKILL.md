@@ -21,7 +21,7 @@ Requires a `.singularskills/` folder with at least one artifact (for `<project>`
 
 2. **Read the run log.** If `.singularskills/log.jsonl` exists, keep the lines for `<project>` (or for every project): `phase-approved` lines (which phases a person approved, and when), `skipped` and `refused` lines (gates bypassed or refused, with their notes), and `run-started` / `run-finished` lines (runs still open).
 
-3. **Read the artifacts.** For each `.singularskills/<folder>/<project>/` folder (skip `reports/`, and every `incidents/` folder under `security/` or `compliance/`: those hold live incidents and are kept out of git, while this report is shared), read every artifact:
+3. **Read the artifacts.** For each `.singularskills/<folder>/<project>/` folder (skip `templates/`, the team's own artefact templates; skip `reports/`, and every `incidents/` folder under `security/` or `compliance/`: those hold live incidents and are kept out of git, while this report is shared), read every artifact:
    - its frontmatter: `skill`, `workflow`, `phase`, `started`, `finished`, `agent`, `gate`;
    - its **Decisions** and **Open questions** sections — the closing `## Decisions` / `## Open questions` of a single-writer artifact, or each member's `### Decisions` / `### Open questions` inside its `## <Skill title>` section of a shared artifact;
    - its `## Recalled` section (or a member's `### Recalled`), when a first-phase artifact has one: what the skill found about the project before it asked anything;

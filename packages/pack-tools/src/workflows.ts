@@ -123,14 +123,27 @@ export function checkWorkflows(workflows: Workflow[], skills: SkillFile[]): stri
 	}
 	violations.push(...checkCrossDomainRequires(workflows));
 	const byWorkflow = new Map(workflows.map((wf) => [wf.name, wf]));
+	// A member of a domain workflow whose metadata disagrees is already reported above.
+	const listed = new Set(
+		workflows
+			.filter((wf) => !isCrossDomain(wf))
+			.flatMap((wf) => wf.phases.flatMap((phase) => phase.skills)),
+	);
 	for (const skill of skills) {
 		const meta = membership(skill);
 		if (meta.workflow === undefined) continue;
 		const wf = byWorkflow.get(String(meta.workflow));
 		if (!wf) {
 			violations.push(`${skill.name}: metadata.workflow ${meta.workflow} has no workflow file`);
-		} else if (!wf.phases.some((p) => p.phase === meta.phase)) {
+			continue;
+		}
+		const phase = wf.phases.find((p) => p.phase === meta.phase);
+		if (!phase) {
 			violations.push(`${skill.name}: metadata.phase ${meta.phase} is not a phase of ${wf.name}`);
+		} else if (!listed.has(skill.name)) {
+			violations.push(
+				`${skill.name}: metadata names ${wf.name} phase ${phase.phase}, which does not list it`,
+			);
 		}
 	}
 	return violations;
