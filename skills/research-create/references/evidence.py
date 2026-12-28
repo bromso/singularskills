@@ -12,11 +12,13 @@ It reports; it never edits a file.
 import argparse
 import csv
 import hashlib
+import json
 import os
 import re
 import sys
 import unicodedata
 import zipfile
+import zlib
 import xml.etree.ElementTree as ElementTree
 
 NONE = "–"
@@ -31,6 +33,10 @@ class Unreadable(Exception):
     def __init__(self, reason, agent_reads=False):
         super().__init__(reason)
         self.agent_reads = agent_reads
+
+
+class BadTable(Exception):
+    """An evidence file without the columns this script reads."""
 
 
 # --- Reading files ---------------------------------------------------------------------------
@@ -119,7 +125,7 @@ def read_text(path):
         else:
             with zipfile.ZipFile(path) as archive:
                 text = docx_text(archive) if extension == ".docx" else xlsx_text(archive)
-    except (OSError, KeyError, ValueError, IndexError, zipfile.BadZipFile) as error:
+    except (OSError, KeyError, ValueError, IndexError, zipfile.BadZipFile, zlib.error) as error:
         raise Unreadable("the file is damaged or locked (%s)" % type(error).__name__)
     except ElementTree.ParseError:
         raise Unreadable("the file is damaged or locked (ParseError)")
@@ -129,6 +135,7 @@ def read_text(path):
 
 
 CUE_TIME = re.compile(r"^\s*(\d+:)?\d{1,2}:\d{2}[.,]\d{3}\s*-->.*$")
+CUE_RANGE = re.compile(r"^\s*\[[\d:.,]+\s*-->\s*[\d:.,]+\]")
 SPEAKER = re.compile(r"^\s*[^\s:][^:\n]{0,30}:\s+")
 STAMP = re.compile(r"[\[(]?\b\d{1,2}:\d{2}(:\d{2})?\b[\])]?")
 QUOTE_MARKS = {ord(c): '"' for c in "“”„«»"}
@@ -136,21 +143,49 @@ QUOTE_MARKS.update({ord(c): "'" for c in "‘’‚"})
 
 
 def squeeze(text):
-    """Case, quotation-mark style, letter composition and white space made equal."""
+    """Case, quotation-mark style, letter composition, emphasis and white space made equal."""
     text = unicodedata.normalize("NFKC", text).translate(QUOTE_MARKS)
+    text = re.sub(r"\*+|__", "", text)
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def normalise(text):
-    """`squeeze`, after dropping subtitle cues, timestamps and speaker labels."""
+def normalise(text, stamps=False):
+    """`squeeze`, after dropping subtitle cues, speaker labels and, unless `stamps`, times."""
     kept = []
-    for line in text.splitlines():
-        if CUE_TIME.match(line) or re.match(r"^\s*(WEBVTT.*|\d+)\s*$", line):
+    lines = text.splitlines()
+    for number, line in enumerate(lines):
+        following = lines[number + 1] if number + 1 < len(lines) else ""
+        # The line above a cue's times is its number or name.
+        if CUE_TIME.match(line) or CUE_TIME.match(following) or re.match(r"^\s*(WEBVTT.*|\d+)\s*$", line):
             continue
-        line = re.sub(r"</?v[^>]*>", "", line)
-        line = STAMP.sub(" ", line)
+        line = CUE_RANGE.sub("", re.sub(r"</?v[^>]*>", "", line))
+        if not stamps:
+            line = STAMP.sub(" ", line)
         kept.append(SPEAKER.sub("", line))
     return squeeze("\n".join(kept))
+
+
+def strings_in(value):
+    """Every string inside parsed JSON."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (list, dict)):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from strings_in(item)
+
+
+def forms(path, text):
+    """The ways a quote may stand in a source: each is searched."""
+    extension = os.path.splitext(path)[1].lower()
+    found = [normalise(text), normalise(text, stamps=True), squeeze(text)]
+    if extension in (".csv", ".tsv"):
+        found.append(squeeze(text.replace('""', '"')))
+    elif extension == ".json":
+        try:
+            found.append(squeeze("\n".join(strings_in(json.loads(text)))))
+        except ValueError:
+            pass
+    return found
 
 
 def sha256(path):
@@ -194,7 +229,18 @@ def read_file(path):
 def read_csv(path):
     if not os.path.isfile(path):
         return []
-    return list(csv.DictReader(read_file(path).splitlines()))
+    rows = csv.reader(read_file(path).splitlines(), skipinitialspace=True)
+    header = [name.strip().lower() for name in next(rows, [])]
+    return [dict(zip(header, (value.strip() for value in row))) for row in rows]
+
+
+def table_of(path, name, columns):
+    """The rows of the table in an evidence file; raises BadTable when a column is missing."""
+    rows = parse_table(read_file(path))
+    for column in columns:
+        if rows and column.lower() not in rows[0]:
+            raise BadTable("%s has no column %s" % (name, column))
+    return rows
 
 
 def load_sources(project_dir):
@@ -207,19 +253,25 @@ def load_sources(project_dir):
         row.get("source"): row.get("path")
         for row in read_csv(os.path.join(evidence, "private", "files.csv"))
     }
-    rows = parse_table(read_file(path))
+    rows = table_of(path, "evidence/sources.md", ("Source", "Kind", "File", "People", "Status", "SHA-256"))
     for row in rows:
-        name = row.get("file", NONE).strip("`")
+        row["status"], row["kind"] = row["status"].lower(), row["kind"].lower()
+        name = row["file"].strip("`")
         row["path"] = private.get(row.get("source")) if name == "private" else name
     return rows
 
 
 # --- Checks ----------------------------------------------------------------------------------
 
-PLACEHOLDER = re.compile(r"<[a-z][a-z -]*>")
+PLACEHOLDER = re.compile(r"<[^\W\d_][\w -]*>")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(?<![\w.,])\+?\(?\d[\d ()-]{7,}\d(?!\w)")
-DATE_OR_TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b")
+DATE_OR_TIME = re.compile(
+    r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b"
+    r"|\b20\d{6}([-_ T]?\d{6})?\b|\b(19|20)\d{2}([ ,]+(19|20)\d{2})+\b"
+)
+# Small words inside surnames; alone they are not a name.
+PARTICLES = set("van von der den del della dos das des die ter ten the and och bin ibn abu".split())
 # Names that are also everyday words: pointed out, not called an error.
 COMMON_WORDS = set(
     "angel april art august bill brown carol chance chase dawn dean drew faith frank grace "
@@ -250,7 +302,9 @@ class Report:
 def quote_in(quote, texts):
     """Whether `quote` is word for word in one of `texts`; a placeholder spans at most 60 characters."""
     pieces = [re.escape(squeeze(piece)) for piece in PLACEHOLDER.split(quote)]
-    pattern = re.compile(r"\s?.{0,60}?\s?".join(pieces), re.DOTALL)
+    body = r"\s?.{0,60}?\s?".join(pieces)
+    # Not cut inside a word: "I can" is not in "I can't".
+    pattern = re.compile(r"(?<!\w)%s(?!'?\w)" % body, re.DOTALL)
     return any(pattern.search(text) for text in texts)
 
 
@@ -263,18 +317,33 @@ def load_people(project_dir):
     people = []
     for row in read_csv(os.path.join(project_dir, "evidence", "private", "people.csv")):
         full = [row.get("name") or ""] + (row.get("other_names") or "").split(";")
-        names = {name.strip() for name in full if name.strip()}
-        for name in list(names):
-            names.update(part for part in re.split(r"[\s-]+", name) if len(part) >= 3)
-        people.append((row.get("participant") or "?", sorted(names)))
+        full = [unicodedata.normalize("NFC", name.strip()) for name in full if name.strip()]
+        parts = {part for name in full for part in re.split(r"[\s-]+", name)}
+        parts = {part for part in parts if len(part) >= 3 and part.lower() not in PARTICLES}
+        names = sorted(set(full) | parts)
+        if names:
+            people.append((row.get("participant") or "?", names))
     return people
+
+
+def name_hit(name, line, any_case):
+    """None, "sure" or "maybe": whether `line` holds `name`, also with a genitive s."""
+    pattern = r"(?<![^\W_])%s(?:'?s)?(?![^\W_])" % re.escape(name)
+    hits = [match.group() for match in re.finditer(pattern, line, re.IGNORECASE)]
+    if not hits:
+        return None
+    whole = " " in name or any_case
+    if whole or any(hit[0].isupper() for hit in hits):
+        return "maybe" if name.lower() in COMMON_WORDS else "sure"
+    # In lower case it is more often a word (berg, will) than a name.
+    return None if name.lower() in COMMON_WORDS else "maybe"
 
 
 def check_personal(report, project_dir, path, people):
     name = os.path.relpath(path, project_dir).replace(os.sep, "/")
     in_scripts = "/scripts/" in name
-    ignore_case = re.IGNORECASE if name.endswith("sources.md") else 0
-    for number, line in enumerate(read_file(path).splitlines(), 1):
+    any_case = name.endswith("sources.md")
+    for number, line in enumerate(unicodedata.normalize("NFC", read_file(path)).splitlines(), 1):
         at = "%s:%d" % (name, number)
         if EMAIL.search(line):
             report.add("error", "%s: holds an email address" % at)
@@ -284,13 +353,10 @@ def check_personal(report, project_dir, path, people):
                 if len(re.sub(r"\D", "", match.group())) >= 9:
                     report.add("error", "%s: holds a phone number" % at)
         for participant, names in people:
-            hits = [
-                n for n in names
-                if re.search(r"(?<![^\W_])%s(?![^\W_])" % re.escape(n), line, ignore_case)
-            ]
-            if any(hit.lower() not in COMMON_WORDS for hit in hits):
+            hits = {name_hit(n, line, any_case) for n in names}
+            if "sure" in hits:
                 report.add("error", "%s: holds a participant's name (%s)" % (at, participant))
-            elif hits:
+            elif "maybe" in hits:
                 report.add("not checked", "%s: may be a participant's name (%s)" % (at, participant))
 
 
@@ -309,39 +375,78 @@ def source_texts(report, options, source):
     except Unreadable as error:
         report.add("not checked", "%s: quotes not compared (%s)" % (number, error))
         return None
-    return [normalise(text), squeeze(text)]
+    return forms(path, text)
+
+
+def check_strays(report, name, path, rows, prefix):
+    """Reports numbered rows that a blank line or a second table hides from the script."""
+    read = {row["line"] for row in rows}
+    for number, line in enumerate(read_file(path).splitlines(), 1):
+        match = re.match(r"^\s*\|\s*(%s\d+)\s*\|" % prefix, line)
+        if match and number not in read:
+            report.add("error", "%s:%d: %s stands outside the table" % (name, number, match.group(1)))
+
+
+def check_findings(report, source, path, name, texts, findings):
+    """Checks one findings file and adds its rows to `findings`."""
+    number = source["source"]
+    rows = table_of(path, name, ("Finding", "Status", "Participant", "Type", "Text"))
+    check_strays(report, name, path, rows, "F")
+    if not rows:
+        report.add("not checked", "%s has no findings (%s)" % (number, name))
+    for row in rows:
+        finding, at = row["finding"], "%s:%d" % (name, row["line"])
+        row["type"], row["status"] = row["type"].lower(), row["status"].lower()
+        if finding in findings:
+            report.add("error", "%s: %s is used twice" % (at, finding))
+            continue
+        findings[finding] = row
+        for key, known in (("type", TYPES), ("status", ("current", "superseded"))):
+            if row[key] not in known:
+                report.add("error", '%s: %s has the %s "%s"; use %s' % (at, finding, key, row[key], " or ".join(known)))
+        if row["type"] != "quote" or row["status"] == "superseded" or texts is None:
+            continue
+        if not quote_in(row["text"], texts):
+            report.add("error", "%s: %s is not in %s" % (at, finding, number))
 
 
 def check_evidence(report, options, project_dir):
     """Checks sources and findings; returns the findings by number."""
     findings = {}
-    for source in load_sources(project_dir):
+    sources = load_sources(project_dir)
+    listed = os.path.join(project_dir, "evidence", "sources.md")
+    if sources:
+        check_strays(report, "evidence/sources.md", listed, sources, "S")
+    for source in sources:
         number = source["source"]
-        if source.get("status") != "read":
+        if source["status"].startswith("not read"):
+            continue
+        if source["status"] != "read":
+            report.add("error", '%s has the status "%s"; use read or not read' % (number, source["status"]))
             continue
         name = "evidence/findings/%s.md" % number
         path = os.path.join(project_dir, name)
         if not os.path.isfile(path):
             report.add("error", "%s has no findings file (%s)" % (number, name))
             continue
-        texts = source_texts(report, options, source)
-        for row in parse_table(read_file(path)):
-            finding, at = row.get("finding", "?"), "%s:%d" % (name, row["line"])
-            if finding in findings:
-                report.add("error", "%s: %s is used twice" % (at, finding))
-                continue
-            findings[finding] = row
-            if row.get("type") != "quote" or row.get("status") == "superseded" or texts is None:
-                continue
-            if not quote_in(row.get("text", ""), texts):
-                report.add("error", "%s: %s is not in %s" % (at, finding, number))
+        check_findings(report, source, path, name, source_texts(report, options, source), findings)
+    folder = os.path.join(project_dir, "evidence", "findings")
+    known = {"%s.md" % source["source"] for source in sources}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".md") and name not in known:
+            report.add("error", "evidence/findings/%s has no row in sources.md" % name)
     return findings
 
 
-CITATION = re.compile(r"\[(F\d+(?:\s*,\s*F\d+)*)\]")
-COUNT = re.compile(r"\b(\d+) of (\d+) participants\b")
+TYPES = ("quote", "observation", "number")
+# Findings, and sources for facts about the study itself.
+CITATION = re.compile(r"\[([FS]\d+(?:\s*,\s*[FS]\d+)*)\]")
+# The fixed phrases of an artefact, in English and Swedish.
+COUNT = re.compile(r"\b(\d+) (?:of|av) (\d+) (?:participants|deltagare|deltagarna)\b", re.IGNORECASE)
+MARKED = re.compile(r"\((?:assumption|antagande)\)|\b(?:no evidence|inga belägg)\b", re.IGNORECASE)
+RESTS_ON = re.compile(r"^>\s*\*\*(?:Rests on|Bygger på):\*\*", re.IGNORECASE)
 QUOTED = re.compile(r'"([^"]+)"')
-UNCHECKED_SECTIONS = {"decisions", "open questions"}
+UNCHECKED_SECTIONS = {"decisions", "open questions", "beslut", "öppna frågor"}
 
 
 def frontmatter(text):
@@ -360,7 +465,7 @@ def frontmatter(text):
 
 
 def units(text, start):
-    """(line, text) of each paragraph, bullet with its indented lines, and table body row."""
+    """[line, text, is heading] of each heading, paragraph, bullet and table body row."""
     found, fenced, skipped, header = [], False, False, False
     open_unit = False
     for number, line in enumerate(text.splitlines(), 1):
@@ -375,23 +480,26 @@ def units(text, start):
         if stripped.startswith("#"):
             skipped = stripped.lstrip("#").strip().lower() in UNCHECKED_SECTIONS
             open_unit = header = False
+            found.append([number, stripped.lstrip("# "), True])
             continue
+        if stripped.startswith(">") and open_unit:
+            stripped = stripped.lstrip("> ")
         if skipped or not stripped or re.match(r"^(-{3,}|\*{3,})$", stripped):
             open_unit = header = False
             continue
         if stripped.startswith("|"):
             # The first row of a table is its header, the second its rule.
             if header and not all(re.match(r"^:?-+:?$", cell) for cell in cells(line)):
-                found.append([number, stripped])
+                found.append([number, stripped, False])
             header, open_unit = True, False
             continue
         header = False
         if open_unit and not re.match(r"^\s*([-*+]|\d+[.)])\s", line):
             found[-1][1] += " " + stripped
         else:
-            found.append([number, stripped])
+            found.append([number, stripped, False])
             open_unit = True
-    return found
+    return found, fenced
 
 
 def is_label(unit):
@@ -405,43 +513,60 @@ def quote_matches(quote, text):
     return re.search(pattern, squeeze(text), re.DOTALL) is not None
 
 
-def check_artefact(report, project_dir, path, findings, everyone):
+def check_artefact(report, project_dir, path, findings, sources, everyone):
     name = os.path.relpath(path, project_dir).replace(os.sep, "/")
     text = read_file(path)
     keys, start = frontmatter(text)
     if keys.get("basis") == "planning":
         return
-    for number, unit in units(text, start):
-        if unit.startswith("> **Rests on:**") or is_label(unit):
+    found, unclosed = units(text, start)
+    if unclosed:
+        report.add("error", "%s: a code block is never closed, so what follows it is not checked" % name)
+    for number, unit, heading in found:
+        if RESTS_ON.match(unit):
             continue
         at = "%s:%d" % (name, number)
-        cited = [f for group in CITATION.findall(unit) for f in re.split(r"\s*,\s*", group)]
-        known = [f for f in cited if f in findings]
-        for finding in cited:
-            if finding not in findings:
-                report.add("error", "%s: %s does not exist" % (at, finding))
-            elif findings[finding].get("status") == "superseded":
-                report.add("out of date", "%s cites %s, which was replaced" % (name, finding))
-        if not cited and "(assumption)" not in unit and "no evidence" not in unit.lower():
+        needs_citation = not heading and not is_label(unit)
+        unit = unit.replace("*", "").translate(QUOTE_MARKS)
+        cited = [c for group in CITATION.findall(unit) for c in re.split(r"\s*,\s*", group)]
+        for citation in cited:
+            if citation not in findings and citation not in sources:
+                report.add("error", "%s: %s does not exist" % (at, citation))
+            elif findings.get(citation, {}).get("status") == "superseded":
+                report.add("out of date", "%s cites %s, which was replaced" % (name, citation))
+        if needs_citation and not cited and not MARKED.search(unit):
             report.add("error", "%s: no finding cited, and not marked (assumption)" % at)
-        for quote in QUOTED.findall(unit.translate(QUOTE_MARKS)):
-            if len(quote.split()) < 3:
-                continue
-            if not cited:
-                report.add("error", "%s: quote has no finding" % at)
-            elif known and not any(
-                findings[f].get("status") == "superseded" or quote_matches(quote, findings[f].get("text", ""))
-                for f in known
-            ):
-                report.add("error", "%s: quote does not match %s" % (at, ", ".join(known)))
+        known = {f: findings[f] for f in cited if f in findings}
+        for quote in QUOTED.findall(unit):
+            if len(quote.split()) >= 3:
+                check_quote(report, at, quote, known, cited, needs_citation, findings)
         people = set()
-        for finding in known:
-            people.update(re.findall(r"\bP\d+\b", findings[finding].get("participant", "")))
+        for finding in known.values():
+            people.update(re.findall(r"\bP\d+\b", finding["participant"]))
         for some, total in COUNT.findall(unit):
             if int(total) != len(everyone):
                 report.add("error", "%s: says of %s, but the study has %d participants" % (at, total, len(everyone)))
-            elif cited and len(people) < int(some):
+            elif known and len(people) < int(some):
                 report.add("error", "%s: cites %d participant%s, not %s" % (at, len(people), "" if len(people) == 1 else "s", some))
+
+
+def check_quote(report, at, quote, known, cited, needs_citation, findings):
+    """Checks one quotation: in what its line cites, or anywhere for a heading without citation."""
+    if not cited:
+        if needs_citation:
+            report.add("error", "%s: quote has no finding" % at)
+        elif not any(f["type"] == "quote" and quote_matches(quote, f["text"]) for f in findings.values()):
+            report.add("error", "%s: quote is not in the evidence" % at)
+        return
+    if any(f["status"] == "superseded" for f in known.values()):
+        return
+    types = {f["type"]: number for number, f in known.items() if quote_matches(quote, f["text"])}
+    if "quote" in types:
+        return
+    if "observation" in types:
+        report.add("error", "%s: %s is not a quote; write it without quotation marks" % (at, types["observation"]))
+    elif known and "number" not in types:
+        report.add("error", "%s: quote does not match %s" % (at, ", ".join(known)))
 
 
 def text_files(folder, skip):
@@ -487,21 +612,25 @@ def team_template(path):
     if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
         raise ValueError("no frontmatter")
     entry = {"any": [], "all": [], "safer": {}}
-    parent = None
+    parent = items = None
     for line in lines[1:]:
         if line.strip() == "---":
             break
+        item = re.match(r"^\s*-\s+(.*?)\s*(?:\s#.*)?$", line)
+        if item and items is not None:
+            items.append(item.group(1).strip("\"'"))
+            continue
         match = re.match(r"^(\s*)([\w-]+):\s*(.*?)\s*(?:\s#.*)?$", line)
         if not match:
             continue
         indent, key, value = match.groups()
-        value = value.strip("\"'")
+        value, items = value.strip("\"'"), None
         if not indent:
             parent = key
             if key in ("slug", "title", "group"):
                 entry[key] = value
         elif parent == "needs" and key in ("any", "all"):
-            entry[key] = words(value.strip("[]"))
+            entry[key] = items = words(value.strip("[]"))
         elif parent == "safer-from" and key in UNITS and value.isdigit():
             entry["safer"][key] = int(value)
     if entry.get("slug") != os.path.splitext(os.path.basename(path))[0]:
@@ -554,8 +683,8 @@ def walk(root, paths):
 
 def shown(root, path):
     """`path` as sources.md writes it: from the project root when inside it, else absolute."""
-    path = os.path.abspath(path)
-    relative = os.path.relpath(path, os.path.abspath(root))
+    path = unicodedata.normalize("NFC", os.path.abspath(path))
+    relative = os.path.relpath(path, unicodedata.normalize("NFC", os.path.abspath(root)))
     return path if relative.startswith("..") else relative.replace(os.sep, "/")
 
 
@@ -634,15 +763,18 @@ def command_check(options):
     report = Report()
     findings = check_evidence(report, options, project_dir)
     everyone = set()
-    for source in load_sources(project_dir):
-        if source.get("status") == "read":
+    sources = load_sources(project_dir)
+    for source in sources:
+        if source["status"] == "read":
             everyone |= participants(source)
     people = load_people(project_dir)
+    if everyone and not people:
+        report.add("not checked", "participants' names: evidence/private/people.csv is missing or holds none")
     for path in text_files(os.path.join(project_dir, "evidence"), "private"):
         check_personal(report, project_dir, path, people)
     for path in text_files(artefacts, "previous"):
         check_personal(report, project_dir, path, people)
-        check_artefact(report, project_dir, path, findings, everyone)
+        check_artefact(report, project_dir, path, findings, {s["source"] for s in sources}, everyone)
     return report.show()
 
 
@@ -671,7 +803,11 @@ def main(arguments):
     for command in commands.choices.values():
         command.add_argument("--root", default=".")
     options = parser.parse_args(arguments)
-    return options.run(options)
+    try:
+        return options.run(options)
+    except BadTable as error:
+        print(error, file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

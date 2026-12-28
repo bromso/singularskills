@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +31,7 @@ function put(file: string, content: string | Buffer): void {
 function putZip(file: string, entries: Record<string, string>): void {
 	put("entries.json", JSON.stringify(entries));
 	const code =
-		"import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],'w')\nfor k,v in json.load(open('entries.json',encoding='utf-8')).items(): z.writestr(k,v)\nz.close()";
+		"import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED)\nfor k,v in json.load(open('entries.json',encoding='utf-8')).items(): z.writestr(k,v)\nz.close()";
 	expect(python("-c", code, file).status).toBe(0);
 	rmSync(path.join(root, "entries.json"));
 }
@@ -112,10 +112,17 @@ type Source = {
 	status?: string;
 	sha?: string;
 };
-/** Writes `sources.md`; a source without `sha` gets the checksum its file has now. */
+/**
+ * Writes `sources.md` and a key of participants; a source without `sha` gets the checksum its file
+ * has now.
+ */
 function sources(rows: Source[]): void {
 	const line = (s: Source) =>
 		`| ${s.id} | ${s.kind ?? "interview"} | ${s.file} | 2026-12-01 | ${s.people ?? "P01"} | – | ${s.status ?? "read"} | ${s.sha ?? sha(s.file)} |`;
+	put(
+		`${EVIDENCE}/private/people.csv`,
+		"participant,name,other_names,sources\nP01,Zebedee Quill,,S01\n",
+	);
 	put(
 		`${EVIDENCE}/sources.md`,
 		`# Sources\n\n| Source | Kind | File | Date | People | Sample | Status | SHA-256 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.map(line).join("\n")}\n`,
@@ -520,4 +527,227 @@ Not yet   Usability test findings (needs one of: usability)
           SWOT analysis (needs one of: desk, internal)
 Any time  Discussion guide, Research plan
 `);
+});
+
+describe("check: what the final review found", () => {
+	const PEOPLE = `${EVIDENCE}/private/people.csv`;
+	const people = (row: string, header = "participant,name,other_names,sources") =>
+		put(PEOPLE, `${header}\n${row}\n`);
+	const observed = (text: string) => interview("Guest: x", { type: "observation", text });
+	const artefact = (body: string) =>
+		put(
+			".singularskills/research/shop/artefacts/personas.md",
+			`---\nbasis: evidence\n---\n\n${body}\n`,
+		);
+	const clean = "0 errors, 0 out of date, 0 not checked\n";
+
+	test.each([
+		["a Swedish genitive", "Annas dator"],
+		["a full name in lower case", "talked to anna berg"],
+		["capitals", "ANNA said so"],
+	])("names: %s is an error", (_name, text) => {
+		observed(text);
+		people("P01,Anna Berg,,S01");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: composed and decomposed letters are the same name", () => {
+		observed("Åsa Öberg was here".normalize("NFD"));
+		people("P01,Åsa Öberg,,S01");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: small words inside a surname are not names", () => {
+		observed("the delivery van was late");
+		people("P01,Erik van der Berg,,S01");
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("names: headers with capitals and spaces still work", () => {
+		observed("Anna was here");
+		people("P01, Anna Berg, , S01", "Participant, Name, Other_names, Sources");
+		expect(check().stdout).toContain("holds a participant's name (P01)");
+	});
+
+	test("names: participants without any names on file are reported as not checked", () => {
+		observed("Buys on Fridays");
+		rmSync(path.join(root, PEOPLE));
+		expect(check().stdout).toContain("not checked: participants' names");
+	});
+
+	test("dates in file names and runs of years are not phone numbers; a personal number is", () => {
+		observed("From export-20261103-141500.csv, 2023 2024 2025");
+		expect(check().stdout).toBe(clean);
+		observed("Born 19850101-1234");
+		expect(check().stdout).toContain("holds a phone number");
+	});
+
+	test.each([
+		["csv", 'id,comment\n1,"He said ""no"" to me"\n', 'He said "no" to me'],
+		["json", '{"a":["Jag \\u00e4r tr\\u00f6tt","b"]}', "Jag är trött"],
+		[
+			"vtt",
+			"WEBVTT\n\n6f1c-22/3-0\n00:00:01.000 --> 00:00:02.000\n<v A>I never trust\n\n6f1c-22/4-0\n00:00:02.000 --> 00:00:03.000\n<v A>the date</v>\n",
+			"I never trust the date",
+		],
+		[
+			"txt",
+			"[00:00:00.000 --> 00:00:04.000]  I never trust\n[00:00:04.000 --> 00:00:06.000]  the date\n",
+			"I never trust the date",
+		],
+		[
+			"srt",
+			"1\n00:00:01,000 --> 00:00:02,000\nIt came at 12:30\n\n2\n00:00:02,000 --> 00:00:03,000\nand not before\n",
+			"It came at 12:30 and not before",
+		],
+		["md", "I **never** trust it", "I never trust it"],
+	])("a real quote from a .%s file matches", (extension, content, quote) => {
+		put(`q.${extension}`, content);
+		sources([{ id: "S01", file: `q.${extension}` }]);
+		findings("S01", [{ id: "F001", text: quote }]);
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("a quote cut in the middle of a word does not match; a Swedish placeholder does", () => {
+		interview("Anna: I can't use it", { text: "I can" });
+		expect(check().stdout).toContain("F002 is not in S01");
+		interview("Anna: Jag jobbar på Volvo nu", { text: "Jag jobbar på <företag> nu" });
+		expect(check().stdout).toBe(clean);
+	});
+
+	test("a damaged .docx is not checked, without a traceback", () => {
+		interview("Anna: x", { text: "x" });
+		putZip("d.docx", { "word/document.xml": `<w>${"text ".repeat(500)}</w>` });
+		const bytes = readFileSync(path.join(root, "d.docx"));
+		bytes.fill(0xff, 47, 90);
+		writeFileSync(path.join(root, "d.docx"), bytes);
+		sources([{ id: "S01", file: "d.docx" }]);
+		const { stdout, stderr } = check();
+		expect(stderr).toBe("");
+		expect(stdout).toContain("not checked: S01");
+	});
+
+	test("the type of a finding is read in any case, and an unknown one is an error", () => {
+		interview("Anna: x", { type: "Quote", text: "never said" });
+		expect(check().stdout).toContain("F002 is not in S01");
+		interview("Anna: x", { type: "citat", text: "never said" });
+		expect(check().stdout).toContain('F002 has the type "citat"');
+	});
+
+	test("rows after a blank line, files without a row and empty files are reported", () => {
+		interview("Anna: x", { text: "x" });
+		const file = `${EVIDENCE}/findings/S01.md`;
+		const row = "| F003 | current | P01 | quote | never said | line 1 | – |";
+		put(file, `${readFileSync(path.join(root, file), "utf-8")}\n${row}\n`);
+		findings("S09", [{ id: "F009", text: "x" }]);
+		expect(check().stdout).toContain("F003 stands outside the table");
+		expect(check().stdout).toContain("evidence/findings/S09.md has no row in sources.md");
+		interview("Anna: x", { text: "x" });
+		findings("S01", []);
+		expect(check().stdout).toContain("not checked: S01 has no findings");
+	});
+
+	test("a status in capitals counts; an unknown one is an error; a missing column is named", () => {
+		put("i.txt", "Anna: hello");
+		sources([{ id: "S01", file: "i.txt", status: "Read" }]);
+		expect(check().stdout).toContain("S01 has no findings file");
+		sources([{ id: "S01", file: "i.txt", status: "done" }]);
+		expect(check().stdout).toContain('S01 has the status "done"');
+		put(`${EVIDENCE}/sources.md`, "| ID | Kind |\n| --- | --- |\n| S01 | interview |\n");
+		expect(check()).toMatchObject({
+			status: 2,
+			stderr: "evidence/sources.md has no column Source\n",
+		});
+	});
+
+	describe("artefacts", () => {
+		beforeEach(() => {
+			put("a.txt", "Anna: I never trust the delivery date\nBo: I plan the week");
+			sources([{ id: "S01", file: "a.txt", people: "P01, P02" }]);
+			findings("S01", [
+				{ id: "F001", text: "I never trust the delivery date" },
+				{ id: "F002", type: "observation", text: "Compares two shops in separate tabs" },
+			]);
+		});
+
+		test.each([
+			["a heading", '### "I would pay double" say 2 of 2 participants [F999]'],
+			["a bold line", '**"I would pay double" say 2 of 2 participants [F999]**'],
+			["a line that ends in a colon", '"I would pay double" say 2 of 2 participants [F999]:'],
+		])("%s cannot hold an unknown finding", (_name, body) => {
+			artefact(body);
+			expect(check().stdout).toContain("F999 does not exist");
+		});
+
+		test("a heading cannot hold an invented quote, but may hold a real one", () => {
+			artefact('### "I would pay double for this"');
+			expect(check().stdout).toContain("quote is not in the evidence");
+			artefact('### "I never trust the delivery date"');
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("counts in bold and in Swedish are checked", () => {
+			artefact("- **2 of 2** participants [F001]");
+			expect(check().stdout).toContain("cites 1 participant, not 2");
+			artefact("- 9 av 9 deltagare [F001]");
+			expect(check().stdout).toContain("the study has 2 participants");
+		});
+
+		test("Swedish markers and closing sections are known", () => {
+			artefact(
+				"- Något (antagande)\n- Betalning: inga belägg\n\n## Beslut\n- Två grupper\n\n## Öppna frågor\n- Vilka fler?",
+			);
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("a code block that never ends is an error", () => {
+			artefact("```mermaid\nflowchart TD\n\n- Invented");
+			expect(check().stdout).toContain("code block is never closed");
+		});
+
+		test("an observation in quotation marks is an error", () => {
+			artefact('- "Compares two shops in separate tabs" [F002]');
+			expect(check().stdout).toContain("F002 is not a quote");
+		});
+
+		test("a quote over two blockquote lines passes", () => {
+			artefact('> "I never trust\n> the delivery date" [F001]');
+			expect(check().stdout).toBe(clean);
+		});
+
+		test("a fact about the study cites its sources", () => {
+			artefact("Two people were interviewed in November [S01].");
+			expect(check().stdout).toBe(clean);
+			artefact("Two people were interviewed in November [S07].");
+			expect(check().stdout).toContain("S07 does not exist");
+		});
+	});
+
+	test("files: a decomposed file name on disk is the composed one in sources.md", () => {
+		put("intervju-ö.txt".normalize("NFD"), "hej");
+		put("x.txt", "hej");
+		sources([{ id: "S01", file: "x.txt" }]);
+		const list = path.join(root, EVIDENCE, "sources.md");
+		writeFileSync(
+			list,
+			readFileSync(list, "utf-8").replace("x.txt", "intervju-ö.txt".normalize("NFC")),
+		);
+		expect(run("files", "shop", ".").stdout).toMatch(/^known\tS01\t.*intervju/m);
+	});
+
+	test("menu: a team template may write its lists line by line", () => {
+		put("a.txt", "a");
+		put(
+			"catalogue.md",
+			"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n",
+		);
+		sources([{ id: "S01", kind: "survey", file: "a.txt", people: "9 answers" }]);
+		put(
+			".singularskills/templates/trust-map.md",
+			"---\nslug: trust-map\ntitle: Trust map\ngroup: map\nneeds:\n  any:\n    - interview\n    - diary\n---\n",
+		);
+		expect(run("menu", "shop", "--catalogue", "catalogue.md").stdout).toBe(
+			"Not yet   Trust map (needs one of: interview, diary)\n",
+		);
+	});
 });

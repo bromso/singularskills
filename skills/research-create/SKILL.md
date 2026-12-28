@@ -37,13 +37,14 @@ The bundled script `references/evidence.py` prints the menu and checks the resul
 
 7. **Write from the evidence only.**
    - Every claim ends with its findings: `[F012]` or `[F012, F031]`. This goes for each paragraph, bullet and table row.
+   - A fact about the study itself (who took part, when, how) ends with its sources: `[S01, S02]`. What the study cannot tell says `no evidence`.
    - A claim without a finding is marked `(assumption)`. Prefer leaving it out. An empty stage or box says `no evidence`.
    - Findings that contradict a claim are shown beside it. When what people say and what they do differ, that is often the most useful thing in the study: put it where nobody can miss it.
    - Count people as `4 of 7 participants`, always with that word and out of everyone in the study, and cite someone from each. Something one person said is one person's view, however long they talked about it.
    - Survey results are given out of that survey's answers and never added to participants. Use percentages only for `survey`, `metrics` and `support` figures with 30 answers or more.
-   - Quotes are copied word for word from a finding, in double quotation marks. Shorten one with `…`, never by rewriting it.
+   - Quotes are copied word for word from a finding of the type `quote`, in double quotation marks. Shorten one with `…`, never by rewriting it.
    - Name groups and personas by what they do ("the weekly planner"). Never invent a name, an age, a photo or a detail that makes a person look more real.
-   - Write in the language the user writes in. Leave quotes in the original language and add a translation in square brackets, without quotation marks.
+   - Write in the language the user writes in. Leave quotes in the original language and add a translation in square brackets, without quotation marks. The script knows its fixed phrases in English and Swedish: `(assumption)` or `(antagande)`, `no evidence` or `inga belägg`, `4 of 7 participants` or `4 av 7 deltagare`, `Rests on:` or `Bygger på:`, `## Decisions` or `## Beslut`, `## Open questions` or `## Öppna frågor`. In any other language, keep these phrases in English.
 
 8. **Save it** to `.singularskills/research/<project>/artefacts/<slug>.md`. If that file exists, first move it, with any edits people made, to `artefacts/previous/<slug>.<date>-<time>.md`. Before writing, append to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"research-create","workflow":"research","phase":null,"project":"<project>","event":"started","artifact":"artefacts/<slug>.md","note":""}`.
 

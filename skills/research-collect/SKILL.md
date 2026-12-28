@@ -93,7 +93,7 @@ First write two files named `.gitignore`, one in `evidence/` and one in `evidenc
 - **number:** the value with what it counts. **Where** names the script, or `read from image`.
 - Write `|` inside a cell as `\|`, and `–` for an empty cell. Use up to three tags.
 
-**`private/people.csv`** has the columns `participant,name,other_names,sources` (several values in one cell are separated by `;`). It lets a later run recognise the same person, so check it before giving anyone a new number. It and `files.csv` are the only files that may hold names. If it is missing while participants already exist, ask before matching a new file to one of them.
+**`private/people.csv`** has the columns `participant,name,other_names,sources` (several values in one cell are separated by `;`). Write the full name when the source gives it: the check looks for these names, and says so when it has none. It lets a later run recognise the same person, so check it before giving anyone a new number. It and `files.csv` are the only files that may hold names. If it is missing while participants already exist, ask before matching a new file to one of them.
 
 ### Collecting again
 
