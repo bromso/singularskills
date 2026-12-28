@@ -33,49 +33,63 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 
 2. **AI system inventory and risk classification:**
    - Inventory all AI systems deployed or under development
+   - Decide for each system whether the user is provider or deployer (or both); the duties differ
    - Classify each system by EU AI Act risk level:
-     - **Unacceptable risk (prohibited):** social scoring, real-time remote biometric identification (with exceptions), manipulation/exploitation, emotion recognition in workplace/education
-     - **High-risk:** Annex III systems (biometrics, critical infrastructure, education, employment, essential services, law enforcement, migration, justice) and safety components of Annex I products
-     - **Limited risk:** transparency obligations (chatbots, emotion recognition, deepfakes, AI-generated content)
+     - **Unacceptable risk (prohibited, Art 5):** harmful manipulation; exploiting vulnerabilities; social scoring; predicting crime from profiling alone; untargeted scraping of facial images; inferring emotions at work or in education (except for medical or safety reasons); biometric categorisation by sensitive traits; real-time remote biometric identification in public spaces for law enforcement (narrow exceptions); non-consensual intimate content; child sexual abuse material
+     - **High-risk (Art 6):** (a) Annex III systems (biometrics, critical infrastructure, education, employment, essential services, law enforcement, migration, justice and democratic processes), unless the provider documents that Art 6(3) exempts them (never available when the system profiles people); (b) AI that is an Annex I product or its safety component, where that product must undergo third-party conformity assessment for health or safety risks (Art 6(1)-(1c))
+     - **Transparency risk, also called limited risk (Art 50):** chatbots, emotion recognition and biometric categorisation, deep fakes, AI-generated content. These duties add to the other tiers: emotion recognition and biometric categorisation by sensitive attributes are also in Annex III
      - **Minimal risk:** voluntary codes of conduct
    - Document classification rationale for each system
 
 3. **Prohibited practices assessment:**
    - Check all AI systems against the prohibited practices list (Art 5)
    - Assess subliminal manipulation techniques, exploitation of vulnerabilities
-   - Review social scoring systems or behavioral prediction for detrimental treatment
+   - Review social scoring that leads to unjustified, disproportionate or out-of-context detrimental treatment (Art 5(1)(c)), and crime-risk prediction based solely on profiling or personality traits (Art 5(1)(d))
+   - Check generative systems for realistic intimate or sexually explicit material of an identifiable person without explicit consent (Art 5(1)(ba)) and for child sexual abuse material (Art 5(1)(bb)). Supplying a system is prohibited where this is its intended purpose, or a reasonably foreseeable and reproducible outcome without adequate safeguards; using one is prohibited where the deployer's purpose is to make such material (Art 5(1a))
    - Evaluate real-time remote biometric identification usage and exemptions
    - Document any systems requiring immediate remediation or discontinuation
 
 4. **High-risk system requirements (if applicable):**
+   - **Provider and deployer duties:** check provider duties (Art 16) and deployer duties (Art 26). A fundamental rights impact assessment (Art 27; Annex III systems only, except critical infrastructure) is required only from public bodies, private entities providing public services, and deployers using AI for credit scoring or for life or health insurance risk and pricing
    - **Risk management system (Art 9):** Assess continuous risk identification, estimation, evaluation, and mitigation throughout the AI lifecycle
    - **Data governance (Art 10):** Evaluate training, validation, and testing data quality, relevance, representativeness, and bias examination
    - **Technical documentation (Art 11):** Review documentation completeness for demonstrating conformity
    - **Record-keeping (Art 12):** Assess automatic logging capabilities for traceability
-   - **Transparency to users (Art 13):** Evaluate instructions for use, intended purpose, accuracy levels, and known limitations
-   - **Human oversight (Art 14):** Assess human-in-the-loop, human-on-the-loop, or human-in-command measures
+   - **Transparency to deployers (Art 13):** Evaluate instructions for use, intended purpose, accuracy levels, and known limitations
+   - **Human oversight (Art 14):** Assess whether the people assigned can understand and monitor the system, resist over-relying on it (automation bias), interpret its output, override it and stop it
    - **Accuracy, robustness, cybersecurity (Art 15):** Evaluate performance metrics, resilience to errors, and security measures
 
 5. **General-purpose AI model obligations:**
-   - Determine if any GPAI models are used or provided (Art 51-56)
+   - Determine whether the user provides a GPAI model (Art 51-56). Using someone else's model does not by itself create these duties; if the user modifies a model, check the Commission's GPAI guidelines
    - Assess technical documentation and information sharing obligations
-   - Evaluate compliance with Copyright Directive obligations
+   - Check the policy to comply with Union copyright law, including text-and-data-mining opt-outs (Art 53(1)(c)), and the public summary of training content (Art 53(1)(d))
    - For GPAI with systemic risk: assess model evaluation, adversarial testing, incident reporting, and cybersecurity requirements
 
 6. **Transparency obligations:**
-   - Assess AI interaction disclosure (users must know they are interacting with AI)
+   - Assess AI interaction disclosure (Art 50(1)): people must be informed that they are interacting with AI, unless it is obvious
    - Evaluate emotion recognition and biometric categorization disclosure
-   - Review deepfake and AI-generated content labeling
-   - Assess AI-generated content marking requirements
+   - Review disclosure of deep fakes, and of AI-generated text published to inform the public on matters of public interest unless it had human review or editorial control and someone holds editorial responsibility (Art 50(4), deployers)
+   - Assess machine-readable marking of synthetic audio, image, video and text (Art 50(2), providers), except for assistive standard editing or output that does not substantially alter the input
 
 7. **Conformity assessment and registration:**
    - Determine applicable conformity assessment procedure (self-assessment or third-party)
    - Assess EU database registration requirements
    - Evaluate CE marking requirements for high-risk systems
-   - Review EU representative appointment for non-EU providers
+   - Review the EU authorised representative for non-EU providers of high-risk systems (Art 22) and of GPAI models (Art 54)
 
 8. **Timeline and phased enforcement:**
-   - Map current compliance against enforcement timeline (prohibited practices: Feb 2025, GPAI: Aug 2025, high-risk Annex III: Aug 2026, high-risk Annex I: Aug 2027)
+   - Map current compliance against these dates. Source: Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI), in force since 27 July 2026. Checked against the official sources on 2026-12-28.
+
+     | Applies from | What |
+     | --- | --- |
+     | 2 Feb 2025 | Prohibited practices (Art 5) |
+     | 2 Aug 2025 | GPAI model obligations (Chapter V); models placed on the market before that date have until 2 Aug 2027 |
+     | 2 Aug 2026 | Everything without its own date, including the transparency obligations (Art 50) |
+     | 2 Dec 2026 | The two prohibitions added in 2026 (Art 5(1)(ba) and (bb)); the end of the grace period for machine-readable marking (Art 50(2)) of generative systems already on the market before 2 Aug 2026 |
+     | 2 Dec 2027 | High-risk Annex III systems |
+     | 2 Aug 2028 | High-risk Annex I products (for Section B products, such as machinery, vehicles and aircraft, the requirements come mainly through the product's own law) |
+
+   - High-risk systems already on the market before their date are covered only once their design changes significantly; systems intended for public authorities must comply by 2 Aug 2030
    - Identify time-critical compliance activities
    - Assess readiness for applicable enforcement phases
 
