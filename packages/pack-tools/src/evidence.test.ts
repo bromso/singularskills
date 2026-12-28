@@ -489,3 +489,24 @@ Any time  Research plan
 		expect(stdout).toContain("Any time  Research plan\n");
 	});
 });
+
+test("the pack's own twelve artefacts give the menu of the design (§6)", () => {
+	for (const f of ["a", "b", "c", "d", "s", "m"]) put(`${f}.txt`, f);
+	sources([
+		{ id: "S01", file: "a.txt" },
+		{ id: "S02", file: "b.txt", people: "P02" },
+		{ id: "S03", file: "c.txt", people: "P03" },
+		{ id: "S04", file: "d.txt", people: "P04" },
+		{ id: "S05", kind: "survey", file: "s.txt", people: "212 answers" },
+		{ id: "S06", kind: "metrics", file: "m.txt", people: "–" },
+	]);
+	expect(
+		run("menu", "shop").stdout,
+	).toBe(`Ready     Affinity diagram, Empathy map, Research readout, UX metrics scorecard, Opportunity solution tree, Problem statement and HMW
+Thin      Personas (4 participants; 5 or more is safer)
+          User journey map (4 participants; 5 or more is safer)
+Not yet   Usability test findings (needs one of: usability)
+          SWOT analysis (needs one of: desk, internal)
+Any time  Discussion guide, Research plan
+`);
+});
