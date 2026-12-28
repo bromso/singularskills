@@ -29,6 +29,7 @@ export {
 	standardArgsParagraph,
 	type LogFields,
 	validatePackSkill,
+	USER_ONLY_SKILLS,
 	validateSkillRefs,
 	WRITE_LINE,
 } from "./plugin-rules.js";

@@ -65,6 +65,7 @@ const ctx: PackContext = {
 		"references/design/guides/one.md",
 		"skills/development-plan/references/plan-template.md",
 	],
+	hiddenSkills: new Map([["singular-init", ""]]),
 };
 
 /** The handoff paragraph every member fixture of design phase 1 must open Prerequisites with. */
@@ -161,12 +162,26 @@ describe("buildPackContext", () => {
 		writeFileSync(join(root, "skills/development-plan/SKILL.md"), "x");
 		expect(buildPackContext(root).workflows).toEqual([]);
 	});
+
+	it("collects the skills hidden from the model, by their top-level key only", () => {
+		const hide = "disable-model-invocation: true";
+		const files = {
+			"design-a": `---\nname: design-a\n${hide}\nmetadata:\n  replaced-by: x y\n---\n`,
+			"design-b": `---\nname: design-b\nmetadata:\n  ${hide}\n---\n`,
+			"design-c": `---\nname: design-c\n---\n${hide}\n`,
+		};
+		for (const [name, content] of Object.entries(files)) {
+			mkdirSync(join(root, "skills", name), { recursive: true });
+			writeFileSync(join(root, "skills", name, "SKILL.md"), content);
+		}
+		expect(buildPackContext(root).hiddenSkills).toEqual(new Map([["design-a", "x y"]]));
+	});
 });
 
 describe("frontmatter-shape", () => {
 	it("accepts name, description, allowed-tools and metadata with the known keys", () => {
 		const front =
-			'---\nname: design-empathize\ndescription: Plan x\nallowed-tools: Read\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n---\n';
+			'---\nname: design-empathize\ndescription: Plan x\nallowed-tools: Read\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n  replaced-by: development-plan\n---\n';
 		expect(
 			runAs(
 				"design-empathize",
@@ -295,7 +310,7 @@ describe("artifact-root", () => {
 	it("lets singular-* skills read anywhere under .singularskills/", () => {
 		expect(
 			runAs(
-				"singular-init",
+				"singular-status",
 				"Read `.singularskills/design/<project>/01-define.md`, `.singularskills/config.md` and `.singularskills/reports/`.",
 			),
 		).toEqual([]);
@@ -365,7 +380,7 @@ describe("artifact-root", () => {
 		const issues = run("Write `.metapowers/development/<project>/01-plan.md`.");
 		expect(rules(issues)).toEqual(["artifact-root"]);
 		expect(issues[0].message).toContain("legacy artifact root");
-		expect(rules(runAs("singular-init", "Create .metapowers/config.md first."))).toEqual([
+		expect(rules(runAs("singular-status", "Create .metapowers/config.md first."))).toEqual([
 			"artifact-root",
 		]);
 	});
@@ -1116,5 +1131,144 @@ describe("figma-step link", () => {
 		expect(issues.find((i) => i.rule === "reference-resolvable")?.message).toContain(
 			"figma-capabilities.md",
 		);
+	});
+});
+
+describe("hidden skills", () => {
+	const hiddenCtx: PackContext = {
+		...ctx,
+		skillNames: [...ctx.skillNames, "design-ideate", "finance-ratios", "research-create"].sort(),
+		referenceFiles: [
+			...ctx.referenceFiles,
+			"skills/research-create/references/artefacts/empathy-map.md",
+			"skills/research-create/references/artefacts/personas.md",
+		],
+		hiddenSkills: new Map([
+			["design-empathize", "research-create personas"],
+			["design-ideate", "research-create empathy-map"],
+			["finance-ratios", "research-create personas"],
+			["singular-init", ""],
+		]),
+	};
+	const HIDE = "disable-model-invocation: true\n";
+	/** Validates `body` as skill `name`; `hide` and `replacedBy` go into its frontmatter. */
+	function check(
+		name: string,
+		body: string,
+		{ hide = true, replacedBy = "", description = "Plan x", member = "" } = {},
+	): ValidationIssue[] {
+		const by = replacedBy && `  replaced-by: ${replacedBy}\n`;
+		const metadata = member || by ? `metadata:\n${member}${by}` : "";
+		const front = `---\nname: ${name}\ndescription: ${description}\n${hide ? HIDE : ""}${metadata}---\n`;
+		const parsed = parseSkill(`${front}${body}`, `/r/skills/${name}/SKILL.md`);
+		return validatePackSkill(parsed, hiddenCtx);
+	}
+	const POINTER =
+		"# Ratios\n\nThis skill is now an artefact. Invoke the `research-create` skill for the artefact `personas`, passing on: $ARGUMENTS\n";
+	const pointer = (replacedBy: string, body = POINTER) =>
+		check("finance-ratios", body, { replacedBy });
+
+	describe("hidden-skill", () => {
+		it("accepts the four setup skills without a replacement", () => {
+			expect(check("singular-init", "# X\n")).toEqual([]);
+		});
+		it("accepts a hidden member with its full text", () => {
+			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
+			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n`;
+			expect(
+				check("design-empathize", body, { member, replacedBy: "research-create personas" }),
+			).toEqual([]);
+		});
+		it("accepts a pointer without Output, disclaimer or compute paragraph", () => {
+			expect(pointer("research-create personas")).toEqual([]);
+		});
+		it("accepts a pointer that chooses between two templates", () => {
+			const body = POINTER.replace("`personas`", "`personas` or `empathy-map`");
+			expect(pointer("research-create personas, research-create empathy-map", body)).toEqual([]);
+		});
+		it("accepts a skill merged into one without a template", () => {
+			expect(pointer("research-create")).toEqual([]);
+		});
+		it.each([
+			["", /needs `metadata\.replaced-by/],
+			["research-make personas", /`research-make` is not a skill/],
+			["design-ideate", /`design-ideate` is hidden too/],
+			["research-create nope", /skills\/research-create\/references\/artefacts\/nope\.md/],
+			["research-create personas extra", /<skill> \[<template>\]/],
+			["research-create empathy-map", /must name `empathy-map`/],
+			["development-plan", /must name `development-plan`/],
+		])("flags the replacement %j", (replacedBy, message) => {
+			const issues = pointer(replacedBy).filter((issue) => issue.rule === "hidden-skill");
+			expect(issues).toHaveLength(1);
+			expect(issues[0].message).toMatch(message);
+		});
+		it("flags a replacement on a visible skill", () => {
+			const issues = check("development-plan", "# X\n", {
+				hide: false,
+				replacedBy: "research-create personas",
+			});
+			expect(rules(issues)).toEqual(["hidden-skill"]);
+			expect(issues[0].message).toMatch(/only a hidden skill/);
+		});
+		it("flags a setup skill that lost its flag", () => {
+			const issues = check("singular-init", "# X\n", { hide: false });
+			expect(rules(issues)).toEqual(["hidden-skill"]);
+			expect(issues[0].message).toMatch(/disable-model-invocation: true/);
+		});
+	});
+
+	describe("hidden-skill-ref", () => {
+		const refs = (body: string, options = {}) =>
+			check("development-plan", `# X\n\n${body}\n`, { hide: false, ...options })
+				.filter((issue) => issue.rule === "hidden-skill-ref")
+				.map((issue) => issue.message);
+
+		it.each([
+			"For ideas see /design-ideate.",
+			"Then run the `design-ideate` skill",
+			"Run `/design-ideate <project>` first",
+			"Now invoke design-ideate",
+			"Read `../design-ideate/SKILL.md` and follow it",
+			"Read skills/design-ideate/SKILL.md",
+			"If the user did not type anything, run `/design-ideate`",
+		])("flags %j", (text) => {
+			expect(refs(text)).toHaveLength(1);
+		});
+		it("flags a description, once per hidden skill", () => {
+			const description = "Plan x. Not for ideas; see /design-ideate.";
+			expect(refs("Run `/design-ideate`.", { description })).toHaveLength(1);
+		});
+		it("says how to write it, and what replaces the skill", () => {
+			expect(refs("Run `/design-ideate`.")[0]).toBe(
+				'Names `design-ideate`, which Claude cannot start: point to `research-create empathy-map` instead, or write "type `/design-ideate`" for the user to do (each name needs its own "type").',
+			);
+		});
+		it.each([
+			"Type `/design-ideate <project>` first",
+			"typing `/design-ideate` writes it",
+			"Use design-ideate-more",
+			"Read design-ideate.md",
+			"Save it as notes/design-ideate",
+		])("accepts %j", (text) => {
+			expect(refs(text)).toEqual([]);
+		});
+		it("accepts any mention in a hidden skill and in the conductor", () => {
+			const body = "# X\n\nRun `/design-ideate`.\n";
+			for (const [name, hide] of [
+				["singular-init", true],
+				["workflow", false],
+			] as const) {
+				expect(rules(check(name, body, { hide }))).not.toContain("hidden-skill-ref");
+			}
+		});
+		it("checks a reference doc only as part of the skill that bundles it", () => {
+			const doc = parseSkill("Run `/design-ideate`.", "/skills/x/references/design/a.md");
+			expect(validateSkillRefs(doc, hiddenCtx)).toEqual([]);
+			expect(rules(validateSkillRefs(doc, hiddenCtx, "development-plan"))).toEqual([
+				"hidden-skill-ref",
+			]);
+			expect(validateSkillRefs(doc, hiddenCtx, "workflow")).toEqual([]);
+			expect(validateSkillRefs(doc, hiddenCtx, "singular-init")).toEqual([]);
+		});
 	});
 });

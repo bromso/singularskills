@@ -65,6 +65,22 @@ describe("run-evals.sh --dry", () => {
 		expect(result.stdout).toContain("2 case(s)");
 	});
 
+	it("exits 1 and names the case when Claude cannot start its skill", () => {
+		const evals = path.join(root, "evals");
+		const write = (name: string, front: string) => {
+			mkdirSync(path.join(root, "skills", name), { recursive: true });
+			writeFileSync(path.join(root, "skills", name, "SKILL.md"), front);
+			writeCase(path.join("evals", name), "Look into what a good date picker needs.");
+		};
+		write("design-ideate", "---\nname: design-ideate\ndisable-model-invocation: true\n---\n# X\n");
+		write("design-empathize", "---\nname: y\n---\n---\ndisable-model-invocation: true\n---\n");
+		const result = runDry([], { EVALS_DIR: evals });
+		expect(result.status).toBe(1);
+		expect(result.stderr).toBe(
+			"run-evals: evals/design-ideate tests a skill Claude cannot start; move the case to its replacement\n",
+		);
+	});
+
 	it("exits 1 and names the file when a prompt names its skill as a word", () => {
 		writeCase("security-security-policy", "We need written rules for laptops and passwords.");
 		writeCase("development-plan", "Use development-plan to break the payments feature down.");

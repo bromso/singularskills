@@ -1,3 +1,4 @@
+import { USER_ONLY_SKILLS } from "@singularskills/skill-validator";
 import { describe, expect, it } from "vitest";
 import { ARGS_PARAGRAPH } from "./args.js";
 import {
@@ -39,6 +40,7 @@ describe("constants", () => {
 			"singular-improve-skill",
 			"singular-init",
 		]);
+		expect(MODEL_INVOCATION_DISABLED).toEqual(USER_ONLY_SKILLS);
 	});
 });
 
@@ -132,7 +134,29 @@ describe("fixFrontmatter", () => {
 		const input = `---\nallowed-tools: Read\ndisable-model-invocation: true\ndescription: >-\n  Audit API\n  security\nmodel: haiku\nname: api-security\n---\n${body(ARGS_PARAGRAPH("security", "first-token"))}`;
 		const out = fixFrontmatter(input, "security", "security-api-security");
 		expect(out).toMatch(
-			/^---\nname: security-api-security\ndescription: >-\n {2}Audit API\n {2}security\nallowed-tools: Read\nmodel: haiku\nmetadata:\n {2}argument-hint: "\[project\] \[--skip-checks\]"\n---\n/,
+			/^---\nname: security-api-security\ndescription: >-\n {2}Audit API\n {2}security\nallowed-tools: Read\nmodel: haiku\ndisable-model-invocation: true\nmetadata:\n {2}argument-hint: "\[project\] \[--skip-checks\]"\n---\n/,
+		);
+	});
+
+	it("keeps a skill hidden, moves the key to where Claude Code reads it, and hides no other", () => {
+		const front = (top: string, meta: string) =>
+			`---\nname: design-x\ndescription: X\n${top}metadata:\n${meta}---\n\n# X\n`;
+		const hide = "disable-model-invocation: true\n";
+		const by = "  figma-aware: true\n  replaced-by: research-create personas\n";
+		const fixed = front(hide, by);
+		for (const input of [fixed, front("", `  ${hide}${by}`)]) {
+			expect(fixFrontmatter(input, "design", "design-x")).toBe(fixed);
+		}
+		expect(fixFrontmatter(front("", by), "design", "design-x")).toBe(front("", by));
+		const off = front("disable-model-invocation: false\n", by);
+		expect(fixFrontmatter(off, "design", "design-x")).toBe(front("", by));
+	});
+
+	it("puts replaced-by last in metadata", () => {
+		const input =
+			"---\nname: design-x\ndescription: X\nmetadata:\n  replaced-by: a-b\n  figma-aware: true\n  stack-aware: true\n---\n";
+		expect(fixFrontmatter(input, "design", "design-x")).toContain(
+			"  stack-aware: true\n  figma-aware: true\n  replaced-by: a-b\n---",
 		);
 	});
 

@@ -1,4 +1,6 @@
 import { type SlugRule, argsSlugRule } from "./args.js";
+import type { SkillFile } from "./skills.js";
+import type { Workflow } from "./workflows.js";
 
 /** `argument-hint` for skills whose Arguments paragraph takes the first token as the project. */
 export const SLUG_HINT = "[project] [--skip-checks]";
@@ -17,7 +19,11 @@ export const FREE_TEXT_HINTS: Record<string, string> = {
 	"branding-audit": "<brand or URL>",
 };
 
-/** Skills that download or write files outside `.singularskills/`; Claude must not auto-invoke them. */
+/**
+ * Skills that download or write files outside `.singularskills/`; Claude must not auto-invoke
+ * them. MUST equal USER_ONLY_SKILLS in the validator. Any other skill may be hidden by hand when
+ * `metadata.replaced-by` names what Claude uses instead.
+ */
 export const MODEL_INVOCATION_DISABLED = new Set([
 	"singular-find-skill",
 	"singular-create-skill",
@@ -36,7 +42,15 @@ const PLACED_KEYS = [
 /** An entry `renderFrontmatter` puts at the top level: Claude Code ignores it under `metadata`. */
 const USER_ONLY_KEY = "disable-model-invocation";
 /** `metadata` keys in canonical order (spec §6.1, §9); unknown ones follow in original order. */
-const METADATA_ORDER = ["argument-hint", "workflow", "phase", "artifact", "stack-aware"];
+const METADATA_ORDER = [
+	"argument-hint",
+	"workflow",
+	"phase",
+	"artifact",
+	"stack-aware",
+	"figma-aware",
+	"replaced-by",
+];
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?=\n|$)/;
 const TOP_LEVEL_KEY = /^([A-Za-z0-9_-]+)\s*:/;
@@ -123,7 +137,8 @@ function argumentHint(body: string, name: string): string | undefined {
 /**
  * Normalise a skill's frontmatter (spec §6.1): `name` is the skill directory; `description`
  * and any other top-level key are kept verbatim; `disable-model-invocation: true` stands at the
- * top level, only on the skills that write outside `.singularskills/`; `metadata` holds
+ * top level, on the skills in MODEL_INVOCATION_DISABLED and on any other that already has it;
+ * `metadata` holds
  * `argument-hint` (from the Arguments-paragraph variant or the free-text table), then the
  * workflow membership already there. Either key moves when it is in the other place. A skill with no computed hint keeps any hint it already has. The body is untouched. Content
  * without frontmatter is returned unchanged. Idempotent.
@@ -139,10 +154,27 @@ export function fixFrontmatter(content: string, _domain: string, name: string): 
 
 	const computed = argumentHint(content.slice(match[0].length), name);
 	const hint = computed !== undefined ? JSON.stringify(computed) : existingHint;
+	const hidden =
+		MODEL_INVOCATION_DISABLED.has(name) ||
+		blockValue(blocks, USER_ONLY_KEY) === "true" ||
+		existing.some(([key, value]) => key === USER_ONLY_KEY && value.trim() === "true");
 	const entries: [string, string][] = [
 		...(hint !== undefined ? [["argument-hint", hint] as [string, string]] : []),
-		...(MODEL_INVOCATION_DISABLED.has(name) ? [[USER_ONLY_KEY, "true"] as [string, string]] : []),
+		...(hidden ? [[USER_ONLY_KEY, "true"] as [string, string]] : []),
 		...existing.filter(([key]) => key !== "argument-hint" && key !== USER_ONLY_KEY),
 	];
 	return `${renderFrontmatter(name, blocks, entries)}${content.slice(match[0].length)}`;
+}
+
+/**
+ * Whether `skill` is a pointer: a hidden skill that no workflow lists, reduced to a few lines
+ * that send Claude to its replacement. The paragraphs about a skill's own output do not belong in
+ * it. MUST agree with `isPointer` in packages/skill-validator/src/plugin-rules.ts.
+ */
+export function isPointer(skill: SkillFile, workflows: Workflow[]): boolean {
+	const match = FRONTMATTER.exec(skill.content);
+	if (!match) return false;
+	const metadata = metadataEntries(parseFrontmatter(match[1]));
+	if (!metadata.some(([key]) => key === "replaced-by")) return false;
+	return !workflows.some((wf) => wf.phases.some((phase) => phase.skills.includes(skill.name)));
 }

@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { globSync } from "glob";
-import { type ParsedSkill, domainOf } from "./parse-skill.js";
+import { type ParsedSkill, domainOf, parseSkill } from "./parse-skill.js";
 import type { ValidationIssue } from "./rules.js";
 import { type Workflow, loadWorkflows } from "./workflows.js";
 
@@ -15,6 +15,8 @@ export interface PackContext {
 	 * `skills/<name>/references/<path>` (per skill), sorted.
 	 */
 	referenceFiles: string[];
+	/** Skills with a top-level `disable-model-invocation: true` → their `metadata.replaced-by`, or "". */
+	hiddenSkills: Map<string, string>;
 }
 
 /** Phase files (not folder artifacts) that two or more skills of one phase write into. */
@@ -48,6 +50,14 @@ export function buildPackContext(packRoot: string): PackContext {
 		workflows,
 		multiWriterFiles: computeMultiWriterFiles(workflows),
 		referenceFiles,
+		hiddenSkills: new Map(
+			skillNames.flatMap((name): [string, string][] => {
+				const file = path.join(root, "skills", name, "SKILL.md");
+				const parsed = parseSkill(readFileSync(file, "utf-8"), file);
+				if (parsed.frontmatter[USER_ONLY_KEY] !== true) return [];
+				return [[name, String(metadataOf(parsed)[REPLACED_BY] ?? "")]];
+			}),
+		),
 	};
 }
 
@@ -119,6 +129,7 @@ const METADATA_KEYS = new Set([
 	"artifact",
 	"stack-aware",
 	"figma-aware",
+	"replaced-by",
 ]);
 
 function checkFrontmatterShape(parsed: ParsedSkill): ValidationIssue[] {
@@ -824,11 +835,120 @@ function checkComputeWithCode(parsed: ParsedSkill): ValidationIssue[] {
 	];
 }
 
+/** The skills only the user starts, with nothing in their place. MUST equal MODEL_INVOCATION_DISABLED in pack-tools. */
+export const USER_ONLY_SKILLS = new Set([
+	"singular-create-skill",
+	"singular-find-skill",
+	"singular-improve-skill",
+	"singular-init",
+]);
+const REPLACED_BY = "replaced-by";
+const REPLACEMENT = /^([a-z0-9-]+)(?: ([a-z0-9-]+))?$/;
+
+type Replacement = { skill: string; template?: string };
+
+/** `<skill>[ <template>][, …]`; undefined when `value` has another form. */
+function replacements(value: unknown): Replacement[] | undefined {
+	const matches = String(value)
+		.split(",")
+		.map((entry) => REPLACEMENT.exec(entry.trim()));
+	if (matches.includes(null)) return undefined;
+	return matches.flatMap((match) => (match ? [{ skill: match[1], template: match[2] }] : []));
+}
+
+/**
+ * A hidden skill that no workflow lists, reduced to a few lines that send Claude to its
+ * replacement. The rules about a skill's own output do not apply to it. MUST agree with
+ * `isPointer` in packages/pack-tools/src/frontmatter.ts.
+ */
+function isPointer(parsed: ParsedSkill, ctx: PackContext): boolean {
+	if (metadataOf(parsed)[REPLACED_BY] === undefined) return false;
+	return !ctx.workflows.some((wf) => wf.phases.some((phase) => phase.skills.includes(parsed.name)));
+}
+
+function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
+	const issue = (message: string): ValidationIssue[] => [
+		{ rule: "hidden-skill", message, severity: "error" },
+	];
+	const value = metadataOf(parsed)[REPLACED_BY];
+	const userOnly = USER_ONLY_SKILLS.has(parsed.name);
+	if (parsed.frontmatter[USER_ONLY_KEY] !== true) {
+		if (userOnly) return issue(`Only the user starts this skill: set \`${USER_ONLY_KEY}: true\`.`);
+		if (value === undefined) return [];
+		return issue(
+			`\`metadata.${REPLACED_BY}\` is set, but only a hidden skill (\`${USER_ONLY_KEY}: true\` at the top level) has a replacement.`,
+		);
+	}
+	if (value === undefined) {
+		if (userOnly) return [];
+		return issue(
+			`A hidden skill needs \`metadata.${REPLACED_BY}: <skill> [<template>]\`, so that no request loses its answer.`,
+		);
+	}
+	const targets = replacements(value);
+	if (!targets) {
+		return issue(
+			`\`metadata.${REPLACED_BY}\` must be \`<skill> [<template>]\`, several separated by commas; found "${value}".`,
+		);
+	}
+	const pointer = isPointer(parsed, ctx);
+	return targets.flatMap(({ skill, template }) => {
+		if (!ctx.skillNames.includes(skill)) {
+			return issue(`Replacement \`${skill}\` is not a skill of the pack.`);
+		}
+		if (ctx.hiddenSkills.has(skill)) return issue(`Replacement \`${skill}\` is hidden too.`);
+		const file = `skills/${skill}/references/artefacts/${template}.md`;
+		if (template && !ctx.referenceFiles.includes(file)) {
+			return issue(`Replacement template \`${file}\` does not exist.`);
+		}
+		const unnamed = [skill, template].find((name) => name && !parsed.body.includes(name));
+		if (!pointer || !unnamed) return [];
+		return issue(`A skill reduced to a pointer must name \`${unnamed}\` in its text.`);
+	});
+}
+
+/** A skill's name in running text: `/design-ideate`, `design-ideate`, not part of a path or file. */
+const SKILL_MENTION = /(?<![\w./-])\/?([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![\w/-]|\.\w)/g;
+/** A skill's own file, wherever the path starts. */
+const SKILL_FILE = /(?:^|[\s/`])([a-z][a-z0-9-]*)\/SKILL\.md/g;
+/** What stands before a name that the user is told to type. */
+const TYPED = /\b[Tt]yp(?:e|es|ing) `?$/;
+
+/**
+ * Claude cannot start a hidden skill, and reading its file asks for permission, so a text Claude
+ * follows must not send it there. The conductor may: it reaches its members through member.sh.
+ */
+function checkHiddenRefs(owner: string, texts: string[], ctx: PackContext): ValidationIssue[] {
+	if (owner === "workflow" || ctx.hiddenSkills.has(owner)) return [];
+	const named = new Set(
+		texts.flatMap((text) => [
+			...[...text.matchAll(SKILL_MENTION)]
+				.filter(({ index }) => !TYPED.test(text.slice(Math.max(0, index - 12), index)))
+				.map((match) => match[1]),
+			...[...text.matchAll(SKILL_FILE)].map((match) => match[1]),
+		]),
+	);
+	return [...named]
+		.filter((name) => ctx.hiddenSkills.has(name))
+		.map((name) => {
+			const replacement = ctx.hiddenSkills.get(name);
+			const instead = replacement ? `point to \`${replacement}\` instead, or write` : "write";
+			return {
+				rule: "hidden-skill-ref",
+				message: `Names \`${name}\`, which Claude cannot start: ${instead} "type \`/${name}\`" for the user to do (each name needs its own "type").`,
+				severity: "error" as const,
+			};
+		});
+}
+
 export function validatePackSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
+	const pointer = isPointer(parsed, ctx);
+	const texts = [String(parsed.frontmatter.description ?? ""), parsed.body];
 	return [
 		...checkFrontmatterShape(parsed),
-		...checkDisclaimer(parsed),
-		...checkComputeWithCode(parsed),
+		...(pointer ? [] : [...checkDisclaimer(parsed), ...checkComputeWithCode(parsed)]),
+		...checkHiddenSkill(parsed, ctx),
+		...checkHiddenRefs(parsed.name, texts, ctx),
 		...checkNameMatchesDir(parsed),
 		...checkArgumentHint(parsed),
 		...checkFrontmatterKeyOrder(parsed),
@@ -847,9 +967,18 @@ export function validatePackSkill(parsed: ParsedSkill, ctx: PackContext): Valida
 }
 
 /**
- * Checks only slash-command references. Used for reference docs (`references/**\/*.md`),
- * which aren't skills and shouldn't be run through the other skill-shaped rules.
+ * Checks only references to skills. Used for reference docs (`references/**\/*.md`), which aren't
+ * skills and shouldn't be run through the other skill-shaped rules. `owner` is the skill that
+ * bundles the doc; without one (a canonical doc) hidden skills are not looked for, since the
+ * bundled copies are checked.
  */
-export function validateSkillRefs(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
-	return checkSkillRefExists(parsed, ctx);
+export function validateSkillRefs(
+	parsed: ParsedSkill,
+	ctx: PackContext,
+	owner?: string,
+): ValidationIssue[] {
+	return [
+		...checkSkillRefExists(parsed, ctx),
+		...(owner ? checkHiddenRefs(owner, [parsed.body], ctx) : []),
+	];
 }

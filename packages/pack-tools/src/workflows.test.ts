@@ -153,6 +153,16 @@ describe("checkWorkflows", () => {
 		]);
 	});
 
+	test("flags metadata naming a phase that does not list the skill", () => {
+		const wf = design();
+		wf.phases[0].skills.push("design-journey");
+		const skills = [...designSkills(), skill("design-journey", { workflow: "design", phase: 1 })];
+		expect(checkWorkflows([wf], skills)).toEqual([]);
+		expect(checkWorkflows([design()], skills)).toEqual([
+			"design-journey: metadata names design phase 1, which does not list it",
+		]);
+	});
+
 	test("does not check metadata for steps of a cross-domain workflow (phases with a folder)", () => {
 		const feature: Workflow = {
 			name: "build-feature",

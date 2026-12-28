@@ -107,3 +107,31 @@ describe("the real pack", () => {
 		expect(results.filter((r) => r.filePath.endsWith("SKILL.md")).length).toBeGreaterThan(250);
 	});
 });
+
+describe("references to hidden skills", () => {
+	const HIDDEN =
+		"---\nname: singular-init\ndescription: Set up a project. Use when the user types the command for a new project.\ndisable-model-invocation: true\n---\n# Init\n";
+
+	it("checks a skill's bundled copy, not the canonical file", () => {
+		setup({
+			"skills/development-plan/SKILL.md": `${VALID_FM}# Foo\n`,
+			"skills/development-plan/references/a.md": "Run `/singular-init`.",
+			"skills/singular-init/SKILL.md": HIDDEN,
+			"references/development/a.md": "Run `/singular-init`.",
+		});
+		const failed = runValidator(SKILLS).results.filter(({ result }) =>
+			result.errors.some((error) => error.rule === "hidden-skill-ref"),
+		);
+		expect(failed.map(({ filePath }) => filePath.slice(TMP.length + 1))).toEqual([
+			"skills/development-plan/references/a.md",
+		]);
+	});
+
+	it("the pack has none, and every hidden skill has a replacement", () => {
+		const rules = runValidator(REPO_SKILLS).results.flatMap(({ result }) =>
+			result.errors.map((error) => error.rule),
+		);
+		expect(rules).not.toContain("hidden-skill-ref");
+		expect(rules).not.toContain("hidden-skill");
+	});
+});
