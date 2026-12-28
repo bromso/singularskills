@@ -327,6 +327,9 @@ clause is wise, or that a control works. The skills say so.
 
 ## 10. Decisions for the owner
 
+**Approved by the owner on 2026-12-28:** the design, and all six recommendations
+below as they stand. *(owner)*
+
 | # | Question | Recommendation |
 | --- | --- | --- |
 | 1 | May about 200 of the 340 skills be hidden from Claude, step by step, each when its replacement ships? You can still type them. Claude no longer picks them itself, and other AI tools may still list them all. | Yes. It is one line per skill to undo. |
