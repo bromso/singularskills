@@ -3,6 +3,7 @@
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
+  evidence.py menu <project>              print which artefacts the evidence can support
   evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
@@ -451,6 +452,90 @@ def text_files(folder, skip):
                 yield os.path.join(current, name)
 
 
+# --- The menu --------------------------------------------------------------------------------
+
+KINDS = ("interview", "usability", "diary", "survey", "metrics", "support", "desk", "internal")
+GROUPS = ("before", "understand", "map", "decide")
+UNITS = {
+    "participants": ("participant", "participants"),
+    "answers": ("answer", "answers"),
+    "kinds": ("kind of source", "kinds of source"),
+}
+
+
+def words(value):
+    return [word.strip() for word in value.split(",") if word.strip() and word.strip() != NONE]
+
+
+def load_catalogue(path):
+    return [
+        {
+            "slug": row["slug"],
+            "title": row["title"],
+            "group": row["group"],
+            "any": words(row["needs one of"]),
+            "all": words(row["needs all of"]),
+            "safer": {k: int(n) for k, n in (item.split() for item in words(row["safer from"]))},
+        }
+        for row in parse_table(read_file(path))
+    ]
+
+
+def team_template(path):
+    """A team's own template, read as catalogue entry; raises ValueError with what is wrong."""
+    lines = read_file(path).splitlines()
+    if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
+        raise ValueError("no frontmatter")
+    entry = {"any": [], "all": [], "safer": {}}
+    parent = None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        match = re.match(r"^(\s*)([\w-]+):\s*(.*?)\s*(?:\s#.*)?$", line)
+        if not match:
+            continue
+        indent, key, value = match.groups()
+        value = value.strip("\"'")
+        if not indent:
+            parent = key
+            if key in ("slug", "title", "group"):
+                entry[key] = value
+        elif parent == "needs" and key in ("any", "all"):
+            entry[key] = words(value.strip("[]"))
+        elif parent == "safer-from" and key in UNITS and value.isdigit():
+            entry["safer"][key] = int(value)
+    if entry.get("slug") != os.path.splitext(os.path.basename(path))[0]:
+        raise ValueError("slug is not the file name")
+    if not entry.get("title"):
+        raise ValueError("no title")
+    if entry.get("group") not in GROUPS:
+        raise ValueError('unknown group "%s"' % entry.get("group", ""))
+    for kind in entry["any"] + entry["all"]:
+        if kind not in KINDS:
+            raise ValueError('unknown kind "%s"' % kind)
+    return entry
+
+
+def status_of(entry, kinds, have):
+    """(status, why) of one artefact, from the kinds and counts the evidence holds."""
+    if not entry["any"] and not entry["all"]:
+        return "Any time", ""
+    missing = []
+    if entry["any"] and not kinds & set(entry["any"]):
+        missing.append("needs one of: " + ", ".join(entry["any"]))
+    absent = [kind for kind in entry["all"] if kind not in kinds]
+    if absent:
+        missing.append("needs: " + ", ".join(absent))
+    if missing:
+        return "Not yet", "; ".join(missing)
+    short = [
+        "%d %s; %d or more is safer" % (have[key], UNITS[key][have[key] != 1], least)
+        for key, least in entry["safer"].items()
+        if have[key] < least
+    ]
+    return ("Thin", "; ".join(short)) if short else ("Ready", "")
+
+
 # --- Commands --------------------------------------------------------------------------------
 
 
@@ -505,6 +590,41 @@ def command_text(options):
     return 0
 
 
+def command_menu(options):
+    entries = {entry["slug"]: entry for entry in load_catalogue(options.catalogue)}
+    problems = []
+    team = os.path.join(options.root, ".singularskills", "templates")
+    for name in sorted(os.listdir(team)) if os.path.isdir(team) else []:
+        if not name.endswith(".md"):
+            continue
+        try:
+            entry = team_template(os.path.join(team, name))
+            entries[entry["slug"]] = entry
+        except ValueError as error:
+            problems.append("not checked: templates/%s: %s" % (name, error))
+    read = [s for s in load_sources(project_folder(options)) if s.get("status") == "read"]
+    people, answers = set(), 0
+    for source in read:
+        people |= participants(source)
+        counted = re.match(r"(\d[\d ,.]*) ", source.get("people", "") + " ")
+        if counted:
+            answers = max(answers, int(re.sub(r"\D", "", counted.group(1))))
+    kinds = {source.get("kind") for source in read}
+    have = {"participants": len(people), "answers": answers, "kinds": len(kinds)}
+    lines = {"Ready": [], "Thin": [], "Not yet": [], "Any time": []}
+    for entry in sorted(entries.values(), key=lambda e: (GROUPS.index(e["group"]), e["title"].lower())):
+        status, why = status_of(entry, kinds, have)
+        lines[status].append("%s (%s)" % (entry["title"], why) if why else entry["title"])
+    for status, titles in lines.items():
+        if status in ("Ready", "Any time"):
+            titles = [", ".join(titles)] if titles else []
+        for at, title in enumerate(titles):
+            print("%-10s%s" % ("" if at else status, title))
+    for problem in problems:
+        print(problem)
+    return 0
+
+
 def command_check(options):
     project_dir = project_folder(options)
     if not load_sources(project_dir):
@@ -539,6 +659,11 @@ def main(arguments):
     text = commands.add_parser("text")
     text.add_argument("file")
     text.set_defaults(run=command_text)
+    menu = commands.add_parser("menu")
+    menu.add_argument("project")
+    here = os.path.dirname(os.path.abspath(__file__))
+    menu.add_argument("--catalogue", default=os.path.join(here, "artefact-catalogue.md"))
+    menu.set_defaults(run=command_menu)
     check = commands.add_parser("check")
     check.add_argument("project")
     check.set_defaults(run=command_check)

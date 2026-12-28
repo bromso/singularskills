@@ -395,3 +395,97 @@ describe("check: artefacts", () => {
 		expect(check().stdout).toContain("research-plan.md:9: holds a participant's name (P02)");
 	});
 });
+
+describe("menu", () => {
+	const HEAD =
+		"| Slug | Title | Group | Needs one of | Needs all of | Safer from | Aliases |\n| --- | --- | --- | --- | --- | --- | --- |\n";
+	const menu = () => run("menu", "shop", "--catalogue", "catalogue.md");
+	beforeEach(() => {
+		put(
+			"catalogue.md",
+			`${HEAD}| research-plan | Research plan | before | – | – | – | – |
+| affinity-diagram | Affinity diagram | understand | interview, survey | – | – | – |
+| personas | Personas | understand | interview, diary | – | participants 5 | – |
+| swot-analysis | SWOT analysis | decide | desk, internal | – | kinds 2 | SWOT |
+`,
+		);
+		for (const f of ["a", "b", "c", "d", "s", "m"]) put(`${f}.txt`, f);
+	});
+	const four: Source[] = [
+		{ id: "S01", file: "a.txt" },
+		{ id: "S02", file: "b.txt", people: "P02" },
+		{ id: "S03", file: "c.txt", people: "P03" },
+		{ id: "S04", file: "d.txt", people: "P04" },
+		{ id: "S05", kind: "survey", file: "s.txt", people: "212 answers" },
+		{ id: "S06", kind: "metrics", file: "m.txt", people: "–" },
+	];
+
+	test("says what is ready, thin, missing and always possible", () => {
+		sources(four);
+		expect(menu()).toMatchObject({
+			status: 0,
+			stdout: `Ready     Affinity diagram
+Thin      Personas (4 participants; 5 or more is safer)
+Not yet   SWOT analysis (needs one of: desk, internal)
+Any time  Research plan
+`,
+		});
+	});
+
+	test("an unread source does not count, and one person in two sources counts once", () => {
+		sources([
+			...four,
+			{ id: "S07", file: "x.mov", people: "P05", status: "not read: video", sha: "–" },
+			{ id: "S08", kind: "diary", file: "a.txt" },
+		]);
+		expect(menu().stdout).toContain("Personas (4 participants;");
+	});
+
+	test("answers come from the largest source, never a sum", () => {
+		put(
+			"catalogue.md",
+			`${HEAD}| score | Scorecard | understand | survey | – | answers 30, kinds 3 | – |\n`,
+		);
+		sources([
+			{ id: "S01", kind: "survey", file: "a.txt", people: "20 answers" },
+			{ id: "S02", kind: "survey", file: "b.txt", people: "20 answers" },
+		]);
+		expect(menu().stdout).toBe(
+			"Thin      Scorecard (20 answers; 30 or more is safer; 1 kind of source; 3 or more is safer)\n",
+		);
+	});
+
+	test("half of what is needed is not yet, and names the rest", () => {
+		put(
+			"catalogue.md",
+			`${HEAD}| score | Scorecard | understand | – | survey, metrics | – | – |\n`,
+		);
+		sources([{ id: "S01", kind: "survey", file: "a.txt", people: "20 answers" }]);
+		expect(menu().stdout).toBe("Not yet   Scorecard (needs: metrics)\n");
+	});
+
+	test("a team's templates replace and add; a broken one is named and skipped", () => {
+		sources(four);
+		const team = ".singularskills/templates";
+		put(
+			`${team}/personas.md`,
+			"---\nslug: personas\ntitle: Our personas\ngroup: understand\nneeds:\n  any: [interview]\nsafer-from:\n  participants: 3\n---\n",
+		);
+		put(
+			`${team}/trust-map.md`,
+			"---\nslug: trust-map\ntitle: Trust map # ours\ngroup: map\nneeds:\n  all: [interview, survey]\n---\n",
+		);
+		put(`${team}/bad.md`, "---\nslug: bad\ntitle: Bad\ngroup: map\nneeds:\n  any: [gossip]\n---\n");
+		const { stdout, status } = menu();
+		expect(status).toBe(0);
+		expect(stdout).toContain("Ready     Affinity diagram, Our personas, Trust map\n");
+		expect(stdout).toContain('not checked: templates/bad.md: unknown kind "gossip"\n');
+	});
+
+	test("with no evidence, only what needs none is offered", () => {
+		const { stdout, status } = menu();
+		expect(status).toBe(0);
+		expect(stdout).not.toMatch(/^(Ready|Thin)/m);
+		expect(stdout).toContain("Any time  Research plan\n");
+	});
+});
