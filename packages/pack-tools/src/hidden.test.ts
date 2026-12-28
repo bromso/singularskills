@@ -10,6 +10,7 @@ import {
 } from "@singularskills/skill-validator";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { genAdapters } from "./adapters.js";
+import { privateDomains } from "./domains.js";
 import { genGates } from "./gates.js";
 import { listSkills } from "./skills.js";
 import { checkWorkflows, loadWorkflows } from "./workflows.js";
@@ -94,6 +95,11 @@ beforeEach(() => {
 	);
 	write(".claude-plugin/plugin.json", '{ "name": "p", "version": "1.0.0", "description": "P" }');
 	write("packages/pack-tools/hooks/gate-hook.sh", "#!/bin/sh\n");
+	// The real members' generated text names the private domains, so this pack declares them too.
+	for (const domain of privateDomains(repoRoot)) {
+		const file = `references/${domain}/domain.json`;
+		write(file, readFileSync(path.join(repoRoot, file), "utf-8"));
+	}
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
