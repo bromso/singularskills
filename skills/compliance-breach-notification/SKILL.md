@@ -84,6 +84,8 @@ Then append the `started` line again with `"event":"finished"`.
 
 **If it has happened:** the deadlines first, soonest at the top, passed ones marked, each with who must be told, who files and the source; then what is still unknown and which deadlines it could change; then where the file is. If a row used was checked more than six months ago, say so. **In advance:** the shortest deadline and whether the company could meet it today, the readiness score, and the three gaps to close first.
 
-End the reply and the file with this paragraph, verbatim:
+The reply ends with the same paragraph as the file.
+
+End the artifact with this paragraph, verbatim:
 
 > **Not legal or audit advice.** This artifact supports preparation for compliance work; certification, attestation and regulatory conclusions require a qualified auditor or counsel.
