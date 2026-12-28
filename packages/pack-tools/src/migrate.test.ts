@@ -211,7 +211,7 @@ describe("newFrontmatter", () => {
 				{ domain: "metapowers", name: "find-skill" },
 			),
 		).toBe(
-			'---\nname: singular-find-skill\ndescription: Find it.\nmetadata:\n  argument-hint: "<topic>"\n  disable-model-invocation: true\n---',
+			'---\nname: singular-find-skill\ndescription: Find it.\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "<topic>"\n---',
 		);
 	});
 

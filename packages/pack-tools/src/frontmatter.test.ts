@@ -85,7 +85,7 @@ describe("fixFrontmatter", () => {
 	it("uses the free-text hint table and disables model invocation for find-skill", () => {
 		const out = fixFrontmatter(findSkillFixture, "singular", "singular-find-skill");
 		expect(out).toMatch(
-			/^---\nname: singular-find-skill\ndescription: Search .*\nmetadata:\n {2}argument-hint: "<topic>"\n {2}disable-model-invocation: true\n---\n/,
+			/^---\nname: singular-find-skill\ndescription: Search .*\ndisable-model-invocation: true\nmetadata:\n {2}argument-hint: "<topic>"\n---\n/,
 		);
 	});
 
@@ -94,16 +94,21 @@ describe("fixFrontmatter", () => {
 			"---\nname: singular-detect\ndescription: Detect the project stack\n---\n\n# Detect\n\nDetect things.\n",
 		);
 		expect(fixFrontmatter(noArgsFixture, "singular", "singular-init")).toMatch(
-			/^---\nname: singular-init\ndescription: .*\nmetadata:\n {2}disable-model-invocation: true\n---\n/,
+			/^---\nname: singular-init\ndescription: .*\ndisable-model-invocation: true\n---\n/,
 		);
 	});
 
-	it("moves top-level argument-hint and disable-model-invocation under metadata", () => {
-		const input =
-			'---\nname: singular-find-skill\ndescription: Find\nargument-hint: "<topic>"\ndisable-model-invocation: true\n---\n\n# F\n';
-		expect(fixFrontmatter(input, "singular", "singular-find-skill")).toBe(
+	it("moves argument-hint under metadata and disable-model-invocation to the top level", () => {
+		// Claude Code reads disable-model-invocation only at the top level.
+		const fixed =
+			'---\nname: singular-find-skill\ndescription: Find\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "<topic>"\n---\n\n# F\n';
+		for (const input of [
+			'---\nname: singular-find-skill\ndescription: Find\nargument-hint: "<topic>"\ndisable-model-invocation: true\n---\n\n# F\n',
 			'---\nname: singular-find-skill\ndescription: Find\nmetadata:\n  argument-hint: "<topic>"\n  disable-model-invocation: true\n---\n\n# F\n',
-		);
+			fixed,
+		]) {
+			expect(fixFrontmatter(input, "singular", "singular-find-skill")).toBe(fixed);
+		}
 	});
 
 	it("keeps workflow membership in canonical metadata order", () => {

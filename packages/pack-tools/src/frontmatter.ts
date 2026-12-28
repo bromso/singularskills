@@ -33,15 +33,10 @@ const PLACED_KEYS = [
 	"argument-hint",
 	"disable-model-invocation",
 ];
+/** An entry `renderFrontmatter` puts at the top level: Claude Code ignores it under `metadata`. */
+const USER_ONLY_KEY = "disable-model-invocation";
 /** `metadata` keys in canonical order (spec §6.1, §9); unknown ones follow in original order. */
-const METADATA_ORDER = [
-	"argument-hint",
-	"disable-model-invocation",
-	"workflow",
-	"phase",
-	"artifact",
-	"stack-aware",
-];
+const METADATA_ORDER = ["argument-hint", "workflow", "phase", "artifact", "stack-aware"];
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?=\n|$)/;
 const TOP_LEVEL_KEY = /^([A-Za-z0-9_-]+)\s*:/;
@@ -82,8 +77,9 @@ export function metadataEntries(blocks: FrontmatterBlock[]): [string, string][] 
 
 /**
  * The frontmatter block (spec §6.1): `name`, the `description` text verbatim, any other
- * top-level keys verbatim in original order (e.g. `allowed-tools`), then `metadata` with
- * `entries` in canonical order. `metadata` is omitted when `entries` is empty.
+ * top-level keys verbatim in original order (e.g. `allowed-tools`), `disable-model-invocation`
+ * when `entries` has it, then `metadata` with the other `entries` in canonical order.
+ * `metadata` is omitted when no entry is left for it.
  */
 export function renderFrontmatter(
 	name: string,
@@ -98,11 +94,22 @@ export function renderFrontmatter(
 		const at = METADATA_ORDER.indexOf(key);
 		return at < 0 ? METADATA_ORDER.length : at;
 	};
-	const sorted = [...entries].sort(([a], [b]) => rank(a) - rank(b));
+	const userOnly = entries
+		.filter(([key]) => key === USER_ONLY_KEY)
+		.map(([key, value]) => `${key}: ${value}`);
+	const sorted = entries
+		.filter(([key]) => key !== USER_ONLY_KEY)
+		.sort(([a], [b]) => rank(a) - rank(b));
 	const metadata = sorted.length
 		? [`metadata:\n${sorted.map(([key, value]) => `  ${key}: ${value}`).join("\n")}`]
 		: [];
-	const lines = [`name: ${name}`, ...(description ? [description] : []), ...others, ...metadata];
+	const lines = [
+		`name: ${name}`,
+		...(description ? [description] : []),
+		...others,
+		...userOnly,
+		...metadata,
+	];
 	return `---\n${lines.join("\n")}\n---`;
 }
 
@@ -115,11 +122,10 @@ function argumentHint(body: string, name: string): string | undefined {
 
 /**
  * Normalise a skill's frontmatter (spec §6.1): `name` is the skill directory; `description`
- * and any other top-level key are kept verbatim; `metadata` holds `argument-hint` (from the
- * Arguments-paragraph variant or the free-text table), `disable-model-invocation: true` only
- * on the skills that write outside `.singularskills/`, then the workflow membership already
- * there. A top-level `argument-hint` or `disable-model-invocation` moves under `metadata`. A
- * skill with no computed hint keeps any hint it already has. The body is untouched. Content
+ * and any other top-level key are kept verbatim; `disable-model-invocation: true` stands at the
+ * top level, only on the skills that write outside `.singularskills/`; `metadata` holds
+ * `argument-hint` (from the Arguments-paragraph variant or the free-text table), then the
+ * workflow membership already there. Either key moves when it is in the other place. A skill with no computed hint keeps any hint it already has. The body is untouched. Content
  * without frontmatter is returned unchanged. Idempotent.
  */
 export function fixFrontmatter(content: string, _domain: string, name: string): string {
@@ -135,10 +141,8 @@ export function fixFrontmatter(content: string, _domain: string, name: string): 
 	const hint = computed !== undefined ? JSON.stringify(computed) : existingHint;
 	const entries: [string, string][] = [
 		...(hint !== undefined ? [["argument-hint", hint] as [string, string]] : []),
-		...(MODEL_INVOCATION_DISABLED.has(name)
-			? [["disable-model-invocation", "true"] as [string, string]]
-			: []),
-		...existing.filter(([key]) => key !== "argument-hint" && key !== "disable-model-invocation"),
+		...(MODEL_INVOCATION_DISABLED.has(name) ? [[USER_ONLY_KEY, "true"] as [string, string]] : []),
+		...existing.filter(([key]) => key !== "argument-hint" && key !== USER_ONLY_KEY),
 	];
 	return `${renderFrontmatter(name, blocks, entries)}${content.slice(match[0].length)}`;
 }

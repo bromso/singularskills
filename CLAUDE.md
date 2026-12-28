@@ -26,7 +26,7 @@ Run from the repository root unless a directory is given.
 
 - **Skill names**: the folder is `skills/<domain>-<skill>/` and the frontmatter `name` equals it; invoked as `/<domain>-<skill>`.
 - **Descriptions**: verb-first sentence, then `Use when <the user's situation, at least six words>.`, optionally `Not for <x>; see /<domain>-<skill>.`; 120 to 400 characters (enforced by skill-validator).
-- **Frontmatter**: only `name`, `description`, `allowed-tools` and `metadata` at the top level; `metadata` holds `argument-hint`, `workflow`, `phase`, `artifact`, `disable-model-invocation`.
+- **Frontmatter**: only `name`, `description`, `allowed-tools`, `disable-model-invocation` and `metadata` at the top level; `metadata` holds `argument-hint`, `workflow`, `phase`, `artifact`. `disable-model-invocation: true` is only for the four setup skills the user must start by typing them (`MODEL_INVOCATION_DISABLED` in `packages/pack-tools/src/frontmatter.ts`).
 - **Artifacts**: written to `.singularskills/<folder>/<project>/` with numbered prefixes (`01-`, `02-`, ...); the run log is `.singularskills/log.jsonl`.
 - **Generated files**: never edit `skills/*/scripts/gate.sh`, `skills/*/references/` copies of `references/<domain>/` files, or `adapters/`; edit the source and regenerate.
 - **Commits**: conventional commits (`feat(design):`, `fix(docs):`, `chore:`, `ci:`).

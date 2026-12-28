@@ -31,7 +31,7 @@ beforeEach(() => {
 	);
 	write(
 		"skills/singular-find-skill/SKILL.md",
-		'---\nname: singular-find-skill\ndescription: Find a skill.\nmetadata:\n  argument-hint: "<topic>"\n  disable-model-invocation: true\n---\n\n# Find\n',
+		'---\nname: singular-find-skill\ndescription: Find a skill.\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "<topic>"\n---\n\n# Find\n',
 	);
 	write(
 		"workflows/design.yml",

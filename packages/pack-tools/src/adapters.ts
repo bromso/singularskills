@@ -21,7 +21,8 @@ const GEMINI_COMMANDS = "adapters/gemini/commands";
 
 type Frontmatter = {
 	description?: unknown;
-	metadata?: { "argument-hint"?: unknown; "disable-model-invocation"?: unknown };
+	"disable-model-invocation"?: unknown;
+	metadata?: { "argument-hint"?: unknown };
 };
 
 /** The pack's identity, read from the Claude manifest (the one hand-written manifest). */
@@ -48,12 +49,12 @@ function frontmatter(skill: SkillFile): Frontmatter {
  * `/<name>` in Claude Code, only for a skill the model may not start itself; undefined for the
  * rest. Claude Code lists every plugin skill as a command already, and a command of the same name
  * hides the skill: the Skill tool then returns the command's text instead of the skill's.
- * The command does not stop the model from starting the skill; only a top-level
- * `disable-model-invocation` in SKILL.md would, which the pack's frontmatter rule leaves out.
+ * The skill's own top-level `disable-model-invocation` is what stops the model; the command only
+ * adds the argument hint, which Claude Code does not read from `metadata`.
  */
 function claudeCommand(skill: SkillFile): string | undefined {
-	const { description, metadata } = frontmatter(skill);
-	if (metadata?.["disable-model-invocation"] !== true) return undefined;
+	const { description, metadata, "disable-model-invocation": userOnly } = frontmatter(skill);
+	if (userOnly !== true) return undefined;
 	const lines = ["---", `description: ${JSON.stringify(description)}`];
 	const hint = metadata?.["argument-hint"];
 	if (typeof hint === "string") lines.push(`argument-hint: ${JSON.stringify(hint)}`);
