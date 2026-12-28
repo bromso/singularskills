@@ -43,7 +43,12 @@ function run(file: string) {
 	return spawnSync("bash", [hook], { input, encoding: "utf-8" });
 }
 
-function skipped(projectName: string, artifact: string, workflow = "design"): string {
+function skipped(
+	projectName: string,
+	artifact: string,
+	workflow = "design",
+	note = "none given",
+): string {
 	return `${JSON.stringify({
 		ts: "2026-10-29T10:00:00Z",
 		skill: "design-define-component",
@@ -52,7 +57,7 @@ function skipped(projectName: string, artifact: string, workflow = "design"): st
 		project: projectName,
 		event: "skipped",
 		artifact,
-		note: "none given",
+		note,
 	})}\n`;
 }
 
@@ -69,6 +74,14 @@ test("gate-hook exits 0 when log.jsonl has a skipped event for that artifact and
 	const result = run(".singularskills/design/date-picker/02-define.md");
 	expect(result.stderr).toBe("");
 	expect(result.status).toBe(0);
+});
+
+test("gate-hook opens on a private domain's skipped event, which carries no reason", () => {
+	const line = skipped("acme", "02-gap.md", "compliance", "reason not logged");
+	const target = ".singularskills/compliance/acme/02-gap.md";
+	expect(run(target).status).toBe(2);
+	write(path.join(project, ".singularskills/log.jsonl"), line);
+	expect(run(target).status).toBe(0);
 });
 
 test("gate-hook ignores a skipped event for another project", () => {

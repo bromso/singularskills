@@ -17,7 +17,12 @@ import { fixSkillText } from "./skill-text.js";
 import { type SkillFile, assertPackRoot, listSkills, writeIfChanged } from "./skills.js";
 import { type Workflow, checkWorkflows, loadWorkflows } from "./workflows.js";
 
-type Transform = (content: string, domain: string, name: string) => string;
+type Transform = (
+	content: string,
+	domain: string,
+	name: string,
+	privateDomains: string[],
+) => string;
 type SkillTransform = (skill: SkillFile) => string;
 /**
  * Receives every skill and the pack root first (for cross-skill facts and the workflow files),
@@ -27,9 +32,10 @@ type Command = (skills: SkillFile[], packRoot: string) => SkillTransform;
 
 const perSkill =
 	(transform: Transform): Command =>
-	() =>
-	(skill) =>
-		transform(skill.content, skill.domain, skill.name);
+	(_skills, packRoot) => {
+		const names = privateDomains(path.join(packRoot, ".."));
+		return (skill) => transform(skill.content, skill.domain, skill.name, names);
+	};
 
 /**
  * Apply `command` to every SKILL.md under `packRoot`, printing each path that changes. With

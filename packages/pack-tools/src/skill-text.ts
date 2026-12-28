@@ -1,4 +1,4 @@
-import { argsSlugRule, logFields, replaceArgsParagraph } from "./args.js";
+import { argsSlugRule, replaceArgsParagraph, skillLogFields } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
 import { metadataEntries, parseFrontmatter } from "./frontmatter.js";
 import { gatedSkills } from "./gates.js";
@@ -62,10 +62,19 @@ function sectionEnd(lines: string[], start: number): number {
 	return lines.length;
 }
 
-/** The Arguments paragraph with the skill's literal log fields (see `logFields`). */
-export function fixArgs(content: string, domain: string, name: string): string {
+/** The Arguments paragraph with the skill's literal log fields (see `skillLogFields`). */
+export function fixArgs(
+	content: string,
+	domain: string,
+	name: string,
+	privateDomains: string[],
+): string {
 	if (argsSlugRule(content) === undefined) return content;
-	return replaceArgsParagraph(content, domain, logFields(content, name));
+	return replaceArgsParagraph(
+		content,
+		domain,
+		skillLogFields(content, domain, name, privateDomains),
+	);
 }
 
 /** One run-log line of `member` for `event`, as the Arguments paragraph's `skipped` line. */
@@ -491,7 +500,7 @@ export function fixSkillText(
 	const members = memberships(workflows);
 	const gated = gatedSkills(workflows);
 	return (skill) => {
-		let out = fixArgs(skill.content, skill.domain, skill.name);
+		let out = fixArgs(skill.content, skill.domain, skill.name, privateDomains);
 		out = fixStartStep(out, members.get(skill.name), gated.has(skill.name));
 		out = fixHandoff(out, members.get(skill.name));
 		const skip = privateDomains.filter((name) => name !== skill.domain);

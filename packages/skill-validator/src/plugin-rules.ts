@@ -209,9 +209,17 @@ export type SlugRule = "first-token" | "basename";
 
 /**
  * The literal values of a skill's `skipped` line: its name, its phase (`null` for a utility)
- * and the artifact it writes. A field left out keeps its placeholder.
+ * and the artifact it writes. A field left out keeps its placeholder. A `private` domain's line
+ * carries no reason.
  */
-export type LogFields = { skill?: string; phase?: number | null; artifact?: string };
+export type LogFields = {
+	skill?: string;
+	phase?: number | null;
+	artifact?: string;
+	private?: boolean;
+};
+
+const LOGGED_REASON = '<reason or \\"none given\\">';
 
 /** The standard Arguments paragraph for `workflow` and `fields`, in the given slug-rule variant. */
 export function standardArgsParagraph(
@@ -225,6 +233,7 @@ export function standardArgsParagraph(
 	if (fields.artifact !== undefined) {
 		text = text.replace('"<artifact file>"', `"${fields.artifact}"`);
 	}
+	if (fields.private) text = text.replace(LOGGED_REASON, "reason not logged");
 	return rule === "basename" ? text.replace(FIRST_TOKEN_SENTENCE, BASENAME_SENTENCE) : text;
 }
 
@@ -594,17 +603,20 @@ function checkArtifactRoot(parsed: ParsedSkill, ctx: PackContext): ValidationIss
 	return [...legacy, ...outside];
 }
 
-function hasArgsParagraph(parsed: ParsedSkill): boolean {
+function hasArgsParagraph(parsed: ParsedSkill, ctx: PackContext): boolean {
 	const variants: SlugRule[] = ["first-token", "basename"];
-	const fields = logFieldsOf(parsed);
+	const fields = {
+		...logFieldsOf(parsed),
+		private: ctx.privateDomains.includes(parsed.domain),
+	};
 	return variants.some((rule) =>
 		parsed.body.includes(standardArgsParagraph(parsed.domain, rule, fields)),
 	);
 }
 
-function checkSkipChecks(parsed: ParsedSkill): ValidationIssue[] {
+function checkSkipChecks(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
 	if (!parsed.body.includes("--skip-checks")) return [];
-	if (hasArgsParagraph(parsed)) return [];
+	if (hasArgsParagraph(parsed, ctx)) return [];
 	return [
 		{
 			rule: "skip-checks-standard",
@@ -723,8 +735,8 @@ function checkNameMatchesDir(parsed: ParsedSkill): ValidationIssue[] {
 	];
 }
 
-function checkArgumentHint(parsed: ParsedSkill): ValidationIssue[] {
-	if (!hasArgsParagraph(parsed)) return [];
+function checkArgumentHint(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
+	if (!hasArgsParagraph(parsed, ctx)) return [];
 	const hint = metadataOf(parsed)["argument-hint"];
 	if (typeof hint === "string" && hint.trim().length > 0) return [];
 	return [
@@ -976,12 +988,12 @@ export function validatePackSkill(parsed: ParsedSkill, ctx: PackContext): Valida
 		...checkHiddenSkill(parsed, ctx),
 		...checkHiddenRefs(parsed.name, texts, ctx),
 		...checkNameMatchesDir(parsed),
-		...checkArgumentHint(parsed),
+		...checkArgumentHint(parsed, ctx),
 		...checkFrontmatterKeyOrder(parsed),
 		...checkReferences(parsed, ctx),
 		...checkArgsInPath(parsed),
 		...checkArtifactRoot(parsed, ctx),
-		...checkSkipChecks(parsed),
+		...checkSkipChecks(parsed, ctx),
 		...checkSkillRefExists(parsed, ctx),
 		...checkPhaseFileAppend(parsed, ctx),
 		...checkWorkflowHandoff(parsed, ctx),

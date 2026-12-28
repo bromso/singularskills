@@ -66,7 +66,7 @@ const ctx: PackContext = {
 		"skills/development-plan/references/plan-template.md",
 	],
 	hiddenSkills: new Map([["singular-init", ""]]),
-	privateDomains: ["design", "legal", "sales"],
+	privateDomains: ["legal", "sales"],
 };
 const recall = (shared: boolean, skip = ["legal", "sales"]) => recallStep({ shared, skip });
 
@@ -592,11 +592,19 @@ describe("recall-step", () => {
 		expect(rules(runAs("design-empathize", wrong, empathizeFront))).toContain("recall-step");
 	});
 
-	it("rejects a list of private folders that names its own domain or misses one", () => {
-		for (const skip of [["design", "legal", "sales"], ["legal"], []]) {
+	it("a private domain's member skips the other private folders, never its own", () => {
+		const own = { ...ctx, privateDomains: ["design", "legal", "sales"] };
+		const flagged = (skip: string[]) => {
 			const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, skip)}\n`;
-			expect(rules(runAs("design-empathize", body, empathizeFront))).toContain("recall-step");
-		}
+			const file = "/r/skills/design-empathize/SKILL.md";
+			return rules(validatePackSkill(parseSkill(`${empathizeFront}${body}`, file), own)).includes(
+				"recall-step",
+			);
+		};
+		expect(flagged(["legal", "sales"])).toBe(false);
+		expect(flagged(["design", "legal", "sales"])).toBe(true);
+		expect(flagged(["legal"])).toBe(true);
+		expect(flagged([])).toBe(true);
 	});
 
 	it("rejects a later-phase member or a utility carrying the marker", () => {
@@ -713,6 +721,21 @@ describe("skip-checks-standard", () => {
 		expect(rules(run(standardArgsParagraph("development", "first-token")))).toContain(
 			"skip-checks-standard",
 		);
+	});
+
+	it("rejects a private domain's paragraph that asks for the reason, and an open one that does not", () => {
+		const legal = (fields: object) =>
+			standardArgsParagraph("legal", "first-token", { skill: "legal-x", phase: null, ...fields });
+		const front = fm("legal-x", '  argument-hint: "[project]"\n');
+		const flagged = (fields: object) =>
+			rules(runAs("legal-x", legal(fields), front)).includes("skip-checks-standard");
+		expect(flagged({ private: true })).toBe(false);
+		expect(flagged({})).toBe(true);
+		expect(
+			rules(
+				run(standardArgsParagraph("development", "first-token", { ...UTILITY, private: true })),
+			),
+		).toContain("skip-checks-standard");
 	});
 
 	it("requires a phase member's literal phase and artifact", () => {

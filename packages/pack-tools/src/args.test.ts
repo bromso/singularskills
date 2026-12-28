@@ -1,6 +1,11 @@
+import path from "node:path";
 import { STANDARD_ARGS_PARAGRAPH, standardArgsParagraph } from "@singularskills/skill-validator";
 import { describe, expect, it } from "vitest";
 import { ARGS_PARAGRAPH, standardizeArgs } from "./args.js";
+import { privateDomains } from "./domains.js";
+import { listSkills } from "./skills.js";
+
+const repoRoot = path.resolve(import.meta.dirname, "../../..");
 
 const securityFixture = `---
 description: Audit API security
@@ -123,6 +128,7 @@ describe("ARGS_PARAGRAPH", () => {
 	const literal = [
 		{ skill: "design-define-component", phase: 2, artifact: "02-define.md" },
 		{ skill: "development-debug", phase: null },
+		{ skill: "legal-contract-review", phase: null, private: true },
 	];
 	it.each(["first-token", "basename"] as const)(
 		"matches the validator's standardArgsParagraph with literal skill, phase and artifact (%s)",
@@ -134,6 +140,34 @@ describe("ARGS_PARAGRAPH", () => {
 			}
 		},
 	);
+
+	it("logs no reason in a private domain, and keeps asking for one in an open domain", () => {
+		const note = (paragraph: string) => /"note":(".*")\}`\.$/.exec(paragraph)?.[1];
+		const open = '"<reason or \\"none given\\">"';
+		expect(note(ARGS_PARAGRAPH("legal", "first-token", { private: true }))).toBe(
+			'"reason not logged"',
+		);
+		expect(note(ARGS_PARAGRAPH("design", "first-token", { private: false }))).toBe(open);
+		const old = `# X\n\n${ARGS_PARAGRAPH("legal", "first-token", { skill: "legal-x", phase: null })}\n\n## Process\n`;
+		const fixed = standardizeArgs(old, "legal", "legal-x", ["legal"]);
+		expect(note(fixed.split("\n")[2])).toBe('"reason not logged"');
+		expect(standardizeArgs(fixed, "legal", "legal-x", ["legal"])).toBe(fixed);
+		expect(note(standardizeArgs(old, "legal", "legal-x", ["sales"]).split("\n")[2])).toBe(open);
+	});
+
+	it("puts no reason in any skill of the pack's private domains, and one in every other", () => {
+		const domains = privateDomains(repoRoot);
+		const seen = { private: 0, open: 0 };
+		for (const { name, domain, content } of listSkills(path.join(repoRoot, "skills"))) {
+			if (!content.includes('"event":"skipped"')) continue;
+			const isPrivate = domains.includes(domain);
+			seen[isPrivate ? "private" : "open"] += 1;
+			expect(content.includes("<reason or"), name).toBe(!isPrivate);
+			expect(content.includes('"note":"reason not logged"'), name).toBe(isPrivate);
+		}
+		expect(seen.private).toBeGreaterThan(150);
+		expect(seen.open).toBeGreaterThan(100);
+	});
 
 	it("fills in the literal skill, phase and artifact of the skipped line", () => {
 		expect(
