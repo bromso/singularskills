@@ -16,7 +16,7 @@ const HYPHENATED_DOMAINS = ["project-management"];
  * The skill's domain: a hyphenated domain the name starts with, else the text before the
  * first `-`, or `"singular"` for a name with no `-` (e.g. `workflow`).
  */
-function domainOf(name: string): string {
+export function domainOf(name: string): string {
 	const hyphenated = HYPHENATED_DOMAINS.find((domain) => name.startsWith(`${domain}-`));
 	if (hyphenated) return hyphenated;
 	const dash = name.indexOf("-");

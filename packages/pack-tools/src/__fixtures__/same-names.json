@@ -1,0 +1,14 @@
+{
+	"same": [
+		["RACI-matrix", "RACI matrix"],
+		["journey-map", "Journey  map"],
+		["user personas", " User-Personas "],
+		["öppna-frågor", "o\u0308ppna fra\u030agor"],
+		["SWOT", "swot"]
+	],
+	"different": [
+		["journey map", "journeymap"],
+		["persona", "personas"],
+		["risk register", "risk registry"]
+	]
+}
