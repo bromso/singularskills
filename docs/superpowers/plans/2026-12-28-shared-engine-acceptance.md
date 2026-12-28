@@ -63,3 +63,9 @@ Two more sessions of two turns each, plugin, default permissions, $2.57. The fir
 
 - What was refused in these sessions, three times in all, were compound shell commands on the project's own files and log.
 - Not tried in a real setting: Google Drive (its folder layout was rebuilt), Windows (the error was simulated), and an agent without `CLAUDE_SKILL_DIR`.
+
+## Independent review (Task 10)
+
+Four reviewers read the branch at `ee0123de`, each with a second one who tried to disprove the findings: 24 findings, 22 held. Two did not: a message in an install damaged by hand, and short names of neighbour skills that no plan hides. Of the 22, 21 are fixed, each with a test that failed first where code or a pinned text changed.
+
+Left for project 3: when a template is renamed, other skills' texts that name it are not checked.
