@@ -43,3 +43,35 @@ describe("EU AI Act", () => {
 		expect(body()).toContain("Art 26");
 	});
 });
+
+describe("California", () => {
+	test.each(["compliance-ccpa", "legal-ccpa-compliance"])("%s has both dated thresholds", (name) => {
+		expect(skillBody(name)).toContain("$26,625,000");
+		expect(skillBody(name)).toContain("$28,488,750 from 1 January 2027");
+		expect(skillBody(name)).not.toMatch(/\$25( million|M)/);
+		expect(skillBody(name)).not.toMatch(/households(,| or|\/)\s?(or )?devices/);
+	});
+});
+
+describe("standards", () => {
+	const DOMAINS =
+		"A&A AIS BCR CCC CEK DCS DSP GRC HRS IAM IPY I&S LOG SEF STA TVM UEM".split(" ");
+	test("CSA STAR scores the 17 domains of CCM v4.1", () => {
+		const body = skillBody("compliance-csa-star");
+		const codes = [...body.matchAll(/^ {3}- \*\*[^*]*\(([A-Z&]{3})[;)]/gm)].map((m) => m[1]);
+		expect(codes.sort()).toEqual([...DOMAINS].sort());
+		expect(body).toContain("all 17 domains");
+	});
+	test("ISO 27701 follows the 2025 edition", () => {
+		const body = skillBody("compliance-iso27701");
+		for (const text of ["27701:2025", "Clauses 4-10", "Table A.1", "Table A.2", "Table A.3"])
+			expect(body).toContain(text);
+		expect(body).not.toMatch(/Annex B|Clauses 5-8/);
+	});
+	test.each([
+		["compliance-iso27017", "27017:2026"],
+		["compliance-iso27018", "27018:2025"],
+	])("%s says that a newer edition exists", (name, edition) => {
+		expect(skillBody(name)).toContain(edition);
+	});
+});

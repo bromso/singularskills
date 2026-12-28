@@ -1,6 +1,6 @@
 ---
 name: compliance-iso27701
-description: Assess ISO 27701 privacy information management (PIMS) compliance — controller and processor controls, mapped to GDPR articles and CCPA sections. Use when the user has or is pursuing ISO 27001 and wants to assess how far their own privacy program is from a certifiable ISO 27701 PIMS.
+description: Assess ISO 27701:2025 privacy information management (PIMS) compliance — controller and processor controls, mapped to GDPR articles and CCPA sections. Use when the user wants to assess how far their own privacy program is from a certifiable PIMS, with or without ISO 27001.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: compliance
@@ -10,7 +10,7 @@ metadata:
 
 # ISO 27701 Assessment
 
-Assess ISO/IEC 27701:2019 Privacy Information Management System (PIMS) compliance for "$ARGUMENTS". Evaluate PIMS requirements, controller-specific and processor-specific controls, and map controls to GDPR articles and CCPA sections.
+Assess ISO/IEC 27701:2025 Privacy Information Management System (PIMS) compliance for "$ARGUMENTS". Evaluate PIMS requirements, controller-specific and processor-specific controls, and map controls to GDPR articles and CCPA sections.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"compliance-iso27701","workflow":"compliance","phase":1,"project":"<project>","event":"skipped","artifact":"01-assess/","note":"<reason or \"none given\">"}`.
 
@@ -35,16 +35,20 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Determine organization's role(s): PII controller, PII processor, or both
    - Identify PII processing activities and data flows
    - Map interested parties and their privacy requirements
-   - Review existing ISO 27001 ISMS scope for PIMS extension alignment
+   - If the organization has an ISO 27001 ISMS, check how its scope aligns with the PIMS; an ISMS is optional, because the 2025 edition is a standalone management system standard
+   - If it holds a certificate to the 2019 edition, plan the move. Under the UKAS (UK) and SAC (Singapore) plans, certification bodies must move all their clients by 31 October 2028; others set their own dates, which may be earlier, so get the date in writing from the certification body. Checked against the official sources on 2026-12-28.
 
-3. **PIMS requirements assessment (Clauses 5-8):**
-   - **Clause 5: PIMS-specific requirements related to ISO 27001** — assess context, leadership, planning, support, operation, performance evaluation, improvement with privacy extensions
-   - **Clause 6: PIMS-specific guidance related to ISO 27002** — assess privacy-specific implementation guidance for applicable ISO 27002 controls
-   - **Clause 7: Additional ISO 27002 guidance for PII controllers** — assess controller obligations
-   - **Clause 8: Additional ISO 27002 guidance for PII processors** — assess processor obligations
+3. **PIMS requirements assessment (Clauses 4-10):**
+   - **Clause 4: Context of the organization**
+   - **Clause 5: Leadership**
+   - **Clause 6: Planning** — including privacy risk assessment (6.1.2), privacy risk treatment (6.1.3), privacy objectives (6.2) and planning of changes (6.3)
+   - **Clause 7: Support**
+   - **Clause 8: Operation** — including privacy risk assessment (8.2) and treatment (8.3)
+   - **Clause 9: Performance evaluation** — including internal audit (9.2) and management review (9.3)
+   - **Clause 10: Improvement**
    - Score each clause: Conforming / Minor nonconformity / Major nonconformity
 
-4. **Controller-specific controls assessment (Annex A):**
+4. **Controller controls assessment (Annex A, Table A.1):**
    - **Legal basis** — assess documentation and validation of legal bases for processing (consent, contract, legitimate interest, legal obligation)
    - **Consent management** — assess consent collection, granularity, withdrawal mechanisms, consent records
    - **Data subject rights** — assess right to access, rectification, erasure, portability, restriction, objection
@@ -52,7 +56,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - **Data sharing and transfer** — assess third-party data sharing agreements, cross-border transfer mechanisms (SCCs, BCRs, adequacy decisions)
    - Score each area: Implemented / Partially Implemented / Not Implemented
 
-5. **Processor-specific controls assessment (Annex B):**
+5. **Processor controls assessment (Annex A, Table A.2):**
    - **Processing only on instruction** — assess controls ensuring processing only per controller instructions
    - **Sub-processor management** — assess sub-processor authorization, notification, contractual flow-down, due diligence
    - **Data breach notification** — assess processor-to-controller breach notification procedures, timeline, content
@@ -60,31 +64,36 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - **Audit support** — assess support for controller audits, information provision
    - Score each area: Implemented / Partially Implemented / Not Implemented
 
-6. **GDPR mapping:**
-   - Map ISO 27701 controls to GDPR articles (Articles 5-49)
+6. **Shared information security controls assessment (Annex A, Table A.3), for both roles:**
+   - Assess each control from the user's own copy of the standard, and confirm the table numbers of steps 4 to 6 there (they come from a published summary); reuse the evidence of an existing ISMS where it covers the same processing
+   - Score each area: Implemented / Partially Implemented / Not Implemented
+
+7. **GDPR mapping:**
+   - Map ISO 27701 controls to GDPR articles, starting from Annex D (informative) of the 2025 edition; Annex F relates it to the 2019 edition
    - Identify controls that directly satisfy GDPR requirements
    - Highlight GDPR requirements not fully covered by ISO 27701 controls
    - Assess GDPR-specific requirements: DPO, records of processing, DPIAs, lead supervisory authority
 
-7. **CCPA mapping:**
+8. **CCPA mapping:**
    - Map ISO 27701 controls to CCPA sections (California Consumer Privacy Act / CPRA)
    - Identify controls satisfying consumer rights (right to know, delete, opt-out, non-discrimination)
    - Highlight CCPA-specific requirements not covered (sale of personal information, financial incentives, service provider obligations)
 
-8. **Privacy program overlap assessment:**
+9. **Privacy program overlap assessment:**
    - Identify existing privacy program elements that already satisfy ISO 27701
    - Assess gap between current privacy program and ISO 27701 requirements
    - Document where ISO 27701 certification would provide incremental value beyond existing compliance
 
-9. **Write the artifact** to `.singularskills/compliance/<project>/01-assess/iso27701.md` following the assessment template structure with:
+10. **Write the artifact** to `.singularskills/compliance/<project>/01-assess/iso27701.md` following the assessment template structure with:
    - **PIMS Scope** — roles, data flows, interested parties
-   - **PIMS Requirements Assessment** — Clauses 5-8 scored with findings
-   - **Controller Controls** — Annex A controls scored with findings
-   - **Processor Controls** — Annex B controls scored with findings
+   - **PIMS Requirements Assessment** — Clauses 4-10 scored with findings
+   - **Controller Controls** — Annex A, Table A.1 controls scored with findings
+   - **Processor Controls** — Annex A, Table A.2 controls scored with findings
+   - **Shared Security Controls** — Annex A, Table A.3 controls scored with findings
    - **GDPR Mapping** — control-to-article mapping with coverage analysis
    - **CCPA Mapping** — control-to-section mapping with coverage analysis
    - **Privacy Program Overlap** — existing coverage and incremental value
-   - **Overall Compliance Score** — score = (Implemented + 0.5 × Partially Implemented) ÷ assessed Annex A/B areas, as a percentage, alongside the count of minor and major clause nonconformities; show it with a heatmap
+   - **Overall Compliance Score** — score = (Implemented + 0.5 × Partially Implemented) ÷ assessed Annex A areas, as a percentage, alongside the count of minor and major clause nonconformities; show it with a heatmap
    - **Remediation Priorities** — ranked list of gaps to address
 
 ## Output

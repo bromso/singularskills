@@ -56,7 +56,7 @@ None — this is a Phase 0 (Scope) skill.
    - **Priority Tiers** — Tier 1/2/3 groupings with rationale
    - **Quick Wins** — low-effort, high-impact regulations to tackle first
    - **Strategic Investments** — high-effort certifications that unlock major business value
-   - **Dependencies** — regulations that build on each other (e.g., ISO 27001 before CSA STAR)
+   - **Dependencies** — regulations that build on each other (e.g., ISO 27001 or SOC 2 for CSA STAR Level 2)
 
 ## Output
 

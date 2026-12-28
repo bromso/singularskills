@@ -49,7 +49,7 @@ None — this is a Phase 0 (Scope) skill.
    - Estimate effort for remaining gap controls
 
 5. **Dependency mapping:**
-   - Document inter-certification dependencies (e.g., ISO 27001 before CSA STAR Level 2, SOC 2 before enterprise sales)
+   - Document inter-certification dependencies (e.g., ISO 27001 or SOC 2 for CSA STAR Level 2, SOC 2 before enterprise sales)
    - Identify critical path — which certifications gate others?
    - Flag parallel tracks that can proceed independently
 
