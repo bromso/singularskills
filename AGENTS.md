@@ -12,7 +12,7 @@ references/<domain>/         # canonical reference docs shared by several skills
 skills/research-create/references/artefacts/  # artefact templates (see "Artefact templates")
 references/stacks/           # stack profiles (empty until project 2; see "Stack" below)
 evals/<skill>/               # claude plugin eval cases: prompt.md, graders/, fixtures, scaffold
-adapters/claude/             # generated: commands for the user-only skills, gates.json, gate-hook.sh, hooks.json
+adapters/claude/             # generated: gates.json, gate-hook.sh; hooks.json is written by hand
 adapters/gemini/commands/    # generated: Gemini CLI command wrappers
 .claude-plugin/              # the one Claude plugin manifest and its marketplace entry
 packages/skill-validator/    # validates every SKILL.md (lint:skills)

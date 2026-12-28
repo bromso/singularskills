@@ -29,7 +29,7 @@ Install from the marketplace, inside Claude Code:
 /plugin install singularskills@singularskills
 ```
 
-Every skill is a command too, such as `/design-empathize`. The plugin also adds the gate hook, which checks a phase's required artifacts before any write into `.singularskills/`. The hook needs [`jq`](https://jqlang.org) on your `PATH`; without it, the hook lets every write through and only the skills' own gate scripts check. The universal installer (`--agent claude-code`) also works, but it installs neither the command wrappers nor the hook.
+Every skill is a command too, such as `/design-empathize`. The plugin also adds the gate hook, which checks a phase's required artifacts before any write into `.singularskills/`. The hook needs [`jq`](https://jqlang.org) on your `PATH`; without it, the hook lets every write through and only the skills' own gate scripts check. The universal installer (`--agent claude-code`) also works, but it does not install the hook.
 
 To update:
 

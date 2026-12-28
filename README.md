@@ -140,7 +140,7 @@ singularskills/
 ├── workflows/                 # One YAML file per workflow: phases, artifacts, requirements
 ├── references/                # Reference docs shared by several skills; stacks/ for project stacks
 ├── evals/                     # claude plugin eval cases, one folder per skill (bun run evals)
-├── adapters/                  # Per-agent wrappers: Claude commands, gates.json and hook; Gemini commands
+├── adapters/                  # Per-agent extras: Claude gate hook and gates.json; Gemini commands
 ├── .claude-plugin/            # Claude Code plugin manifest and marketplace
 ├── packages/
 │   ├── pack-tools/            # Pack checks and generators (gates, references, adapters)

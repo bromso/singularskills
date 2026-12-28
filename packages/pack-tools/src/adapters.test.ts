@@ -69,25 +69,12 @@ function write(file: string, content: string): void {
 
 const read = (file: string) => readFileSync(path.join(root, file), "utf-8");
 
-test("genAdapters writes a Claude command only for skills the model may not start itself", () => {
+test("genAdapters writes no Claude command, a Gemini wrapper per skill, the gates, the hook and the manifests", () => {
 	const changed = genAdapters(root, { check: false });
-	// A command hides the skill of the same name from Claude Code's Skill tool, so a skill the
-	// model may pick must not have one.
-	expect(changed.filter((file) => file.startsWith("adapters/claude/commands/"))).toEqual([
-		"adapters/claude/commands/singular-find-skill.md",
-	]);
-	expect(read("adapters/claude/commands/singular-find-skill.md")).toBe(
-		[
-			"---",
-			'description: "Find a skill."',
-			'argument-hint: "<topic>"',
-			"disable-model-invocation: true",
-			"---",
-			"",
-			"Read `${CLAUDE_PLUGIN_ROOT}/skills/singular-find-skill/SKILL.md` and follow it with these arguments: $ARGUMENTS",
-			"",
-		].join("\n"),
-	);
+	// Claude Code runs a typed skill itself. A command of the same name would hide it and make
+	// Claude read a plugin file instead, which asks for permission.
+	expect(changed.filter((file) => file.startsWith("adapters/claude/commands/"))).toEqual([]);
+	expect(changed).toContain("adapters/gemini/commands/singular-find-skill.toml");
 	expect(read("adapters/gemini/commands/design-empathize.toml")).toBe(
 		'description = "Empathize with users. Use when it matters: always."\nprompt = "Use the design-empathize skill with these arguments: {{args}}"\n',
 	);
@@ -109,14 +96,19 @@ test("genAdapters writes a Claude command only for skills the model may not star
 	expect(genAdapters(root, { check: true })).toEqual([]);
 });
 
-test("genAdapters --check reports a hand-edited wrapper", () => {
+test("genAdapters --check reports a hand-edited wrapper and a stale command file", () => {
 	genAdapters(root, { check: false });
-	const wrapper = "adapters/claude/commands/singular-find-skill.md";
-	write(wrapper, `${read(wrapper)}Also do this.\n`);
+	const wrapper = "adapters/gemini/commands/singular-find-skill.toml";
+	write(wrapper, `${read(wrapper)}# Also do this.\n`);
 	write("adapters/claude/commands/gone.md", "stale\n");
 	expect(genAdapters(root, { check: true })).toEqual(["adapters/claude/commands/gone.md", wrapper]);
 	expect(read(wrapper)).toContain("Also do this.");
 	genAdapters(root, { check: false });
 	expect(existsSync(path.join(root, "adapters/claude/commands/gone.md"))).toBe(false);
 	expect(genAdapters(root, { check: true })).toEqual([]);
+});
+
+test("the plugin manifest registers no commands folder", () => {
+	const manifest = path.resolve(import.meta.dirname, "../../../.claude-plugin/plugin.json");
+	expect(JSON.parse(readFileSync(manifest, "utf-8"))).not.toHaveProperty("commands");
 });
