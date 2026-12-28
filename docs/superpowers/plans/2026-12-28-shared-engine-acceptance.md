@@ -100,7 +100,7 @@ The rule reached only the 38 first-phase skills. Now 299 others carry a shorter 
 | `/design-define-component acme` after research with an old Recalled line | the price is not in the contract |
 
 - Thirteen sessions, $21.11 by Claude Code's count. One run each, so this shows that the rule works, not that it always will: it is an instruction, not a lock.
-- The approved way to read the pack's own files was refused in many of these unattended sessions, so some ran without their references.
+- Reading the pack's own reference files was refused in many of these unattended sessions, where nobody could answer the question, so those ran without them.
 - Not tried: the last phase of a compliance audit (the internal report made by a run), other AI tools, and a memory server.
 
 ### Independent review
