@@ -157,3 +157,241 @@ describe("files", () => {
 		expect(run("files", "shop", "study").stdout).toMatch(/^known\tS01\t/);
 	});
 });
+
+type Finding = {
+	id: string;
+	status?: string;
+	who?: string;
+	type?: string;
+	text: string;
+	where?: string;
+};
+function findings(source: string, rows: Finding[]): void {
+	const line = (f: Finding) =>
+		`| ${f.id} | ${f.status ?? "current"} | ${f.who ?? "P01"} | ${f.type ?? "quote"} | ${f.text} | ${f.where ?? "line 1"} | price |`;
+	put(
+		`${EVIDENCE}/findings/${source}.md`,
+		`# ${source}\n\n| Finding | Status | Participant | Type | Text | Where | Tags |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.map(line).join("\n")}\n`,
+	);
+}
+const check = () => run("check", "shop");
+
+/** One interview (S01, P01) holding `text`, with F001 found in it and F002 as given. */
+function interview(text: string, f002: Partial<Finding>, file = "i.txt"): void {
+	put(file, `Anna: I check the price\n\n${text}\n`);
+	sources([{ id: "S01", file }]);
+	findings("S01", [
+		{ id: "F001", text: "I check the price" },
+		{ id: "F002", text: "", ...f002 },
+	]);
+}
+
+describe("check: evidence", () => {
+	const clean = /^0 errors, 0 out of date, 0 not checked$/m;
+
+	test("a clean study passes", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		expect(check()).toMatchObject({
+			status: 0,
+			stdout: "0 errors, 0 out of date, 0 not checked\n",
+		});
+	});
+
+	test("a changed word in a quote is an error", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is cheap" });
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toMatch(/^error: evidence\/findings\/S01\.md:6: F002 is not in S01$/m);
+	});
+
+	test("a quote across two subtitle cues matches", () => {
+		const cues =
+			"WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.000\n<v Anna>I check the price\n\n2\n00:00:03.000 --> 00:00:05.000\n<v Anna>before the\n\n3\n00:00:05.000 --> 00:00:07.000\n<v Anna>delivery date</v>\n";
+		put("i.vtt", cues);
+		sources([{ id: "S01", file: "i.vtt" }]);
+		findings("S01", [{ id: "F001", text: "I check the price before the delivery date" }]);
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a placeholder stands for a short stretch only", () => {
+		interview("Anna: I work at Volvo now", { text: "I work at <employer> now" });
+		expect(check().stdout).toMatch(clean);
+		interview(`Anna: I love ${"very ".repeat(40)}it`, { text: "I love <name> it" });
+		expect(check().stdout).toContain("F002 is not in S01");
+	});
+
+	test("Swedish text in decomposed letters and Swedish quotation marks matches", () => {
+		interview("Anna: Jag sa ”för dyrt” direkt".normalize("NFD"), {
+			text: 'Jag sa "för dyrt" direkt',
+		});
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a superseded quote is not looked for", () => {
+		interview("Anna: x", { text: "Gone now", status: "superseded" });
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a missing source file is not checked, and nothing is called invented", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		rmSync(path.join(root, "i.txt"));
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("not checked: S01 cannot be found");
+		expect(stdout).toContain("0 errors");
+	});
+
+	test("a source that changed is out of date, not wrong", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		put("i.txt", "Anna: something else entirely");
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("out of date: S01 changed since it was read");
+	});
+
+	test("a source marked read without findings is an error", () => {
+		interview("Anna: Delivery is dear", { text: "Delivery is dear" });
+		put("j.txt", "hello");
+		sources([
+			{ id: "S01", file: "i.txt" },
+			{ id: "S02", file: "j.txt" },
+			{ id: "S03", file: "k.mov", status: "not read: video", sha: "–" },
+		]);
+		const { stdout } = check();
+		expect(stdout).toContain("S02 has no findings file");
+		expect(stdout).not.toContain("S03");
+	});
+
+	test("a finding number used twice is an error", () => {
+		interview("Anna: Delivery is dear", { id: "F001", text: "Delivery is dear" });
+		expect(check().stdout).toContain("F001 is used twice");
+	});
+
+	test("an email address and a phone number are errors; dates, times and checksums are not", () => {
+		interview("Anna: x", { type: "observation", text: "Wrote to anna@example.com" });
+		expect(check().stdout).toContain("holds an email address");
+		interview("Anna: x", { type: "observation", text: "Call 070-123 45 67" });
+		expect(check().stdout).toContain("holds a phone number");
+		interview("Anna: x", { type: "observation", text: "On 2026-10-14 at 00:12:30" });
+		expect(check().stdout).toMatch(clean);
+		interview("Anna: x", { type: "number", text: "Revenue 123 456 789 000" });
+		expect(check().stdout).toMatch(clean);
+	});
+
+	test("a participant's name is an error that never prints the name", () => {
+		interview("Anna: x", { type: "observation", text: "Anna buys on Fridays" });
+		put(
+			`${EVIDENCE}/private/people.csv`,
+			"participant,name,other_names,sources\nP01,Anna Berg,Annie,S01\n",
+		);
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toContain("holds a participant's name (P01)");
+		expect(stdout).not.toContain("Anna");
+	});
+
+	test("a name that is also a common word is only pointed out", () => {
+		interview("Will: x", { type: "observation", text: "Will this arrive on time" });
+		put(
+			`${EVIDENCE}/private/people.csv`,
+			"participant,name,other_names,sources\nP01,Will Andersson,,S01\n",
+		);
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toMatch(/^not checked: .*may be a participant's name \(P01\)$/m);
+	});
+
+	test("a project without evidence is a usage error", () => {
+		expect(check()).toMatchObject({ status: 2, stderr: "shop has no evidence yet\n" });
+	});
+});
+
+describe("check: artefacts", () => {
+	const ARTEFACTS = ".singularskills/research/shop/artefacts";
+	/** Four participants; P01 is in both S01 and S03. */
+	beforeEach(() => {
+		put("a.txt", "Anna: I check the price before I look at anything else");
+		put("b.txt", "Bo: I buy for tonight\nCi: I plan the week\nDi: I plan too");
+		put("c.txt", "Friday: ordered milk");
+		sources([
+			{ id: "S01", file: "a.txt" },
+			{ id: "S02", file: "b.txt", people: "P02, P03, P04" },
+			{ id: "S03", kind: "diary", file: "c.txt" },
+		]);
+		findings("S01", [
+			{ id: "F001", text: "I check the price before I look at anything else" },
+			{ id: "F002", text: "old words", status: "superseded" },
+		]);
+		findings("S02", [
+			{ id: "F003", who: "P02", text: "I buy for tonight" },
+			{ id: "F004", who: "P03", text: "I plan the week" },
+		]);
+		findings("S03", [{ id: "F005", type: "observation", text: "Orders on Fridays" }]);
+	});
+	const artefact = (body: string, basis = "evidence", file = "personas.md") =>
+		put(
+			`${ARTEFACTS}/${file}`,
+			`---\nskill: research-create\nartefact: personas\nbasis: ${basis}\n---\n\n# Personas\n\n${body}\n`,
+		);
+
+	test.each([
+		["a citation", "- Buys late [F003]"],
+		["an assumption", "- Buys late (assumption)"],
+		["a paragraph over two lines", "Buys late and\nin a hurry [F003]"],
+		["a bullet with an indented line", "- Buys late\n  and in a hurry [F003]"],
+		["a table row", "| Stage | Doing |\n| --- | --- |\n| Start | Buys late [F003] |"],
+		["the rests-on line", "> **Rests on:** 4 interviews; 5 or more is safer"],
+		["a Mermaid block", "```mermaid\nflowchart TD\n  A --> B\n```"],
+		[
+			"the closing sections",
+			"## Decisions\n- Two groups — why — not three\n\n## Open questions\n- Who else?",
+		],
+		["a full quote", "- “I plan the week” [F004]"],
+		["a shortened quote", '- "I check the price … anything else" [F001]'],
+		["a label that introduces a list", "**Goals**\n\nWhat they do:\n- Buys late [F003]"],
+		["a stage with no evidence", "| Stage | Doing |\n| --- | --- |\n| Return | no evidence |"],
+		["a short term in quotation marks", '- The "quick buy" group [F003]'],
+		["a right count", "- 2 of 4 participants plan or rush [F003, F004]"],
+		["a translation in square brackets", "- “I plan the week” [jag planerar veckan] [F004]"],
+	])("%s passes", (_name, body) => {
+		artefact(body);
+		expect(check().stdout).toBe("0 errors, 0 out of date, 0 not checked\n");
+	});
+
+	test.each([
+		["no citation", "- Buys late", "no finding cited"],
+		["another blockquote", "> Buys late", "no finding cited"],
+		["an uncited table row", "| A | B |\n| --- | --- |\n| x | y |", "no finding cited"],
+		["an unknown finding", "- Buys late [F999]", "F999 does not exist"],
+		["a changed quote", "- “I always check the price first” [F001]", "quote does not match F001"],
+		[
+			"a quote with no finding",
+			"- “I always check the price” (assumption)",
+			"quote has no finding",
+		],
+		["too few people", "- 3 of 4 participants [F001, F005]", "cites 1 participant, not 3"],
+		["a wrong total", "- 1 of 5 participants [F001]", "the study has 4 participants"],
+	])("%s is an error", (_name, body, message) => {
+		artefact(body);
+		const { stdout, status } = check();
+		expect(status).toBe(1);
+		expect(stdout).toContain("error: artefacts/personas.md:");
+		expect(stdout).toContain(message);
+	});
+
+	test("a cited finding that was replaced makes the artefact out of date", () => {
+		artefact("- Old [F002]");
+		const { stdout, status } = check();
+		expect(status).toBe(0);
+		expect(stdout).toContain("out of date: artefacts/personas.md cites F002, which was replaced");
+	});
+
+	test("planning artefacts need no citations; earlier versions are ignored; names are still caught", () => {
+		artefact("- Talk to 5 people", "planning", "research-plan.md");
+		artefact("- Broken [F999]", "evidence", "previous/personas.2026-12-01-1200.md");
+		expect(check().stdout).toBe("0 errors, 0 out of date, 0 not checked\n");
+		put(`${EVIDENCE}/private/people.csv`, "participant,name,other_names,sources\nP02,Bo Ek,,S02\n");
+		artefact("- Talk to Bo Ek", "planning", "research-plan.md");
+		expect(check().stdout).toContain("research-plan.md:9: holds a participant's name (P02)");
+	});
+});

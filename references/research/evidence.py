@@ -3,6 +3,7 @@
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
   evidence.py text <file>                 print a file's readable text
+  evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
 It reports; it never edits a file.
@@ -212,6 +213,244 @@ def load_sources(project_dir):
     return rows
 
 
+# --- Checks ----------------------------------------------------------------------------------
+
+PLACEHOLDER = re.compile(r"<[a-z][a-z -]*>")
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+PHONE = re.compile(r"(?<![\w.,])\+?\(?\d[\d ()-]{7,}\d(?!\w)")
+DATE_OR_TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}(:\d{2})?\b")
+# Names that are also everyday words: pointed out, not called an error.
+COMMON_WORDS = set(
+    "angel april art august bill brown carol chance chase dawn dean drew faith frank grace "
+    "grant green hope hunter iris ivy jack joy june king lane long mark mason may miles olive "
+    "page pat price ray rich rob rose ruby sky star stone summer sue victor wade white will "
+    "wood young".split()
+)
+
+
+class Report:
+    def __init__(self):
+        self.lines = {"error": [], "out of date": [], "not checked": []}
+
+    def add(self, level, message):
+        line = "%s: %s" % (level, message)
+        if line not in self.lines[level]:
+            self.lines[level].append(line)
+
+    def show(self):
+        for lines in self.lines.values():
+            for line in lines:
+                print(line)
+        counts = [len(lines) for lines in self.lines.values()]
+        print("%d error%s, %d out of date, %d not checked" % (counts[0], "" if counts[0] == 1 else "s", counts[1], counts[2]))
+        return 1 if counts[0] else 0
+
+
+def quote_in(quote, texts):
+    """Whether `quote` is word for word in one of `texts`; a placeholder spans at most 60 characters."""
+    pieces = [re.escape(squeeze(piece)) for piece in PLACEHOLDER.split(quote)]
+    pattern = re.compile(r"\s?.{0,60}?\s?".join(pieces), re.DOTALL)
+    return any(pattern.search(text) for text in texts)
+
+
+def participants(row):
+    return set(re.findall(r"\bP\d+\b", row.get("people", "")))
+
+
+def load_people(project_dir):
+    """[(participant, [name…])]: full names, other names and their parts of 3 letters or more."""
+    people = []
+    for row in read_csv(os.path.join(project_dir, "evidence", "private", "people.csv")):
+        full = [row.get("name") or ""] + (row.get("other_names") or "").split(";")
+        names = {name.strip() for name in full if name.strip()}
+        for name in list(names):
+            names.update(part for part in re.split(r"[\s-]+", name) if len(part) >= 3)
+        people.append((row.get("participant") or "?", sorted(names)))
+    return people
+
+
+def check_personal(report, project_dir, path, people):
+    name = os.path.relpath(path, project_dir).replace(os.sep, "/")
+    in_scripts = "/scripts/" in name
+    ignore_case = re.IGNORECASE if name.endswith("sources.md") else 0
+    for number, line in enumerate(read_file(path).splitlines(), 1):
+        at = "%s:%d" % (name, number)
+        if EMAIL.search(line):
+            report.add("error", "%s: holds an email address" % at)
+        row = cells(line) if line.lstrip().startswith("|") else []
+        if not in_scripts and "number" not in row:
+            for match in PHONE.finditer(DATE_OR_TIME.sub(" x ", line)):
+                if len(re.sub(r"\D", "", match.group())) >= 9:
+                    report.add("error", "%s: holds a phone number" % at)
+        for participant, names in people:
+            hits = [
+                n for n in names
+                if re.search(r"(?<![^\W_])%s(?![^\W_])" % re.escape(n), line, ignore_case)
+            ]
+            if any(hit.lower() not in COMMON_WORDS for hit in hits):
+                report.add("error", "%s: holds a participant's name (%s)" % (at, participant))
+            elif hits:
+                report.add("not checked", "%s: may be a participant's name (%s)" % (at, participant))
+
+
+def source_texts(report, options, source):
+    """The source's text ready for matching, or None (reported) when it cannot be compared."""
+    number = source["source"]
+    path = os.path.join(options.root, source["path"]) if source["path"] else None
+    if not path or not os.path.isfile(path):
+        report.add("not checked", "%s cannot be found" % number)
+        return None
+    if source.get("sha-256") != sha256(path):
+        report.add("out of date", "%s changed since it was read; collect it again" % number)
+        return None
+    try:
+        text = read_text(path)
+    except Unreadable as error:
+        report.add("not checked", "%s: quotes not compared (%s)" % (number, error))
+        return None
+    return [normalise(text), squeeze(text)]
+
+
+def check_evidence(report, options, project_dir):
+    """Checks sources and findings; returns the findings by number."""
+    findings = {}
+    for source in load_sources(project_dir):
+        number = source["source"]
+        if source.get("status") != "read":
+            continue
+        name = "evidence/findings/%s.md" % number
+        path = os.path.join(project_dir, name)
+        if not os.path.isfile(path):
+            report.add("error", "%s has no findings file (%s)" % (number, name))
+            continue
+        texts = source_texts(report, options, source)
+        for row in parse_table(read_file(path)):
+            finding, at = row.get("finding", "?"), "%s:%d" % (name, row["line"])
+            if finding in findings:
+                report.add("error", "%s: %s is used twice" % (at, finding))
+                continue
+            findings[finding] = row
+            if row.get("type") != "quote" or row.get("status") == "superseded" or texts is None:
+                continue
+            if not quote_in(row.get("text", ""), texts):
+                report.add("error", "%s: %s is not in %s" % (at, finding, number))
+    return findings
+
+
+CITATION = re.compile(r"\[(F\d+(?:\s*,\s*F\d+)*)\]")
+COUNT = re.compile(r"\b(\d+) of (\d+) participants\b")
+QUOTED = re.compile(r'"([^"]+)"')
+UNCHECKED_SECTIONS = {"decisions", "open questions"}
+
+
+def frontmatter(text):
+    """The flat keys of a YAML frontmatter block, and the number of lines it takes."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, 0
+    keys = {}
+    for number, line in enumerate(lines[1:], 2):
+        if line.strip() == "---":
+            return keys, number
+        match = re.match(r"^([\w-]+):\s*(.*)$", line)
+        if match:
+            keys[match.group(1)] = match.group(2).strip()
+    return keys, 0
+
+
+def units(text, start):
+    """(line, text) of each paragraph, bullet with its indented lines, and table body row."""
+    found, fenced, skipped, header = [], False, False, False
+    open_unit = False
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if number <= start:
+            continue
+        if stripped.startswith(("```", "~~~")):
+            fenced, open_unit = not fenced, False
+            continue
+        if fenced:
+            continue
+        if stripped.startswith("#"):
+            skipped = stripped.lstrip("#").strip().lower() in UNCHECKED_SECTIONS
+            open_unit = header = False
+            continue
+        if skipped or not stripped or re.match(r"^(-{3,}|\*{3,})$", stripped):
+            open_unit = header = False
+            continue
+        if stripped.startswith("|"):
+            # The first row of a table is its header, the second its rule.
+            if header and not all(re.match(r"^:?-+:?$", cell) for cell in cells(line)):
+                found.append([number, stripped])
+            header, open_unit = True, False
+            continue
+        header = False
+        if open_unit and not re.match(r"^\s*([-*+]|\d+[.)])\s", line):
+            found[-1][1] += " " + stripped
+        else:
+            found.append([number, stripped])
+            open_unit = True
+    return found
+
+
+def is_label(unit):
+    """A line that only introduces what follows: `**Goals**`, `What they do:`."""
+    return unit.endswith((":", ":**")) or re.match(r"^\*\*[^*]+\*\*$", unit) is not None
+
+
+def quote_matches(quote, text):
+    pieces = [piece.strip(" .,;!?") for piece in re.split(r"\[?(?:…|\.\.\.)\]?", squeeze(quote))]
+    pattern = ".*?".join(re.escape(piece) for piece in pieces if piece)
+    return re.search(pattern, squeeze(text), re.DOTALL) is not None
+
+
+def check_artefact(report, project_dir, path, findings, everyone):
+    name = os.path.relpath(path, project_dir).replace(os.sep, "/")
+    text = read_file(path)
+    keys, start = frontmatter(text)
+    if keys.get("basis") == "planning":
+        return
+    for number, unit in units(text, start):
+        if unit.startswith("> **Rests on:**") or is_label(unit):
+            continue
+        at = "%s:%d" % (name, number)
+        cited = [f for group in CITATION.findall(unit) for f in re.split(r"\s*,\s*", group)]
+        known = [f for f in cited if f in findings]
+        for finding in cited:
+            if finding not in findings:
+                report.add("error", "%s: %s does not exist" % (at, finding))
+            elif findings[finding].get("status") == "superseded":
+                report.add("out of date", "%s cites %s, which was replaced" % (name, finding))
+        if not cited and "(assumption)" not in unit and "no evidence" not in unit.lower():
+            report.add("error", "%s: no finding cited, and not marked (assumption)" % at)
+        for quote in QUOTED.findall(unit.translate(QUOTE_MARKS)):
+            if len(quote.split()) < 3:
+                continue
+            if not cited:
+                report.add("error", "%s: quote has no finding" % at)
+            elif known and not any(
+                findings[f].get("status") == "superseded" or quote_matches(quote, findings[f].get("text", ""))
+                for f in known
+            ):
+                report.add("error", "%s: quote does not match %s" % (at, ", ".join(known)))
+        people = set()
+        for finding in known:
+            people.update(re.findall(r"\bP\d+\b", findings[finding].get("participant", "")))
+        for some, total in COUNT.findall(unit):
+            if int(total) != len(everyone):
+                report.add("error", "%s: says of %s, but the study has %d participants" % (at, total, len(everyone)))
+            elif cited and len(people) < int(some):
+                report.add("error", "%s: cites %d participant%s, not %s" % (at, len(people), "" if len(people) == 1 else "s", some))
+
+
+def text_files(folder, skip):
+    for current, folders, names in os.walk(folder):
+        folders[:] = sorted(name for name in folders if name != skip)
+        for name in sorted(names):
+            if os.path.splitext(name)[1] in (".md", ".py", ".csv", ".json", ".txt", ".sh"):
+                yield os.path.join(current, name)
+
+
 # --- Commands --------------------------------------------------------------------------------
 
 
@@ -266,6 +505,26 @@ def command_text(options):
     return 0
 
 
+def command_check(options):
+    project_dir = project_folder(options)
+    if not load_sources(project_dir):
+        print("%s has no evidence yet" % options.project, file=sys.stderr)
+        return 2
+    report = Report()
+    findings = check_evidence(report, options, project_dir)
+    everyone = set()
+    for source in load_sources(project_dir):
+        if source.get("status") == "read":
+            everyone |= participants(source)
+    people = load_people(project_dir)
+    for path in text_files(os.path.join(project_dir, "evidence"), "private"):
+        check_personal(report, project_dir, path, people)
+    for path in text_files(os.path.join(project_dir, "artefacts"), "previous"):
+        check_personal(report, project_dir, path, people)
+        check_artefact(report, project_dir, path, findings, everyone)
+    return report.show()
+
+
 def project_folder(options):
     return os.path.join(options.root, ".singularskills", "research", options.project)
 
@@ -280,6 +539,9 @@ def main(arguments):
     text = commands.add_parser("text")
     text.add_argument("file")
     text.set_defaults(run=command_text)
+    check = commands.add_parser("check")
+    check.add_argument("project")
+    check.set_defaults(run=command_check)
     for command in commands.choices.values():
         command.add_argument("--root", default=".")
     options = parser.parse_args(arguments)
