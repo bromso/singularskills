@@ -185,7 +185,7 @@ describe("frontmatter-shape", () => {
 		expect(
 			runAs(
 				"design-empathize",
-				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n`,
+				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`,
 				front,
 			),
 		).toEqual([]);
@@ -1179,10 +1179,17 @@ describe("hidden skills", () => {
 		});
 		it("accepts a hidden member with its full text", () => {
 			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
-			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n`;
+			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`;
 			expect(
 				check("design-empathize", body, { member, replacedBy: "research-create personas" }),
 			).toEqual([]);
+		});
+		it("flags a pointer that a workflow still lists, and names the workflow", () => {
+			const issues = check("design-empathize", POINTER, {
+				replacedBy: "research-create personas",
+			}).filter((issue) => issue.rule === "hidden-skill");
+			expect(issues).toHaveLength(1);
+			expect(issues[0].message).toMatch(/no "## Process".*workflows\/design\.yml/);
 		});
 		it("accepts a pointer without Output, disclaimer or compute paragraph", () => {
 			expect(pointer("research-create personas")).toEqual([]);

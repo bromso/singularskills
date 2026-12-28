@@ -26,7 +26,7 @@ The bundled script `evidence.py` in `references/evidence/` reads files and check
 
 ## Process
 
-1. **List the files:** `evidence.py files <project> <files or folder>` prints one line per file: `new`, `known`, `changed`, `unreadable`, `private` or `hidden`, its source number, checksum and path. Skip `known` files. For `changed` ones see *Collecting again* below. A `private` file belongs to another domain, such as sales or legal. Do not open it with your own reader either, and do not list it as a source: tell the user, who may copy what can be shared to a file outside `.singularskills/`. Without the script, a file under `.singularskills/<domain>/` is private when `references/evidence/private-domains.json` lists the domain. A `hidden` file lies in a hidden folder outside the project, where programs keep sign-ins: treat it the same way, and say that a study kept there can be copied into the project.
+1. **List the files:** `evidence.py files <project> <files or folder>` prints one line per file: `new`, `known`, `changed`, `unreadable`, `private` or `hidden`, its source number, checksum and path. Skip `known` files. For `changed` ones see *Collecting again* below. A `private` file belongs to another domain, such as sales or legal. Do not open it with your own reader either, and do not list it as a source: tell the user, who may copy what can be shared to a file outside `.singularskills/`. Without the script, a file in another domain's folder is private when `references/evidence/private-domains.json` lists that domain. A `hidden` file lies in a hidden folder outside the project, where programs keep sign-ins: treat it the same way, and say that a study kept there can be copied into the project.
 
 2. **Classify each file** as one kind and show the list:
 

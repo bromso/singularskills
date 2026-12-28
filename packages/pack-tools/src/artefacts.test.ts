@@ -115,6 +115,27 @@ test("without a domain.json or a template there is nothing to generate", () => {
 	expect(genArtefacts(root, { check: false })).toEqual([]);
 });
 
+test("the last template of a domain takes its catalogue and gallery rows with it", () => {
+	three();
+	put(GALLERY, "Before\n\n{/* artefacts:start */}\n{/* artefacts:end */}\n");
+	genArtefacts(root, { check: false });
+	rmSync(path.join(root, "skills/research-create"), { recursive: true });
+	expect(genArtefacts(root, { check: true })).toEqual([INDEX, CATALOGUE, GALLERY]);
+	expect(read(CATALOGUE)).toContain("personas");
+	expect(genArtefacts(root, { check: false })).toEqual([INDEX, CATALOGUE, GALLERY]);
+	expect(() => read(CATALOGUE)).toThrow();
+	expect(read(GALLERY)).not.toContain("Personas");
+	expect(genArtefacts(root, { check: true })).toEqual([]);
+});
+
+test.each([
+	["a title", "title: Win | loss\naliases: []\ngroup: decide"],
+	["another name", 'title: Win loss\naliases: ["win | loss"]\ngroup: decide'],
+])("%s that would break the tables is refused", (_name, front) => {
+	template("win-loss", front);
+	expect(load).toThrow(/research-create\/win-loss\.md: .*"\|"/);
+});
+
 describe("several domains", () => {
 	const contract =
 		"title: Contract review\naliases: [redline]\ngroup: review\nneeds:\n  any: [contract]";

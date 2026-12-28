@@ -863,8 +863,14 @@ function replacements(value: unknown): Replacement[] | undefined {
  * `isPointer` in packages/pack-tools/src/frontmatter.ts.
  */
 function isPointer(parsed: ParsedSkill, ctx: PackContext): boolean {
-	if (metadataOf(parsed)[REPLACED_BY] === undefined) return false;
-	return !ctx.workflows.some((wf) => wf.phases.some((phase) => phase.skills.includes(parsed.name)));
+	return metadataOf(parsed)[REPLACED_BY] !== undefined && listedIn(parsed.name, ctx).length === 0;
+}
+
+/** The workflow files that list `skill` as a member. */
+function listedIn(skill: string, ctx: PackContext): string[] {
+	return ctx.workflows
+		.filter((wf) => wf.phases.some((phase) => phase.skills.includes(skill)))
+		.map((wf) => `workflows/${wf.name}.yml`);
 }
 
 function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
@@ -890,6 +896,12 @@ function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssu
 	if (!targets) {
 		return issue(
 			`\`metadata.${REPLACED_BY}\` must be \`<skill> [<template>]\`, several separated by commas; found "${value}".`,
+		);
+	}
+	const lists = listedIn(parsed.name, ctx);
+	if (lists.length > 0 && !/^## Process$/m.test(parsed.body)) {
+		return issue(
+			`This hidden skill has no "## Process", so a run would leave its section unwritten: keep its full text, or take it out of ${lists.join(", ")}.`,
 		);
 	}
 	const pointer = isPointer(parsed, ctx);

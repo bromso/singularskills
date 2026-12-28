@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { globSync } from "glob";
 import { parse } from "yaml";
@@ -58,6 +58,9 @@ function parseTemplate(content: string, stem: string, skill: string, domain: Dom
 	if (unknown) throw new Error(`unknown key "${unknown}"`);
 	if (raw.slug !== stem) throw new Error(`slug "${raw.slug}" is not the file name`);
 	if (typeof raw.title !== "string") throw new Error("no title");
+	if ([raw.title, ...((raw.aliases as string[] | undefined) ?? [])].some((n) => n.includes("|"))) {
+		throw new Error('a title or alias with "|" would break the tables made from it');
+	}
 	if (!Object.hasOwn(domain.groups, String(raw.group)))
 		throw new Error(`unknown group "${raw.group}"`);
 	const needs = raw.needs ?? {};
@@ -225,7 +228,11 @@ function gallery(repoRoot: string, domain: Domain, templates: Template[]) {
 export function genArtefacts(repoRoot: string, { check }: { check: boolean }): string[] {
 	const found = loadTemplates(repoRoot);
 	if (loadDomains(repoRoot).length === 0) return [];
-	const outputs = [
+	// Without a template left, a domain's old catalogue would go on offering what cannot be made.
+	const emptied = loadDomains(repoRoot)
+		.filter(({ domain }) => ![...found.keys()].some((other) => other.domain === domain))
+		.filter(({ domain }) => existsSync(path.join(repoRoot, catalogueOf(domain))));
+	const outputs: { file: string; content?: string }[] = [
 		{
 			file: PRIVATE_DOMAINS,
 			content: `${JSON.stringify(privateDomains(repoRoot), null, "\t")}\n`,
@@ -235,12 +242,17 @@ export function genArtefacts(repoRoot: string, { check }: { check: boolean }): s
 			{ file: catalogueOf(domain.domain), content: catalogue(templates) },
 			...gallery(repoRoot, domain, templates),
 		]),
+		...emptied.flatMap((domain) => [
+			{ file: catalogueOf(domain.domain) },
+			...gallery(repoRoot, domain, []),
+		]),
 	];
 	return outputs
 		.filter(({ file, content }) => {
 			const target = path.join(repoRoot, file);
 			if (existsSync(target) && readFileSync(target, "utf-8") === content) return false;
-			if (!check) {
+			if (!check && content === undefined) rmSync(target);
+			else if (!check && content !== undefined) {
 				mkdirSync(path.dirname(target), { recursive: true });
 				writeIfChanged(target, content);
 			}
