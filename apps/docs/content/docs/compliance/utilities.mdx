@@ -1,12 +1,12 @@
 ---
 title: Utility Skills
-description: Cross-phase compliance utilities for questionnaires, cross-regulation mapping, compliance scoring, and regulation research.
+description: Cross-phase compliance utilities for questionnaires, cross-regulation mapping, compliance scoring, regulation research, and breach notification.
 kind: utility
 ---
 
 ## Purpose
 
-Utility skills work across all Compliance Lifecycle phases. They have no prerequisites and can be run anytime — for answering compliance questionnaires, mapping cross-regulation overlaps, calculating compliance scores, or researching specific regulations.
+Utility skills work across all Compliance Lifecycle phases. They have no prerequisites and can be run anytime — for answering compliance questionnaires, mapping cross-regulation overlaps, calculating compliance scores, researching specific regulations, or finding out who must be told about a breach.
 
 ## Skills
 
@@ -49,3 +49,15 @@ Calculates a compliance readiness score based on completed assessments and remed
 Researches specific regulations, regulatory guidance, enforcement actions, and industry interpretations. Provides structured analysis of regulatory requirements, key definitions, enforcement trends, and practical implementation guidance.
 
 <Output>**Output:** Regulation research report with practical guidance → `.singularskills/compliance/<topic>/regulation-research.md`</Output>
+
+### Breach Notification
+
+<Command>
+{"/compliance-breach-notification <topic>"}
+</Command>
+
+Works out who must be told about a breach, and by when: supervisory authorities, regulators, individuals, customers, card brands and insurers, under EU, UK and US rules. After a breach it computes each deadline in your time zone from the moment that starts that rule's own clock, marks what has passed and what must still be asked, and drafts the most urgent notice. It sends nothing. Before a breach it checks whether you could meet every deadline.
+
+For stopping an attack that is still going on, use `/security-incident-response`.
+
+<Output>**Output:** Deadlines and a draft notice → `.singularskills/compliance/<topic>/incidents/<date>-<slug>.md` (ignored by git), or a readiness check → `.singularskills/compliance/<topic>/breach-readiness.md`</Output>

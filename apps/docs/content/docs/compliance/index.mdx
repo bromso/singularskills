@@ -11,7 +11,7 @@ The Compliance plugin follows a GRC (governance, risk and compliance) lifecycle 
 | Phase | Skills | Command Prefix | Purpose |
 |-------|--------|---------------|---------|
 | Scope | 4 | `/compliance-regulatory-landscape`, etc. | Map the regulatory landscape, prioritize obligations, select control frameworks |
-| Assess | 30 | `/compliance-nis2`, `/compliance-gdpr`, etc. | Run per-regulation compliance assessments across 30+ frameworks |
+| Assess | 29 | `/compliance-nis2`, `/compliance-gdpr`, etc. | Run per-regulation compliance assessments across 30+ frameworks |
 | Remediate | 5 | `/compliance-gap-analysis`, etc. | Analyze gaps, map controls, plan evidence collection and remediation |
 | Certify | 4 | `/compliance-audit-readiness`, etc. | Prepare for audits, package evidence, track certifications |
 | Monitor | 4 | `/compliance-continuous-monitoring`, etc. | Continuously monitor compliance posture, track renewals, report status |
@@ -53,12 +53,13 @@ Each phase reads from previous phases and writes to `.singularskills/compliance/
 
 ## Utility Skills
 
-Four utility skills work across all phases without prerequisites:
+Five utility skills work across all phases without prerequisites:
 
 - `/compliance-compliance-questionnaire` — Generate and answer compliance questionnaires
 - `/compliance-cross-regulation-map` — Map overlapping requirements across regulations
 - `/compliance-compliance-score` — Calculate compliance readiness scores
 - `/compliance-regulation-research` — Research specific regulations and requirements
+- `/compliance-breach-notification` — Who must be told about a breach, and by when
 
 ## Quality Gates
 

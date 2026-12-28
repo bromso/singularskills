@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
@@ -124,5 +124,24 @@ describe("breach deadlines", () => {
 			old.filter((re) => re.test(f.text)).map((re) => `${f.file}: ${re}`),
 		);
 		expect(hits).toEqual([]);
+	});
+});
+
+describe("breach notification stands alone", () => {
+	const body = () => skillBody("compliance-breach-notification");
+	test("has no gate and no workflow", () => {
+		const gate = "skills/compliance-breach-notification/scripts/gate.sh";
+		expect(existsSync(path.join(repoRoot, gate))).toBe(false);
+		expect(body()).not.toMatch(/^ {2}workflow:|--skip-checks|\*\*Part of a workflow\.\*\*/m);
+	});
+	test("a live breach is kept out of git and out of the run log", () => {
+		expect(body()).toContain(".singularskills/compliance/<project>/incidents/<date>-<slug>.md");
+		expect(body()).toMatch(/\.gitignore[^\n]*`\*`/);
+		expect(body()).toMatch(/append nothing to `\.singularskills\/log\.jsonl`/);
+	});
+	test("reads the deadline table and sends people to counsel first", () => {
+		expect(body()).toContain("`references/breach-deadlines.md`");
+		expect(body()).toMatch(/counsel/i);
+		expect(body().search(/counsel/i)).toBeLessThan(body().search(/what went wrong|cause/i));
 	});
 });
