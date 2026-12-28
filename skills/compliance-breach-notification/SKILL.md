@@ -27,17 +27,18 @@ If the attack may still be going on, say first that `/security-incident-response
 
 3. **Ask once, all together,** only for what is still missing:
    - what happened, when it was first noticed (date, time, place) and by whom, as a role;
+   - in which countries the company is established, and where its main establishment is;
    - whose data, which kinds, and roughly how many people per country and per US state;
    - whether the data is the user's own or a customer's: many companies are both controller and processor;
-   - the sector, whether the company is listed in the US, and whether it falls under NIS2 or a financial regulator;
-   - whether card data, health data or unencrypted identity data is involved;
+   - the sector, whether its shares or bonds are traded and where, whether it falls under NIS2 or a financial regulator, and whether it is one of the kinds listed under **Only for certain kinds of company** in the file;
+   - whether card, health or identity data is involved, whether it was encrypted, and whether the key was taken too;
    - what customer contracts and the insurance policy say about notice.
 
-4. **List every regime that applies or may apply,** with who files it. Go through every row of `references/breach-deadlines.md`. A regime that cannot be ruled out from what the user said is marked **ask**, with the question that settles it; never drop it. Leave out only the rows the facts clearly exclude, and name those in one line. The European Union and the United Kingdom are filed separately. For data held on a customer's behalf, telling the customer comes first and does not wait for a risk assessment.
+4. **List every regime that applies or may apply,** with who files it. Go through every entry of `references/breach-deadlines.md`. A regime that cannot be ruled out from what the user said is marked **ask**, with the question that settles it; never drop it. Leave out only the entries the facts clearly exclude, and name those in one line. The European Union and the United Kingdom are filed separately. Under the GDPR, a company with its main establishment in the EU files with one authority; one without any establishment there files in every member state where affected people live. The file covers the European Union, the United Kingdom, Switzerland and the United States only: for every other country where affected people live or the company operates, add the line "not covered here: ask local counsel today, some limits are three days or less", and never present the list as complete. For data held on a customer's behalf, telling the customer comes first and does not wait for a risk assessment.
 
-5. **Compute each deadline with a script** from the moment that starts that regime's own clock, in the user's time zone with its UTC offset: hours as hours, days as calendar days, business days only where the row says so. If the time zone is not known, use the one of the place the user names, else this computer's, and say which. If the clock's starting moment is not known yet (for example a materiality decision), say what starts it instead of giving a date. Mark each one:
+5. **Compute each deadline with a script** from the moment that starts that regime's own clock, in the user's time zone with its UTC offset: hours as hours, days as calendar days, business days only where the entry says so. If the time zone is not known, use the one of the place the user names, else this computer's, and say which. If the clock's starting moment is not known yet (for example a materiality decision), say what starts it instead of giving a date. Mark each one:
    - **due**: the date and time, and how long is left;
-   - **passed**: the date and time it passed, and the row's rule for late filing. The duty remains: file now;
+   - **passed**: the date and time it passed, and the entry's rule for late filing. The duty remains: file now;
    - **ask**: the date it would have if the regime applies.
 
 6. **Draft the most urgent notice** from known facts only, with `<unknown>` for the rest. For the GDPR and the UK GDPR it covers the nature of the breach, the categories and approximate numbers of people and records, a contact point, the likely consequences, and the measures taken or proposed. Say that missing information may follow in phases.
@@ -52,7 +53,7 @@ During an incident, append nothing to `.singularskills/log.jsonl`: that file is 
 
 Append this line to `.singularskills/log.jsonl` before you start (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"compliance-breach-notification","workflow":"compliance","phase":null,"project":"<project>","event":"started","artifact":"breach-readiness.md","note":""}`.
 
-1. **Regimes:** go through every row of `references/breach-deadlines.md` and list those that apply or may apply, with the shortest deadline first. Ask where customers, patients or cardholders live, by country and US state.
+1. **Regimes:** go through every entry of `references/breach-deadlines.md` and list those that apply or may apply, with the shortest deadline first. Ask where the company is established and where customers, patients or cardholders live, by country and US state. List the countries the file does not cover, for local counsel.
 2. **Contracts:** collect the notice clauses of customer agreements, data processing agreements, business associate agreements, supplier agreements and the insurance policy. Note where a contract is stricter than the law.
 3. **Detection to decision:** who decides that the company is aware, or that an incident is material, and is that moment written down?
 4. **Severity and risk:** is there a written method for judging the risk to individuals (GDPR), the four-factor assessment (HIPAA) and significance (NIS2)?
@@ -82,7 +83,7 @@ Then append the `started` line again with `"event":"finished"`.
 
 ## Output
 
-**If it has happened:** the deadlines first, soonest at the top, passed ones marked, each with who must be told, who files and the source; then what is still unknown and which deadlines it could change; then where the file is. If a row used was checked more than six months ago, say so. **In advance:** the shortest deadline and whether the company could meet it today, the readiness score, and the three gaps to close first.
+**If it has happened:** the deadlines first, soonest at the top, passed ones marked, each with who must be told, who files and the source; then what is still unknown and which deadlines it could change; then where the file is. If an entry used was checked more than six months ago, say so. **In advance:** the shortest deadline and whether the company could meet it today, the readiness score, and the three gaps to close first.
 
 The reply ends with the same paragraph as the file.
 

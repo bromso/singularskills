@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md`. If this file does not ex
    - Read `references/incident-response-template.md` for post-incident review reference
    - Read `.singularskills/security/<project>/00-govern.md` for organizational context
    - Read `.singularskills/security/<project>/04-respond.md` if it exists, for incident response context
+   - Read the timeline of this incident in `.singularskills/security/<project>/incidents/` if there is one (the newest, or the one the user names), instead of asking for the events again
+   - If a claim, a regulator or a duty to notify is likely, tell the user to ask counsel before you write about causes: `04-respond.md` is not kept out of git
 
 2. **Facilitate blameless post-incident review:**
    - Establish blameless culture ground rules: focus on systems and processes, not individuals

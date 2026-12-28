@@ -95,7 +95,7 @@
 - [ ] Assign incident ID: `INC-{{YYYY}}-{{NNN}}`
 - [ ] Classify severity (P1–P4) using the classification criteria above
 - [ ] Activate response team based on severity level
-- [ ] Open incident channel (e.g., dedicated Slack channel or war room)
+- [ ] Open an incident channel outside the affected systems (for example a phone bridge)
 - [ ] Begin incident timeline documentation
 - [ ] Notify stakeholders per the escalation matrix
 

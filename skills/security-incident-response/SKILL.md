@@ -21,18 +21,20 @@ Someone is in the systems, data has leaked, files are being encrypted, or the us
 1. **Talk outside the affected systems,** by phone for example: the attacker may be reading mail and chat.
 2. **Isolate, do not switch off.** Disconnect affected machines from the network, the most critical first. Powering off destroys evidence in memory; it is the last resort, for a machine that cannot be disconnected.
 3. **Save what disappears first:** memory and short-lived logs, then system images or cloud snapshots. Delete, clean and reinstall nothing yet.
-4. **Close the ways in:** end the sessions, and disable the accounts, keys and remote access involved. Reset passwords fully once the systems are clean, or the attacker takes the new ones too.
+4. **Close the ways in:** end the sessions, and disable the accounts, keys and remote access involved.
+   - If an account cannot be disabled (the only administrator, a mailbox, a cloud service), change its password now from a clean device, then end all its sessions. Screenshot, then remove, what the attacker may have added: other administrators, multi-factor devices, recovery addresses, connected apps, access keys and forwarding rules.
+   - On a compromised internal network, leave the reset of everyone's passwords until the systems are clean, or the attacker takes the new ones too.
 5. **Protect the backups:** disconnect them, and check them for malware before restoring.
 6. **Call** the incident lead; counsel, before anyone writes about causes; the insurer named in the cyber policy; and the police or the national cyber authority. Do not contact the attacker or pay before counsel and the insurer have been heard.
 7. **Start the clock:** note the date and time the team became aware. Some notices are due within hours, so use `/compliance-breach-notification` for who must be told and by when.
 
-Then ask once, all together: what was seen and when, which systems and what data, what has been done so far, and who leads. Adapt the next actions to the answers; `references/incident-response-template.md` has playbooks by type.
+Then ask once, all together: what was seen and when, which systems and what data, what has been done so far, and who leads. Adapt the next actions to the answers; step 3 of Process has the playbooks by type of attack, and section 6 of `references/incident-response-template.md` the evidence checklist.
 
 **Keep a timeline.** First write `.singularskills/security/<project>/incidents/.gitignore` holding the single line `*`, unless it exists. Then keep `.singularskills/security/<project>/incidents/<date>-<slug>.md`: a row per event with the time and its UTC offset, what was seen or done, and by which role. `<project>` is the one the user names, else the only folder in `.singularskills/security/`, else the affected system; never stop to ask for it. `<slug>` is two to four words, never a person's name. Facts only: no causes, no blame, no passwords or keys. If the attacker may be able to read this computer or folder, say so and suggest paper or a clean device instead.
 
 **Run no containment command yourself without a clear yes for that command.** Say what it does and what it may destroy, then wait.
 
-When the incident is over, point to `/security-lessons-learned`, and to this skill again for a plan if there was none.
+When the incident is over, point to `/security-lessons-learned` for the review; it reads this timeline, and needs `00-govern.md` or `--skip-checks`. Counsel is asked before causes are written there. Point to this skill again for a plan if there was none.
 
 Items 1 to 5 and reporting to the authorities follow CISA's ransomware response checklist (read 2026-12-28). Hearing counsel and the insurer first is this pack's own advice.
 

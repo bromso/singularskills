@@ -83,34 +83,87 @@ describe("standards", () => {
 describe("breach deadlines", () => {
 	const table = () =>
 		readFileSync(path.join(repoRoot, "references/compliance/breach-deadlines.md"), "utf8");
-	const REGIMES = [
-		"GDPR",
-		"UK GDPR",
-		"NIS2",
-		"DORA",
-		"Cyber Resilience Act",
-		"HIPAA",
-		"FTC Safeguards Rule",
-		"SEC Form 8-K",
-		"SEC Regulation S-P",
-		"US banking",
-		"California",
-		"New York",
-		"Texas",
-		"Payment cards",
-		"Contracts",
+	/** Each rule with a limit its entry must state, so that neither the entry nor the number goes missing. */
+	const REGIMES: [regime: string, limit: string][] = [
+		["GDPR", "within 72 hours"],
+		["GDPR (processor)", "no number of hours"],
+		["UK GDPR", "within 72 hours"],
+		["NIS2", "early warning within 24 hours"],
+		["DORA", "within 4 hours of classification"],
+		["Cyber Resilience Act", "arly warning within 24 hours"],
+		["UK NIS Regulations", "no later than 72 hours"],
+		["Listed companies (EU and UK)", "As soon as possible"],
+		["HIPAA", "60 calendar days"],
+		["FTC Health Breach Notification Rule", "60 calendar days"],
+		["FTC Safeguards Rule", "no later than 30 days"],
+		["SEC Form 8-K", "Within four business days"],
+		["SEC Form 6-K", "Promptly"],
+		["SEC Regulation S-P", "no later than 30 days"],
+		["US banking", "no later than 36 hours"],
+		["California", "Residents within 30 calendar days"],
+		["New York", "within 30 days"],
+		["Texas", "within 60 days"],
+		["Data held for someone else (US states)", "ithin 24 hours in Georgia"],
+		["Payment cards", "Visa within 3 calendar days"],
+		["Contracts", "As each agreement says"],
+		["Switzerland", "within 24 hours"],
+		["EU telecoms", "within 24 hours"],
+		["UK PECR", "within 72 hours"],
+		["UK financial firms", "within 4 hours"],
+		["Credit unions (NCUA)", "no later than 72 hours"],
+		["US defense contractors", "Within 72 hours"],
+		["California health facilities", "15 business days"],
 	];
-	test.each(REGIMES)("has a complete row for %s", (regime) => {
-		const row = table()
+	const LABELS = [
+		"Applies to",
+		"Clock starts",
+		"Deadline",
+		"Tell",
+		"Exceptions and late filing",
+		"Source",
+		"Checked",
+	];
+	/** The entries by name, each with its labelled lines. */
+	const entries = () =>
+		new Map(
+			table()
+				.split(/^(?=##+ )/m)
+				.filter((block) => block.startsWith("### "))
+				.map((block) => [
+					block.slice(4, block.indexOf("\n")),
+					new Map([...block.matchAll(/^- \*\*([^*:]+):\*\* (.+)$/gm)].map((m) => [m[1], m[2]])),
+				]),
+		);
+	const field = (regime: string, label: string) => entries().get(regime)?.get(label) ?? "";
+	test.each(REGIMES)("has the limit for %s", (regime, limit) => {
+		expect(field(regime, "Deadline")).toContain(limit);
+	});
+	test("every entry has all seven lines", () => {
+		const incomplete = [...entries()].filter(
+			([, lines]) => LABELS.some((label) => !lines.get(label)) || lines.size !== LABELS.length,
+		);
+		expect(entries().size).toBeGreaterThanOrEqual(REGIMES.length);
+		expect(incomplete.map(([name]) => name)).toEqual([]);
+	});
+	test("no line is long enough for a reading tool to cut it", () => {
+		const long = table()
 			.split("\n")
-			.find((line) => line.startsWith(`| **${regime}**`));
-		expect(row, regime).toBeDefined();
-		const cells = (row as string)
-			.split("|")
-			.slice(1, -1)
-			.map((cell) => cell.trim());
-		expect(cells).toHaveLength(8);
-		expect(cells.every((cell) => cell !== "")).toBe(true);
+			.filter((line) => line.length > 1900);
+		expect(long.map((line) => line.slice(0, 60))).toEqual([]);
+	});
+	test("the GDPR follows the establishment, not only where people live", () => {
+		for (const regime of ["GDPR", "UK GDPR"])
+			expect(field(regime, "Applies to")).toMatch(
+				/established in the .*wherever the affected people live/,
+			);
+	});
+	test("without an EU establishment every member state's authority is told", () => {
+		expect(field("GDPR", "Tell")).toContain(
+			"the authority of every member state where affected people live",
+		);
+	});
+	test("encrypted data counts when the key was taken too", () => {
+		expect(field("California", "Applies to")).toContain("encrypted and the key");
 	});
 	test("a proposed change is not presented as law", () => {
 		expect(table()).toMatch(/96 hours[^\n]*not law/i);
@@ -199,5 +252,48 @@ describe("sales proposal", () => {
 		expect(body()).toMatch(
 			/04-proposal\.md`[^\n]*internal[^\n]*options[^\n]*price[^\n]*next steps/i,
 		);
+	});
+});
+
+describe("incident files stay where they belong", () => {
+	test("the shared report leaves live incident folders out", () => {
+		expect(skillBody("singular-report")).toMatch(
+			/skip `reports\/`, and every `incidents\/` folder under `security\/` or `compliance\/`/,
+		);
+	});
+	test("the review after an incident reads its timeline and asks counsel before causes", () => {
+		const body = skillBody("security-lessons-learned");
+		expect(body).toContain("`.singularskills/security/<project>/incidents/`");
+		expect(body).toMatch(/counsel[^\n]*before[^\n]*cause/i);
+	});
+	test("the live section says what the review afterwards needs", () => {
+		const body = skillBody("security-incident-response");
+		expect(body).toMatch(/\/security-lessons-learned[^\n]*`00-govern\.md`[^\n]*`--skip-checks`/);
+		expect(body).not.toContain("has playbooks by type");
+	});
+	test("an account that cannot be disabled gets a new password at once", () => {
+		expect(skillBody("security-incident-response")).toMatch(
+			/cannot be disabled[^\n]*change its password now from a clean device/,
+		);
+	});
+	test.each([
+		"compliance-gap-analysis",
+		"compliance-compliance-score",
+		"compliance-compliance-reporting",
+	])("%s reads the breach readiness check", (name) => {
+		expect(skillBody(name)).toContain("`.singularskills/compliance/<project>/breach-readiness.md`");
+	});
+});
+
+describe("breach notification does not look complete when it is not", () => {
+	const body = () => skillBody("compliance-breach-notification");
+	test("asks where the company is established, not only where people live", () => {
+		expect(body()).toMatch(/in which countries the company is established/);
+	});
+	test("asks about rules for special kinds of company in one question", () => {
+		expect(body()).toContain("**Only for certain kinds of company**");
+	});
+	test("names every country the file does not cover", () => {
+		expect(body()).toMatch(/not covered here[^\n]*local counsel/);
 	});
 });

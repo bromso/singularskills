@@ -30,6 +30,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read `.singularskills/compliance/<project>/00-scope.md` for scope and control framework context
    - Read all assessment files from `.singularskills/compliance/<project>/01-assess/` directory
+   - Read `.singularskills/compliance/<project>/breach-readiness.md` if it exists; it replaces an older `01-assess/breach-notification.md`
 
 2. **Aggregate findings:**
    - Extract all non-compliant and partially-compliant findings from each assessment

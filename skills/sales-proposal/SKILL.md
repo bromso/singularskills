@@ -48,7 +48,8 @@ Read `.singularskills/sales/<project>/02-discovery.md` for the buyer's situation
    - **Options:** a table with each option, what it includes, its price, and its position against the policy;
    - **Assumptions**, with the source of each and what is still a guess;
    - **Next steps**, with dates and an owner on each side;
-   - **For approval:** anything beyond policy, who approves, and what the buyer asked for.
+   - **For approval:** anything beyond policy, who approves, and what the buyer asked for;
+   - **Terms to confirm with legal:** each term, and what is unclear. The buyer's file states only terms the policy or legal has settled.
 
 10. **Read the buyer's file once more as the buyer would,** and remove anything internal that slipped in. The prices and next steps are the same in both files.
 
@@ -56,7 +57,7 @@ Read `.singularskills/sales/<project>/02-discovery.md` for the buyer's situation
 
 The proposal to send, `.singularskills/sales/<project>/proposal-for-buyer.md`, and the internal file, `.singularskills/sales/<project>/04-proposal.md`. Say which one to send and that the other stays inside. Present a summary to the user highlighting:
 - The options and their prices
-- Anything marked for approval, and who approves
+- Anything marked for approval, and who approves; terms still to confirm with legal
 - The next steps proposed to the buyer
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"sales-proposal","workflow":"sales","phase":4,"project":"<project>","event":"finished","artifact":"04-proposal.md","note":""}`.
