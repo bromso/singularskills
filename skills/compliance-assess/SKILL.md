@@ -96,7 +96,7 @@ Then ask one question: "Assess <framework> from your files now, without a scope,
    - A long text comes back in parts, or as a summary. Keep a list of the articles or sections whose own content came back; a heading, or a part that does not reach them, does not count. Fetch the missing ones by a later part or a page of their own. Under *What was assessed*, name those you read and how (word for word, extract or summary): every other row rests on general knowledge, and the assessment says so, with their numbers.
    - A page seen only among search results has not been opened. When the assessment links or relies on one, it says *seen only as a search result* beside the link. Say for each source whether it was opened, and never write one line that covers all sources.
    - When the official text was not opened, put this line under the title: `> Official text not opened on <date>: this rests on <source and address>. Check dates, thresholds and the edition before use.`
-   - Without a web tool, or when the user says no to it, put this one there instead: `> Not looked up on <date>: check dates, thresholds and the edition before use.` Then give no date or edition as if you had looked it up.
+   - Without a web tool, or when the user says no to it, put this one there instead: `> Not looked up on <date>: check dates, thresholds and the edition before use.` Then give no date or edition as if you had looked it up. Do not fetch pages another way then, such as with a script or `curl`: the user has not agreed to it.
    - Where the note and the source differ, the source holds. Say so.
 
 5. **One row for each requirement**, also for those that do not apply. The rows must equal the list from step 4: count them with a script. Never merge two requirements into one row.

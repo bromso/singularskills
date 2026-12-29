@@ -41,6 +41,8 @@ With any of them included, the report is **internal** (step 7).
    - its `## Tools` section, when present: which Figma capabilities were bound to which tools, or that no server was connected; a utility artifact (frontmatter `phase: null`, no `NN-` prefix) is listed after the phases;
    - only as much of the body as you need to explain a decision.
 
+   When `compliance` is included, its phase 1 is written only when there is a list and every framework on it has a finished file; else partly written, with what is missing or *no list*. The list is the line `**Frameworks to assess:**` in `00-scope.md`; a file that opens with frontmatter is finished when it holds `## Open questions`.
+
    Give each phase a state: **approved** (logged approval), **written** (artifact present, no approval) or **missing**, as the `run-log.md` reference bundled with the `workflow` skill defines. A phase whose folder is private and left out is **approved** when an approval line you may use says so, else **private, not shown**; never call it missing.
 
 4. **Summarise per workflow and domain:** phases approved, written and missing; the key decisions (what was chosen, why, what was rejected); the open questions still standing; every skipped gate (frontmatter `gate: skipped` or a `skipped` log line), stated plainly.

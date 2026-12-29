@@ -37,7 +37,13 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `.singularskills/compliance/<project>/03-certify.md` for certification status
    - Read `.singularskills/compliance/<project>/04-monitor.md` for monitoring and calendar data
 
-2. **Executive summary report:**
+2. **Read the assessments the same way as the score does:**
+   - **Status words.** The assessments use Met, Partial, Gap, Not shown and N/A. In older files: compliant, operating effectively, implemented, conforming, in place = Met; partial, designed effectively, partially implemented, minor nonconformity, in place with remediation = Partial; non-compliant, gap, planned, not implemented, major nonconformity, not in place = Gap. A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.
+   - Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file (none, or one with frontmatter and no `## Open questions`), and the assessments whose official text was not opened or not looked up: a line under their title says so.
+   - `Not shown` is evidence that is missing: report its number beside the score, never as met and never as a proven fault. A duty that applies from a later date is left out of the score until then
+   - The customer-facing report claims nothing that rests on a `Not shown` row
+
+3. **Executive summary report:**
    - Overall compliance score (weighted across all regulations)
    - RAG (Red/Amber/Green) status per regulation
    - Key risks requiring leadership attention
@@ -45,7 +51,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Progress since last report (trend data)
    - Upcoming milestones and deadlines
 
-3. **Detailed operational report:**
+4. **Detailed operational report:**
    - Per-regulation status with control-level detail
    - Open findings with aging and remediation status
    - Evidence collection status and gaps
@@ -53,7 +59,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Team workload and capacity
    - Detailed risk register with mitigations
 
-4. **Customer-facing report:**
+5. **Customer-facing report:**
    - Trust page content — certifications held, security overview
    - SOC 2 report summary (bridge letter if report is pending)
    - Compliance certifications held with validity dates
@@ -61,20 +67,20 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Sub-processor list and data processing transparency
    - FAQ for common customer security questions
 
-5. **Reporting cadence:**
+6. **Reporting cadence:**
    - Monthly: operational report to security/compliance team
    - Quarterly: executive summary to leadership/board
    - Annually: strategic compliance review
    - On-demand: customer-facing reports for sales enablement
    - Define report distribution lists and access controls
 
-6. **Trend analysis:**
+7. **Trend analysis:**
    - Compliance posture improvement over time
    - Finding closure rate trends
    - Time-to-remediate trends
    - Audit finding trends (fewer/more findings each cycle)
 
-7. **Write the artifact** — append to `.singularskills/compliance/<project>/04-monitor.md` under a `## Compliance Reporting` section. Create the file with a `# Monitor — <project>` heading if it does not exist; if a `## Compliance Reporting` section already exists, replace only that section. The section contains:
+8. **Write the artifact** — append to `.singularskills/compliance/<project>/04-monitor.md` under a `## Compliance Reporting` section. Create the file with a `# Monitor — <project>` heading if it does not exist; if a `## Compliance Reporting` section already exists, replace only that section. The section contains:
    - **Executive Summary Template** — leadership-ready compliance overview
    - **Operational Report Template** — detailed compliance operations status
    - **Customer-Facing Report Template** — trust page and customer communication content

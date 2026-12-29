@@ -39,14 +39,14 @@ The GRC (Governance, Risk, and Compliance) Compliance Lifecycle provides a struc
 **Key Activities:**
 
 - Map controls to regulatory requirements
-- Assess current implementation status (Compliant / Partial / Non-Compliant / N/A)
+- Assess current implementation status (Met / Partial / Gap / Not shown / N/A): Met needs a record, never only a policy
 - Collect and review existing evidence
 - Identify gaps and weaknesses
 - Score compliance maturity per regulation
 
 **Outputs:**
 
-- Per-regulation assessment reports (using `assessment-template.md`)
+- One assessment per framework, with a row for every requirement (`/compliance-assess`)
 - Unified control mapping (using `control-mapping-template.md`)
 - Evidence catalog (using `evidence-catalog-template.md`)
 - Gap analysis with risk-ranked findings

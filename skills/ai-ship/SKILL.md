@@ -34,7 +34,7 @@ Read `.singularskills/ai/<project>/06-evaluate.md` for the checks, results and j
 
 3. **Plan the rollout:** internal users first, then a small share of real users, then everyone, with the evidence needed to move between stages, and the **kill switch**: who can turn the feature off, how fast, and what users see then.
 
-4. **Check the compliance work** that applies: `/compliance-eu-ai-act` for AI used in the EU, `/compliance-nist-ai-rmf` and `/compliance-iso42001` for risk-management frameworks. Name which apply and whether they are done, asking the user where a file name does not settle it; this skill does not assess them.
+4. **Check the compliance work** that applies: `/compliance-assess <project> eu-ai-act` for AI used in the EU, and the same command with `nist-ai-rmf` or `iso42001` for risk-management frameworks. Name which apply and whether they are done, asking the user where a file name does not settle it (a file can be half written, which its name does not show); this skill does not assess them.
 
 5. **Decide.** With no confirmed check, the decision is **hold**: a launch needs evidence, and groups that are only proposed give none. Otherwise: **launch** (every check meets its bar, review and rollout set), **hold** (a bar missed, evidence missing, or compliance open), or **fix** (a failure group needs a change first). For **fix**, name the phase to re-run: 3 for a prompt change, 5 for a build change, then 6.
 

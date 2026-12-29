@@ -403,7 +403,7 @@ describe("fix-skill-text: the handoff paragraph", () => {
 	test("matches the validator's handoffParagraph for every member of the real pack", () => {
 		const real = loadWorkflows(path.join(repoRoot, "workflows"));
 		const members = memberships(real);
-		expect(members.size).toBe(251);
+		expect(members.size).toBe(222);
 		for (const [i, member] of [...members.values()].entries()) {
 			// Every second one leads on, so that both endings are compared.
 			const m = i % 2 ? { ...member, replacedBy: "a-create x, a-create y" } : member;

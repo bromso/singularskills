@@ -12,7 +12,7 @@ metadata:
 
 Assess and implement GDPR compliance for "$ARGUMENTS". Conduct data mapping, evaluate DPIA requirements, define data subject rights procedures, and establish breach notification and cross-border transfer mechanisms.
 
-See also `/compliance-gdpr` for a scored control-gap assessment of GDPR compliance area by area.
+See also `/compliance-gdpr` for an assessment of every GDPR duty from your own files.
 
 > **Note:** AI-generated legal content does not constitute legal advice. Consult a qualified attorney.
 

@@ -35,6 +35,7 @@ Show their projects by phase and date only. From their files read the frontmatte
 5. **Give each phase a state:**
    - **approved** — the log has a `phase-approved` line for `{workflow, project, phase}`;
    - **written** — the artifact exists and is non-empty (a folder artifact: has at least one file), but no approval is logged;
+   - `compliance` phase 1: give `N files, not approved`, never *written*, and keep it in the list that awaits review: one file per framework, and this skill does not check whether all are there. The `workflow` skill does;
    - **missing** — neither. An approval-only phase (no `artifact`) is approved or missing.
 
    A phase counts as done only when approved.

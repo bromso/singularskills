@@ -12,7 +12,7 @@ metadata:
 
 Prepare for a SOC 2 audit for "$ARGUMENTS". Select trust services criteria, conduct gap analysis, identify required policies and controls, and design an evidence collection plan.
 
-See also `/compliance-soc2` for a scored control-gap assessment of SOC 2 readiness and Type I vs. Type II fit.
+See also `/compliance-soc2` for an assessment of every SOC 2 criterion from your own files.
 
 > **Note:** AI-generated legal content does not constitute legal advice. Consult a qualified attorney.
 
