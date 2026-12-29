@@ -384,6 +384,15 @@ describe("artifact-root", () => {
 		);
 	});
 
+	it("lets project-management skills read research only", () => {
+		const read = (folder: string) =>
+			rules(runAs("project-management-raci", `Read \`.singularskills/${folder}/<p>/\`.`));
+		expect(read("research")).not.toContain("artifact-root");
+		for (const folder of ["sales", "legal", "development"]) {
+			expect(read(folder), folder).toContain("artifact-root");
+		}
+	});
+
 	it("flags any legacy .metapowers/ path, even for singular-* skills", () => {
 		const issues = run("Write `.metapowers/development/<project>/01-plan.md`.");
 		expect(rules(issues)).toEqual(["artifact-root"]);

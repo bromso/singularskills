@@ -1,0 +1,41 @@
+---
+title: Collect
+description: Keep a dated copy of a project's files, and see what changed.
+command: "/project-management-collect <project> <files or folder>"
+kind: utility
+---
+
+## Purpose
+
+The Collect skill takes in the files a running project already has: a tracker export, meeting notes, the plan, the risk list, the last report. It keeps a dated copy of each, so that next month's export can be compared with this one even when it has the same name. Then it tells you what changed and where your files disagree.
+
+## Usage
+
+**Example:**
+```
+/project-management-collect checkout ~/projects/checkout/exports
+```
+
+## Prerequisites
+
+The files. Text, Markdown, CSV, Word and Excel files are read directly; PDFs and images are opened by your agent. A recording needs a transcript first. No charter and no earlier phase is needed.
+
+Files in the folders of private domains, such as `.singularskills/sales/`, and in hidden folders outside your project are not read. Copy what the project may use into the project.
+
+## What It Does
+
+<Steps>
+<Step>Keeps a dated copy of every file that is new or changed</Step>
+<Step>Lists the files with their kind and the date their content is from</Step>
+<Step>Reads everything, and goes over tables row by row with a script</Step>
+<Step>Compares each file with its earlier copy and with your last report</Step>
+<Step>Says what changed, worst first, and which documents are worth writing</Step>
+</Steps>
+
+Run it every time you have a new export. The first time there is nothing to compare with yet.
+
+## Output
+
+<Output>
+Creates `.singularskills/project-management/<project>/evidence/`: the copies, the list of sources and what you told your agent. The folder stays out of git. See [Storage](/docs/project-management/storage) for what the copies hold and how to delete them.
+</Output>

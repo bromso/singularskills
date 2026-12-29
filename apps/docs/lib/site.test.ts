@@ -76,8 +76,8 @@ test("every domain names a line-md animated icon", () => {
 	for (const d of domains) expect(d.animatedIcon).toMatch(/^line-md:[a-z0-9-]+$/);
 });
 
-test("totals: 340 skills across 21 domains and 7 agents", () => {
+test("totals: 342 skills across 21 domains and 7 agents", () => {
 	expect(getTotals().plugins).toBe(21);
 	expect(getTotals().agents).toBe(7);
-	expect(getTotals().skills).toBe(340);
+	expect(getTotals().skills).toBe(342);
 });

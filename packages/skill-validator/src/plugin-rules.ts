@@ -601,6 +601,7 @@ export const CROSS_DOMAIN_READS: Record<string, string[]> = {
 	ai: ["research", "analytics", "development", "compliance"],
 	sales: ["marketing", "research"],
 	ops: ["development", "analytics"],
+	"project-management": ["research"],
 };
 
 /** The skill's artifact folder: its workflow's folder for a phase member, else its domain. */

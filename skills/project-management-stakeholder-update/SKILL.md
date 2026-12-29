@@ -1,11 +1,13 @@
 ---
 name: project-management-stakeholder-update
 description: Generate an end-of-sprint stakeholder update — RAG status, progress, risks, decisions needed and milestones. Use when a sprint has finished and the user needs a written update for stakeholders on how it went. Not for the review meeting, sprint numbers or a leadership report; see /project-management-sprint-review, /project-management-sprint-metrics or /project-management-status-report.
+disable-model-invocation: true
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: project-management
   phase: 3
   artifact: 03-review.md
+  replaced-by: project-management-create status-report
 ---
 
 # Stakeholder Update

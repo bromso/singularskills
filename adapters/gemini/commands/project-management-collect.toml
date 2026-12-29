@@ -1,0 +1,2 @@
+description = "Gather a running project's files — tracker export, meeting notes, plan, risk list, earlier reports — keep a dated copy of each, and say what changed since last time. Use when the user hands over such files or a new Jira, Linear or GitHub export, or asks what changed on a project since last month or the last report. Not for writing the report or minutes; see /project-management-create."
+prompt = "Use the project-management-collect skill with these arguments: {{args}}"

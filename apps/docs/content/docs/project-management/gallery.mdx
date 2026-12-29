@@ -1,0 +1,55 @@
+---
+title: Document Gallery
+description: Every document the Create skill can write, what it needs, and how to use your own template.
+kind: utility
+---
+
+Name any of these after your project, for example `/project-management-create checkout status-report`. Common other names work too, such as "steering report".
+
+**Needs** lists the kinds of files that have to be there. Most documents need none: with no files, you are asked a few questions first.
+
+{/* artefacts:start */}
+
+### Tell people
+
+| Artefact | Name to type | Needs | Safer from |
+| --- | --- | --- | --- |
+| Status report | `status-report` | nothing | – |
+
+{/* artefacts:end */}
+
+## Kinds of files
+
+| Kind | What it covers |
+|------|----------------|
+| `tracker` | an export of work items from Jira, Linear, Azure DevOps, GitHub, Trello or a sheet |
+| `plan` | milestones, roadmap, schedule |
+| `register` | your own list of risks, issues, decisions, actions or dependencies |
+| `meeting` | notes, minutes, transcripts |
+| `message` | e-mail or chat you saved |
+| `agreement` | what was promised: charter, contract, approved change |
+| `report` | a status report that already went out |
+| `budget`, `calendar`, `release` | money and hours; leave and holidays; what was shipped |
+| `told` | what you say or paste yourself |
+
+## Use your own template
+
+Put a file in `.singularskills/templates/project-management/` in your project. One with the same name as a document above replaces it; one with a new name is added to the menu.
+
+```markdown
+---
+slug: weekly-note
+title: Weekly note
+group: report
+needs:
+  any: [tracker, meeting]
+---
+
+## What it is for
+## When to use something else
+## Sections
+## Rules
+## Common mistakes
+```
+
+`slug` equals the file name. `group` is `report`, `track`, `plan`, `people` or `learn`. Leave out `needs` for a document that can be written from a few answers.

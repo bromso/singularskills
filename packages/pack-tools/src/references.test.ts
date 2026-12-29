@@ -162,7 +162,12 @@ describe("the real pack", () => {
 		expect(skills.filter(({ name }) => has(name, "evidence.py"))).toEqual([]);
 		const users = skills.filter(({ name }) => has(name, "evidence/evidence.py"));
 		expect(users.map(({ name }) => name)).toEqual(
-			expect.arrayContaining(["research-collect", "research-create"]),
+			expect.arrayContaining([
+				"project-management-collect",
+				"project-management-create",
+				"research-collect",
+				"research-create",
+			]),
 		);
 		for (const { name, domain } of users) {
 			const own = path.join(repoRoot, "skills", name, "references/domain.json");

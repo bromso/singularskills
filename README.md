@@ -9,7 +9,7 @@
 [![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-Compatible-4285F4?logo=googlegemini&logoColor=white)](https://github.com/google-gemini/gemini-cli)
 [![Bun](https://img.shields.io/badge/Bun-1.3-fbf0df?logo=bun&logoColor=000)](https://bun.sh)
 
-One pack of agent skills for digital production work: **340 skills across 21 domains**, from design and research to legal, security and accounting. Each skill is a plain `SKILL.md` folder that any agent supporting the Agent Skills format can load.
+One pack of agent skills for digital production work: **342 skills across 21 domains**, from design and research to legal, security and accounting. Each skill is a plain `SKILL.md` folder that any agent supporting the Agent Skills format can load.
 
 What you get:
 
@@ -79,7 +79,7 @@ Then try a skill (the Claude Code and Gemini CLI command form; other agents pick
 | [Support](https://bromso.github.io/singularskills/docs/support) | Support Operations Cycle | 10 | Support journey, taxonomy, macros, escalation, SLAs and account health |
 | [Branding](https://bromso.github.io/singularskills/docs/branding) | Brand Lifecycle | 6 | Brand creation and compliance auditing |
 | [Accessibility](https://bromso.github.io/singularskills/docs/accessibility) | WCAG-EM | 6 | Accessibility audit and remediation |
-| [Project Management](https://bromso.github.io/singularskills/docs/project-management) | Scrum | 32 | Sprint-based project management |
+| [Project Management](https://bromso.github.io/singularskills/docs/project-management) | Scrum | 34 | Sprint-based project management |
 | [Coaching](https://bromso.github.io/singularskills/docs/coaching) | Domain Coaching | 5 | Expert feedback across 5 disciplines |
 | [Leadership](https://bromso.github.io/singularskills/docs/leadership) | Leadership Dev | 12 | Team building and management tools |
 | [Legal](https://bromso.github.io/singularskills/docs/legal) | Legal Lifecycle | 35 | Contracts, compliance, governance |

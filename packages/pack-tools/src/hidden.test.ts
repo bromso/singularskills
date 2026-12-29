@@ -11,6 +11,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { genAdapters } from "./adapters.js";
 import { privateDomains } from "./domains.js";
+import { isPointer } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { privateStep } from "./skill-text.js";
 import { listSkills } from "./skills.js";
@@ -107,6 +108,19 @@ beforeEach(() => {
 	}
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+test("every pointer of the real pack passes on what was typed", () => {
+	const workflows = loadWorkflows(path.join(repoRoot, "workflows"));
+	const pointers = listSkills(path.join(repoRoot, "skills")).filter((skill) =>
+		isPointer(skill, workflows),
+	);
+	expect(pointers.length).toBeGreaterThan(0);
+	for (const { name, content } of pointers) {
+		expect(content, name).toContain("What was typed: $ARGUMENTS\n");
+		expect(content, name).not.toContain("--skip-checks");
+		expect(content, name).not.toMatch(/^## /m);
+	}
+});
 
 describe("a pack with a hidden member and a pointer", () => {
 	test("the validator knows both and accepts their frontmatter and shape", () => {

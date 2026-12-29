@@ -12,6 +12,7 @@ import { describe, expect, test } from "vitest";
 import { ARGS_PARAGRAPH } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
 import { privateDomains } from "./domains.js";
+import { isPointer } from "./frontmatter.js";
 import {
 	FIGMA_MARKER,
 	FIGMA_STEP,
@@ -658,7 +659,10 @@ describe("fix-skill-text: the private step", () => {
 
 	test("every skill of the real pack holds the rule once: Recall, this step or a reader's own", () => {
 		const without: string[] = [];
-		for (const { name, domain, content } of listSkills(path.join(repoRoot, "skills"))) {
+		const workflows = loadWorkflows(path.join(repoRoot, "workflows"));
+		for (const skill of listSkills(path.join(repoRoot, "skills"))) {
+			if (isPointer(skill, workflows)) continue;
+			const { name, domain, content } = skill;
 			const lines = content.split("\n");
 			const recall = lines.filter((line) => line.startsWith(RECALL_MARKER)).length;
 			const own = lines.filter((line) => line.startsWith(PRIVATE_MARKER));

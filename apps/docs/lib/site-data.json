@@ -93,7 +93,7 @@
 		{
 			"slug": "project-management",
 			"name": "project-management",
-			"skills": 32,
+			"skills": 34,
 			"hasEvals": true
 		},
 		{
@@ -250,7 +250,7 @@
 		}
 	],
 	"totals": {
-		"skills": 340,
+		"skills": 342,
 		"plugins": 21,
 		"evalSuites": 21,
 		"agents": 7

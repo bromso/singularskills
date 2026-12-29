@@ -1,6 +1,6 @@
 # singularskills
 
-Instructions for agents working on this repository. singularskills is one pack of Agent Skills for digital production work: 340 skills across 21 domains, ordered into gated workflows. Users install it with `npx skills add bromso/singularskills` (any agent) or as the `singularskills` Claude Code plugin; this file is about changing the pack, not using it.
+Instructions for agents working on this repository. singularskills is one pack of Agent Skills for digital production work: 342 skills across 21 domains, ordered into gated workflows. Users install it with `npx skills add bromso/singularskills` (any agent) or as the `singularskills` Claude Code plugin; this file is about changing the pack, not using it.
 
 ## Layout
 

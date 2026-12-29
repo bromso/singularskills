@@ -1,0 +1,2 @@
+description = "Write a project document from its files — status report, minutes, risk register, forecast, sprint report, release notes, decision log, RACI, stakeholder map, roadmap, capacity plan, post-mortem and more. Use when the user asks for one of these, has a transcript to turn into minutes, or asks when the project will be done. Not for a new project's charter; see /project-management-project-charter."
+prompt = "Use the project-management-create skill with these arguments: {{args}}"
