@@ -108,6 +108,15 @@ describe("the process", () => {
 	});
 });
 
+test("does not count a page seen only among search results as opened", () => {
+	const step4 = process().slice(
+		process().indexOf("4. **The requirements"),
+		process().indexOf("5. **One row"),
+	);
+	expect(step4).toContain("A page seen only among search results has not been opened.");
+	expect(step4).toContain("never write one line that covers all sources");
+});
+
 test("says which provisions it read, and takes a document as proof only of a document", () => {
 	const step4 = process().slice(
 		process().indexOf("4. **The requirements"),
