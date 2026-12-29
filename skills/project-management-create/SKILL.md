@@ -49,8 +49,9 @@ The bundled script `evidence.py` in `references/evidence/` prints the menu and t
 8. **Go back over the list of changes.** Every line is either in the document or goes under **Not in the report** in your reply, with its old and new value.
 
 9. **Save it** in `.singularskills/project-management/<project>/artefacts/`. Look first whether the file exists.
-   - A document that is made again and again gets its date, sprint, meeting or version in the name: `status-report-2026-12-18.md`.
-   - The others are `<slug>.md`. Move an older one, with any edits people made, to `artefacts/previous/<slug>.<date>-<time>.md` before you write anything: writing first destroys it. If you cannot move it, read it and write its text to that path first.
+   - A document that is made again and again gets its date, sprint, meeting or version in the name, such as `status-report-2026-12-18.md`: reports, forecasts, agendas, minutes, briefs, release notes, demo scripts, roadmaps and post-mortems.
+   - A template that says so is saved in `artefacts/private/`. Write a `.gitignore` there with the single line `*` before the file.
+   - The others are `<slug>.md`. Move an older one, with any edits people made, to `previous/<slug>.<date>-<time>.md` in the same folder before you write anything: writing first destroys it. If you cannot move it, read it and write its text to that path first.
    - A report with a date after `sent:` is never changed or moved. A second one for the same day ends in `-2`.
    - Markdown is the default. When the last report that was sent is a Word file, or the user asks for one, also make that file beside it, without the frontmatter. Say so if you cannot.
 

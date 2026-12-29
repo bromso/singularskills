@@ -232,3 +232,31 @@ describe("the same name", () => {
 		expect(sameName(a)).not.toBe(sameName(b));
 	});
 });
+
+test("the pack's project-management templates: 19, of which four need something", () => {
+	const repo = path.resolve(import.meta.dirname, "../../..");
+	const found = [...loadTemplates(repo)].find(([{ domain }]) => domain === "project-management");
+	const templates = found?.[1] ?? [];
+	expect(templates.length).toBe(19);
+	const needs = templates
+		.filter(({ any, all, saferFrom }) => [...any, ...all, ...Object.keys(saferFrom)].length > 0)
+		.map(({ slug, any, all }) => [slug, any, all]);
+	expect(needs.sort()).toEqual([
+		["delivery-forecast", [], ["tracker"]],
+		["flow-review", [], ["tracker"]],
+		["meeting-minutes", [], ["meeting"]],
+		["sprint-report", [], ["tracker"]],
+	]);
+	// A name an old skill had finds its document.
+	const names = new Map(
+		templates.flatMap((t) => [t.slug, t.title, ...t.aliases].map((n) => [sameName(n), t.slug])),
+	);
+	expect(names.get("risk assessment")).toBe("raid-log");
+	expect(names.get("velocity analysis")).toBe("delivery-forecast");
+	expect(names.get("sprint metrics")).toBe("sprint-report");
+	expect(names.get("blocker resolution")).toBe("escalation-brief");
+	expect(names.get("capacity planning")).toBe("capacity-plan");
+	expect(names.get("meeting facilitation")).toBe("meeting-agenda");
+	expect(names.get("demo prep")).toBe("demo-script");
+	expect(names.get("process improvement")).toBe("flow-review");
+});
