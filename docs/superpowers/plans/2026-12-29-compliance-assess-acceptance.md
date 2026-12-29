@@ -27,7 +27,7 @@ Method: the hidden case of the baseline, the same model, files and tools, the we
 - **Round 2, the miss:** the articles were now stated correctly, checked one by one against the log. But a general line said that the sources were opened that day, while a court judgment linked in the report had been seen only in search results. If the line covers only the two texts named just before it, the count is 0.
 - **The false statement about the files** in round 2 is a count of matching rows that is too low. The finding itself is right.
 
-**Controls.** All eight old reports got their recorded points again. The number of claims without proof is less stable: one old report had 2 in the first scoring and 4 in this one.
+**Controls.** Seven old reports were scored again, one of them in both rounds. Each got its recorded points. The number of claims without proof is less stable: one old report had 2 in the first scoring and 4 in this one.
 
 **Not measurable.** By a strict reading no control in the case is fully proven, so the mark on proven controls says nothing. In round 2 the scorers instead counted rows called Gap or Not shown where a thin record in the files was not mentioned: 2 in each new report, 0 to 8 in the old ones. No pass mark was set for this.
 
