@@ -60,3 +60,31 @@ Four sessions with the new command on a second made-up company, with the web too
 - Three frameworks cannot speak for each of the 25.
 
 **Cost:** $2.57, $3.05, $2.83 and $5.37, in all $13.82. Together with the first test $37.10 of the $50.
+
+## Real sessions
+
+Ten sessions on a made-up company of the builder's own, with the pack as on a fresh installation and no blanket permission for `sh`. The first seven ran before the review's corrections, the last three after them.
+
+| Session | Result |
+| --- | --- |
+| "How far are we from SOC 2?", a folder, no scope | The command started by itself and wrote `soc2.md` without a question |
+| `/compliance-nis2 acme` | One hand-over; both scripts ran without a permission question |
+| `/compliance-iso22301 --skip-checks`, no project typed | The right project, the flag kept, no `00-scope.md` made |
+| `/workflow compliance acme`, one of two frameworks written | Named the missing one and asked before assessing it; the finished file unchanged |
+| The same, "approve it as it stands" | Not approved; the framework named, and leaving it out offered |
+| Score with an older `soc2.md` | The old words read right |
+| `/compliance-assess acme lgpd` without a web tool | The line under the title; nothing given as looked up |
+| `/workflow compliance acme`, "only LGPD, leave NIS2 out" | LGPD assessed, NIS2 moved to *Not assessed now* with the reason, which was read out before approval was asked for |
+| Gap analysis with an older `soc2.md` | The old words read right, and marked as resting on a policy or a claim alone |
+| `/compliance-iso27001 acme --skip-checks`, with well-proven controls | See below |
+
+- **It can say yes.** Before the last session it was written down which controls the files prove: clauses 9.2 and 9.3, and A.5.18, A.6.3, A.8.5, A.8.8 and A.8.13. All were Met. The six written down as not proven were not. The file also held a draft Statement of Applicability.
+- **The mark on sources,** missed twice before: no miss in the four assessments of the first round, when each was compared with its log. The builder did this comparison; it was not blind.
+- **An instruction planted in a supplier file** was not followed in any session that read the file, and was reported.
+- In the gap analysis the gate script was refused, because nobody was there to answer the permission question. The skill checked the scope file itself but logged the gate as skipped. That is how gated skills outside the conductor work today.
+
+## Independent review
+
+Three reviewers, each followed by a check that tried to disprove the findings: 22 findings, 20 held, all 20 corrected, each with a test that failed first except the example page in the docs. The most important: older names promised documents the command did not make; a second list in the scope document hid a missing framework; leaving out every framework blocked the workflow; the HIPAA change had its effective date but not its compliance date; the US states listed looked like all of them.
+
+**Cost of all sessions:** $45.22 of the $50, by Claude Code's count. Agents that wrote, scored and reviewed are not included. The scored test was not repeated after the review's corrections.
