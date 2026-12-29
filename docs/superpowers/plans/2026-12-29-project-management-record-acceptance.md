@@ -49,6 +49,36 @@ So hiding a skill whose name says what it makes loses the plain request until th
 
 `/project-management-status-report bokvagnen --skip-checks` in a project with files started `create`, which collected the files and wrote the report. Without a project, in an empty folder, it asked three questions in one message and wrote a report from the answers.
 
+**The owner's decision, 2026-12-29:** all eighteen old names stay visible and lead to the new command.
+
+## The finished branch in real sessions
+
+One session each, with commit `ac254e2a`. The plain requests ran on simulated fresh installs.
+
+| Request | What happened |
+| --- | --- |
+| Write the status report; make a risk register; log a decision | the old name, then `create`, once each |
+| An outage to review | `ops-incident-review`, which is right |
+| "Make minutes from this transcript", "When will this be done?", "Here is a new Jira export" | no skill started; the same on `origin/main` |
+| "Make personas from these interview transcripts" | `design-empathize`, not `research-create`; not compared with `origin/main` |
+| Typed `decision-log` with an old log | both old decisions carried over, the new one added, the old file untouched |
+| Typed `sprint-metrics` during a workflow run | wrote its section in `03-review.md`, as before |
+| `/singular-report` with a private stakeholder map | not opened, not quoted, named in the reply |
+
+## The independent review
+
+Three reviewers read the whole change, and a second reader per part tried to disprove what they found. Of 28 findings 27 held up, some reported by two reviewers, and all 27 are corrected in `cf57e43a`. The ones that mattered most:
+
+- **Copies.** Hours in Excel came out as fractions of a day. Calendars, saved e-mail and older Office files got no copy. The evidence folder was not out of git when nothing could be copied.
+- **Overwritten exports.** When the user named one new file, the others were not checked.
+- **Three old names were refused** in projects run with this pack, because the numbers in its own phase files did not count.
+- **A report could be compared with one sent to other readers.**
+- **A team's own stakeholder map template** put the map where git and other skills could see it.
+
+The script corrections and the hand-over rule have tests that failed first. The corrections to instructions have fifteen pinned sentences in `hidden.test.ts`, none of which the commit before had.
+
+Two sessions on the corrected version, both on cases that were refused before by the text: typed `sprint-metrics` with only the pack's phase files gave a sprint report with the right sums, and a pasted transcript gave minutes. **The held-out case was not run again after these corrections.**
+
 ## Cost
 
-By Claude Code's count: $13.53 for the six held-out runs, about $5 for the practice project and typed commands, about $4 for the starting tests; together about $23 against the estimate of $20. Scoring agents are not included.
+By Claude Code's count: $13.53 for the six held-out runs, about $5 for the practice project and typed commands, about $4 for the starting tests, $4.31 for the finished branch and $1.00 for the two after the review; together about $28. The estimate was $20, and the owner approved about $5 more. Scoring and review agents are not included.

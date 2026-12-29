@@ -163,6 +163,8 @@ No product code. Results go to `docs/superpowers/plans/2026-12-29-project-manage
 
 ### Task 5: Hide the other sixteen skills
 
+> **Changed by the owner on 2026-12-29:** none is hidden. All eighteen old names stay visible and lead to `project-management-create`; members still write their section inside a workflow run. Step 4 fell away. The steps below are the original plan.
+
 **Files:** the skills named here.
 
 - [ ] **Step 1: Four pointers,** in the form of Task 2 step 6: `risk-assessment` → `raid-log`; `decision-log` → `decision-log`; `capacity-planning` → `capacity-plan`; `meeting-facilitator` → `meeting-agenda, project-management-create meeting-minutes`, with "This skill is now two artefacts: `meeting-agenda` for a meeting still to come, `meeting-minutes` for one that has been held. Choose from the request, and take the agenda when it does not say."
