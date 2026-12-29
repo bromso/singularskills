@@ -16,14 +16,14 @@ The full contract, including what to index and what a recall answer should retur
 
 ## Recall
 
-The first phase of a workflow is where a project's history matters most: it is where the agent would otherwise ask questions the repository can already answer. Every member of a workflow's first phase (33 of them) opens its Prerequisites with a generated **Recall** step:
+The first phase of a workflow is where a project's history matters most: it is where the agent would otherwise ask questions the repository can already answer. Every member of a workflow's first phase (38 of them) opens its Prerequisites with a generated **Recall** step:
 
-1. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), query it for the project and the phase's subject, keeping only results from this repository. Cross-project knowledge is the memory project's job, not this step's.
-2. In every case, list `.singularskills/*/<project>/`, read the Decisions and Open questions of any artifact there, and read the log lines that name the project.
+1. List `.singularskills/*/<project>/`, read the Decisions and Open questions of any artifact in a folder that is not [private](/docs/overview/storage#private-folders), and read the log lines that name the project, except those of private folders. A private domain's own first phase still reads its own folder. When a private folder holds the project, the skill says in its reply that it did not open it.
+2. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), also query it for the project and the phase's subject, keeping only results from this repository and none from a private folder or an old report. Cross-project knowledge is the memory project's job, not this step's.
 3. After the artifact's frontmatter and title (or, in a shared phase, after the member's italic line, as a `### Recalled` subsection), add a `## Recalled` section of at most ten lines naming what was found and where, or the single line `Nothing recalled: …`.
 4. Ask the user only what this did not answer.
 
-The conductor's report also says what the trail already holds for the project before phase 1 runs, and `singular-report` quotes Recalled sections.
+The conductor's report also says what the trail already holds for the project before phase 1 runs, and `singular-report` quotes Recalled sections, without lines from private folders.
 
 Recall needs no memory tool: without one it reads the trail directly. With one it reads further, and the Recalled section says which tool it used.
 
@@ -33,9 +33,9 @@ Recall needs no memory tool: without one it reads the trail directly. With one i
 
 To see the whole trail, an indexer needs to:
 
-1. index dot-directories, or at least `.singularskills/`, and not let `.gitignore` rules for build output hide it;
+1. index dot-directories, or at least `.singularskills/`, and not let `.gitignore` rules for build output hide it, but leave out the [private folders](/docs/overview/storage#private-folders), `reports/`, `templates/` and every folder with its own `.gitignore`;
 2. keep the frontmatter keys (`skill`, `workflow`, `phase`, `project`, `gate`) as section metadata instead of stripping them, so a query can filter by project;
-3. ingest `log.jsonl` as events, one row per line, so "what was skipped" and "what was approved when" are answerable;
+3. ingest `log.jsonl` as events, one row per line, without the notes of private folders and approvals, so "what was skipped" and "what was approved when" are answerable;
 4. expose a recall-shaped answer: for a project name, the artifacts in phase order with their Decisions lines.
 
 Until then, a section indexer still sees every artifact's path (folder, project and phase) and its headings, which is enough for the Recalled section to cite it.

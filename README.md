@@ -48,7 +48,7 @@ codex plugin add singularskills@singularskills
 
 **GitHub Copilot CLI and Gemini CLI:** use the universal installer. For Gemini command wrappers (`/design-empathize` and the rest), also copy `adapters/gemini/commands/*.toml` into `.gemini/commands/` (project) or `~/.gemini/commands/` (user).
 
-Workflow artifacts are written to `.singularskills/<domain>/<project>/` in your project. That folder is meant to be committed: it is the record of what each phase produced, and the gates read it.
+Workflow artifacts are written to `.singularskills/<domain>/<project>/` in your project. That folder is meant to be committed: it is the record of what each phase produced, and the gates read it. Some domains are private, such as legal and sales: other domains do not read their files, and you decide whether to commit them. [Storage](https://bromso.github.io/singularskills/docs/overview/storage#private-folders) lists them.
 
 Then try a skill (the Claude Code and Gemini CLI command form; other agents pick skills up by name or description):
 
@@ -114,7 +114,7 @@ phases:
 - **Run one skill** by name: `/design-empathize date-picker` writes `.singularskills/design/date-picker/01-empathize.md`, after recalling what the repository already holds about `date-picker`.
 - **Run a whole workflow** with the conductor: `/workflow design date-picker` runs phase 1, plays back what it decided, and asks before it moves to phase 2. A member skill hands off to the conductor when you ask for the whole process rather than one step; a first-phase skill picked for you without a run in progress asks whether you want just that step or the whole workflow.
 - **Gates keep the order**: `/design-define-component date-picker` will not write `02-define.md` until `01-empathize.md` exists, unless you pass `--skip-checks`.
-- **Artifacts** are Markdown files with a short frontmatter (skill, workflow, phase, finished) under `.singularskills/<folder>/<project>/`. Commit them.
+- **Artifacts** are Markdown files with a short frontmatter (skill, workflow, phase, finished) under `.singularskills/<folder>/<project>/`. Commit them; for the private folders, decide as a team first.
 
 ## Cross-Domain Skills
 

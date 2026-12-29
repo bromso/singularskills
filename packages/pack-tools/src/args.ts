@@ -12,9 +12,15 @@ const BASENAME_SENTENCE =
 /**
  * The values a skill's `skipped` line carries literally (spec §6.5): its flat name, its phase
  * (`null` for a utility) and the artifact it writes. A field left out stays a placeholder
- * (`<skill name>`, `<phase>`, `<artifact file>`).
+ * (`<skill name>`, `<phase>`, `<artifact file>`). In a `private` domain the line says why the
+ * check was skipped to nobody: the log is shared, and a reason can hold a private detail.
  */
-export type LogFields = { skill?: string; phase?: number | null; artifact?: string };
+export type LogFields = {
+	skill?: string;
+	phase?: number | null;
+	artifact?: string;
+	private?: boolean;
+};
 
 /**
  * The standard Arguments paragraph (spec §6.5): a `--skip-checks` bypass is a `skipped` line in
@@ -30,7 +36,8 @@ export const ARGS_PARAGRAPH = (
 	const skill = fields.skill ?? "<skill name>";
 	const phase = fields.phase === undefined ? "<phase>" : String(fields.phase);
 	const artifact = fields.artifact ?? "<artifact file>";
-	const text = `**Arguments.** \`$ARGUMENTS\` may contain the project name and optional flags. ${FIRST_TOKEN_SENTENCE} and treat \`--skip-checks\` as a flag; never include flags in file paths. All paths below use \`<project>\`. If \`--skip-checks\` is present, skip the prerequisite check and, **before writing any artifact**, append one line to \`.singularskills/log.jsonl\`: \`{"ts":"<ISO timestamp>","skill":"${skill}","workflow":"${workflow}","phase":${phase},"project":"<project>","event":"skipped","artifact":"${artifact}","note":"<reason or \\"none given\\">"}\`.`;
+	const note = fields.private ? "reason not logged" : '<reason or \\"none given\\">';
+	const text = `**Arguments.** \`$ARGUMENTS\` may contain the project name and optional flags. ${FIRST_TOKEN_SENTENCE} and treat \`--skip-checks\` as a flag; never include flags in file paths. All paths below use \`<project>\`. If \`--skip-checks\` is present, skip the prerequisite check and, **before writing any artifact**, append one line to \`.singularskills/log.jsonl\`: \`{"ts":"<ISO timestamp>","skill":"${skill}","workflow":"${workflow}","phase":${phase},"project":"<project>","event":"skipped","artifact":"${artifact}","note":"${note}"}\`.`;
 	return slugRule === "basename" ? text.replace(FIRST_TOKEN_SENTENCE, BASENAME_SENTENCE) : text;
 };
 
@@ -57,6 +64,16 @@ export function logFields(content: string, name?: string): LogFields {
 		phase: typeof metadata.phase === "number" ? metadata.phase : undefined,
 		artifact: typeof metadata.artifact === "string" ? metadata.artifact : undefined,
 	};
+}
+
+/** `logFields` plus whether `domain` is one of the `privateDomains`. */
+export function skillLogFields(
+	content: string,
+	domain: string,
+	name: string | undefined,
+	privateDomains: string[],
+): LogFields {
+	return { ...logFields(content, name), private: privateDomains.includes(domain) };
 }
 
 /** The opening of every Arguments paragraph, old or new. */
@@ -138,9 +155,14 @@ function replaceArgs(text: string, slugRule: SlugRule): string {
  * before the first H2, and `$ARGUMENTS` after it becomes `<project>`. Skills that neither
  * mention `--skip-checks` nor use `$ARGUMENTS` in an artifact path (free-text and
  * no-argument skills) are returned unchanged. With `name`, the paragraph's `skipped` line
- * carries the skill's literal log fields (see `logFields`). Idempotent.
+ * carries the skill's literal log fields (see `skillLogFields`). Idempotent.
  */
-export function standardizeArgs(content: string, domain: string, name?: string): string {
+export function standardizeArgs(
+	content: string,
+	domain: string,
+	name?: string,
+	privateDomains: string[] = [],
+): string {
 	if (!content.includes("$ARGUMENTS")) return content;
 
 	let out = content;
@@ -150,7 +172,7 @@ export function standardizeArgs(content: string, domain: string, name?: string):
 	if (!out.includes("--skip-checks") && !ARGS_IN_PATH.test(out)) return content;
 
 	const slugRule: SlugRule = BASENAME_DOMAINS.has(domain) ? "basename" : "first-token";
-	const fields = logFields(content, name);
+	const fields = skillLogFields(content, domain, name, privateDomains);
 	const paragraph = ARGS_PARAGRAPH(domain, slugRule, fields);
 	out = replaceArgsParagraph(removeLegacySkipLines(out), domain, fields);
 

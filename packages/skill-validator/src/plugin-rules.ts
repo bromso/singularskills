@@ -17,6 +17,8 @@ export interface PackContext {
 	referenceFiles: string[];
 	/** Skills with a top-level `disable-model-invocation: true` → their `metadata.replaced-by`, or "". */
 	hiddenSkills: Map<string, string>;
+	/** Domains whose `references/<domain>/domain.json` says `"git": "private"`, sorted. */
+	privateDomains: string[];
 }
 
 /** Phase files (not folder artifacts) that two or more skills of one phase write into. */
@@ -30,6 +32,14 @@ function computeMultiWriterFiles(workflows: Workflow[]): Map<string, string[]> {
 		}
 	}
 	return files;
+}
+
+/** MUST agree with `privateDomains` in packages/pack-tools/src/domains.ts, which also checks the files. */
+function readPrivateDomains(root: string): string[] {
+	return globSync("references/*/domain.json", { cwd: root, posix: true })
+		.filter((file) => JSON.parse(readFileSync(path.join(root, file), "utf-8")).git === "private")
+		.map((file) => file.split("/")[1])
+		.sort();
 }
 
 /** The pack at `packRoot`: `skills/<name>/SKILL.md`, `workflows/*.yml` and `references/`. */
@@ -50,6 +60,7 @@ export function buildPackContext(packRoot: string): PackContext {
 		workflows,
 		multiWriterFiles: computeMultiWriterFiles(workflows),
 		referenceFiles,
+		privateDomains: readPrivateDomains(root),
 		hiddenSkills: new Map(
 			skillNames.flatMap((name): [string, string][] => {
 				const file = path.join(root, "skills", name, "SKILL.md");
@@ -198,9 +209,17 @@ export type SlugRule = "first-token" | "basename";
 
 /**
  * The literal values of a skill's `skipped` line: its name, its phase (`null` for a utility)
- * and the artifact it writes. A field left out keeps its placeholder.
+ * and the artifact it writes. A field left out keeps its placeholder. A `private` domain's line
+ * carries no reason.
  */
-export type LogFields = { skill?: string; phase?: number | null; artifact?: string };
+export type LogFields = {
+	skill?: string;
+	phase?: number | null;
+	artifact?: string;
+	private?: boolean;
+};
+
+const LOGGED_REASON = '<reason or \\"none given\\">';
 
 /** The standard Arguments paragraph for `workflow` and `fields`, in the given slug-rule variant. */
 export function standardArgsParagraph(
@@ -214,6 +233,7 @@ export function standardArgsParagraph(
 	if (fields.artifact !== undefined) {
 		text = text.replace('"<artifact file>"', `"${fields.artifact}"`);
 	}
+	if (fields.private) text = text.replace(LOGGED_REASON, "reason not logged");
 	return rule === "basename" ? text.replace(FIRST_TOKEN_SENTENCE, BASENAME_SENTENCE) : text;
 }
 
@@ -278,11 +298,49 @@ export const RECALL_MARKER = "**Recall.**";
  * The recall step (memory spec §7.2). MUST stay identical to `recallStep` in
  * packages/pack-tools/src/skill-text.ts — an equality test there enforces it.
  */
-export function recallStep(shared: boolean): string {
+export function recallStep({ shared, skip }: { shared: boolean; skip: string[] }): string {
 	const open = shared
 		? "After your section's italic line, add a `### Recalled` subsection"
 		: "After the frontmatter and title, add a `## Recalled` section";
-	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`: if a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), query it for \`<project>\` and this phase's subject and read what it returns, keeping only results from this repository; in every case also list \`.singularskills/*/<project>/\` and read the **Decisions** and **Open questions** of any artifact there, and the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\`. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+	const list = skip.map((name) => `\`${name}\``).join(", ") || "none";
+	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+}
+
+/** First words of the private step, carried by every skill without Recall but the readers. */
+export const PRIVATE_MARKER = "**Private folders.**";
+
+/**
+ * The private step: what a skill leaves alone in the private folders `names`. MUST stay identical
+ * to `privateStep` in packages/pack-tools/src/skill-text.ts — an equality test there enforces it.
+ */
+export function privateStep(names: string[]): string {
+	const list = names.map((name) => `\`${name}\``).join(", ");
+	return `${PRIVATE_MARKER} These folders under \`.singularskills/\` are private: ${list}. Open nothing in them, nor in \`reports\`, which may quote them; use no \`note\` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a \`Recalled\` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.`;
+}
+
+/** The skills whose job is every project; each has a private section of its own. */
+const READERS = ["singular-report", "singular-status", "workflow"];
+
+function checkPrivateStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
+	const issue = (message: string): ValidationIssue[] => [
+		{
+			rule: "private-step",
+			message: `${message}; run \`pack-tools fix-skill-text\`.`,
+			severity: "error",
+		},
+	];
+	const names = ctx.privateDomains.filter((name) => name !== parsed.domain);
+	const paragraphs = prerequisiteParagraphs(parsed.body);
+	const at = paragraphs[0]?.startsWith(HANDOFF_MARKER) ? 1 : 0;
+	const recalls = paragraphs[at]?.startsWith(RECALL_MARKER);
+	if (names.length === 0 || recalls || READERS.includes(parsed.name) || isPointer(parsed, ctx)) {
+		if (!parsed.body.includes(PRIVATE_MARKER)) return [];
+		return issue("This skill has Recall, or a privacy rule of its own, so not the private step");
+	}
+	if (paragraphs[at] === privateStep(names)) return [];
+	return issue(
+		"Prerequisites must carry the private step right after the handoff paragraph (or first)",
+	);
 }
 
 function checkRecallStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
@@ -304,15 +362,21 @@ function checkRecallStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue
 	const shared = phase.skills.length > 1 && !phase.artifact?.endsWith("/");
 	const paragraphs = prerequisiteParagraphs(parsed.body);
 	const expectedAt = paragraphs[0]?.startsWith(HANDOFF_MARKER) ? 1 : 0;
-	if (paragraphs[expectedAt] === recallStep(shared)) return [];
+	const skip = ctx.privateDomains.filter((name) => name !== parsed.domain);
+	const once = parsed.body.split(RECALL_MARKER).length === 2;
+	if (once && paragraphs[expectedAt] === recallStep({ shared, skip })) return [];
 	return [
 		{
 			rule: "recall-step",
-			message: `A first-phase member's Prerequisites must carry the ${shared ? "shared" : "single-writer"} recall step right after the handoff paragraph; run \`pack-tools fix-skill-text\`.`,
+			message: `A first-phase member's Prerequisites must carry the ${shared ? "shared" : "single-writer"} recall step once, right after the handoff paragraph; run \`pack-tools fix-skill-text\`.`,
 			severity: "error",
 		},
 	];
 }
+
+/** Whether a Prerequisites paragraph is Recall or the private step; a skill carries one of them. */
+const isPrivacyLead = (text = "") =>
+	text.startsWith(RECALL_MARKER) || text.startsWith(PRIVATE_MARKER);
 
 /** The paragraphs of `## Prerequisites` (outside fenced code), in order. */
 function prerequisiteParagraphs(body: string): string[] {
@@ -354,16 +418,16 @@ function checkStackStep(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[
 			},
 		];
 	}
-	// The stack step follows the handoff and recall paragraphs when the skill carries them.
+	// The stack step follows the handoff and the recall or private paragraph when the skill carries them.
 	let expectedAt = 0;
 	if (paragraphs[expectedAt]?.startsWith(HANDOFF_MARKER)) expectedAt += 1;
-	if (paragraphs[expectedAt]?.startsWith(RECALL_MARKER)) expectedAt += 1;
+	if (isPrivacyLead(paragraphs[expectedAt])) expectedAt += 1;
 	if (paragraphs[expectedAt] !== STACK_STEP) {
 		return [
 			{
 				rule: "stack-step",
 				message:
-					"A stack-aware skill's Prerequisites must carry the stack step right after the handoff and recall paragraphs (or first); run `pack-tools fix-skill-text`.",
+					"A stack-aware skill's Prerequisites must carry the stack step right after the handoff and the recall or private paragraph (or first); run `pack-tools fix-skill-text`.",
 				severity: "error",
 			},
 		];
@@ -416,11 +480,11 @@ function checkFigmaStep(parsed: ParsedSkill): ValidationIssue[] {
 			},
 		];
 	}
-	// The Figma step follows the handoff, recall and stack paragraphs when the skill carries
+	// The Figma step follows the handoff, recall or private, and stack paragraphs when the skill carries
 	// them; a stack-aware skill's stack step must come first, so Figma before Stack is misplaced.
 	let expectedAt = 0;
 	if (paragraphs[expectedAt]?.startsWith(HANDOFF_MARKER)) expectedAt += 1;
-	if (paragraphs[expectedAt]?.startsWith(RECALL_MARKER)) expectedAt += 1;
+	if (isPrivacyLead(paragraphs[expectedAt])) expectedAt += 1;
 	if (metadataOf(parsed)["stack-aware"] === true) expectedAt += 1;
 	if (
 		paragraphs[expectedAt] === FIGMA_STEP &&
@@ -431,7 +495,7 @@ function checkFigmaStep(parsed: ParsedSkill): ValidationIssue[] {
 		{
 			rule: "figma-step",
 			message:
-				"A Figma-aware skill's Prerequisites must carry the Figma step right after the handoff, recall and stack paragraphs (or first); run `pack-tools fix-skill-text`.",
+				"A Figma-aware skill's Prerequisites must carry the Figma step right after the handoff, recall or private, and stack paragraphs (or first); run `pack-tools fix-skill-text`.",
 			severity: "error",
 		},
 	];
@@ -525,16 +589,18 @@ const SINGULAR_DOMAIN = "singular";
 
 /**
  * Other domains' artifact folders a skill may read (never write). Every other
- * `.singularskills/<folder>/` reference outside the skill's own folder is an error.
+ * `.singularskills/<folder>/` reference outside the skill's own folder is an error. A private
+ * folder here also needs an entry in `ALLOWED_PRIVATE_READS` (packages/pack-tools/src/private.ts),
+ * which narrows it to one skill; a test there holds the two lists together.
  */
-const CROSS_DOMAIN_READS: Record<string, string[]> = {
+export const CROSS_DOMAIN_READS: Record<string, string[]> = {
 	coaching: ["accessibility", "branding", "design", "marketing"],
 	branding: ["marketing"],
 	support: ["research", "marketing", "branding"],
-	analytics: ["research", "marketing", "finance", "support"],
-	ai: ["research", "support", "analytics", "development", "compliance"],
-	sales: ["marketing", "legal", "research", "support"],
-	ops: ["development", "security", "support", "analytics"],
+	analytics: ["research", "marketing"],
+	ai: ["research", "analytics", "development", "compliance"],
+	sales: ["marketing", "research"],
+	ops: ["development", "analytics"],
 };
 
 /** The skill's artifact folder: its workflow's folder for a phase member, else its domain. */
@@ -581,17 +647,20 @@ function checkArtifactRoot(parsed: ParsedSkill, ctx: PackContext): ValidationIss
 	return [...legacy, ...outside];
 }
 
-function hasArgsParagraph(parsed: ParsedSkill): boolean {
+function hasArgsParagraph(parsed: ParsedSkill, ctx: PackContext): boolean {
 	const variants: SlugRule[] = ["first-token", "basename"];
-	const fields = logFieldsOf(parsed);
+	const fields = {
+		...logFieldsOf(parsed),
+		private: ctx.privateDomains.includes(parsed.domain),
+	};
 	return variants.some((rule) =>
 		parsed.body.includes(standardArgsParagraph(parsed.domain, rule, fields)),
 	);
 }
 
-function checkSkipChecks(parsed: ParsedSkill): ValidationIssue[] {
+function checkSkipChecks(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
 	if (!parsed.body.includes("--skip-checks")) return [];
-	if (hasArgsParagraph(parsed)) return [];
+	if (hasArgsParagraph(parsed, ctx)) return [];
 	return [
 		{
 			rule: "skip-checks-standard",
@@ -710,8 +779,8 @@ function checkNameMatchesDir(parsed: ParsedSkill): ValidationIssue[] {
 	];
 }
 
-function checkArgumentHint(parsed: ParsedSkill): ValidationIssue[] {
-	if (!hasArgsParagraph(parsed)) return [];
+function checkArgumentHint(parsed: ParsedSkill, ctx: PackContext): ValidationIssue[] {
+	if (!hasArgsParagraph(parsed, ctx)) return [];
 	const hint = metadataOf(parsed)["argument-hint"];
 	if (typeof hint === "string" && hint.trim().length > 0) return [];
 	return [
@@ -963,16 +1032,17 @@ export function validatePackSkill(parsed: ParsedSkill, ctx: PackContext): Valida
 		...checkHiddenSkill(parsed, ctx),
 		...checkHiddenRefs(parsed.name, texts, ctx),
 		...checkNameMatchesDir(parsed),
-		...checkArgumentHint(parsed),
+		...checkArgumentHint(parsed, ctx),
 		...checkFrontmatterKeyOrder(parsed),
 		...checkReferences(parsed, ctx),
 		...checkArgsInPath(parsed),
 		...checkArtifactRoot(parsed, ctx),
-		...checkSkipChecks(parsed),
+		...checkSkipChecks(parsed, ctx),
 		...checkSkillRefExists(parsed, ctx),
 		...checkPhaseFileAppend(parsed, ctx),
 		...checkWorkflowHandoff(parsed, ctx),
 		...checkRecallStep(parsed, ctx),
+		...checkPrivateStep(parsed, ctx),
 		...checkStackStep(parsed, ctx),
 		...checkFigmaStep(parsed),
 		...checkNoServerToolNames(parsed),

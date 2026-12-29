@@ -5,10 +5,12 @@ import { standardizeArgs } from "./args.js";
 import { genArtefacts } from "./artefacts.js";
 import { addCompute, addDisclaimer } from "./content-blocks.js";
 import { checkCounts } from "./counts.js";
+import { privateDomains } from "./domains.js";
 import { fixFrontmatter, isPointer } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { migrate } from "./migrate.js";
 import { applyPhaseFiles } from "./phase-files.js";
+import { checkPrivate, genPrivate } from "./private.js";
 import { genReferences } from "./references.js";
 import { checkRename } from "./rename-check.js";
 import { rewriteSharedRefs } from "./shared-refs.js";
@@ -16,7 +18,12 @@ import { fixSkillText } from "./skill-text.js";
 import { type SkillFile, assertPackRoot, listSkills, writeIfChanged } from "./skills.js";
 import { type Workflow, checkWorkflows, loadWorkflows } from "./workflows.js";
 
-type Transform = (content: string, domain: string, name: string) => string;
+type Transform = (
+	content: string,
+	domain: string,
+	name: string,
+	privateDomains: string[],
+) => string;
 type SkillTransform = (skill: SkillFile) => string;
 /**
  * Receives every skill and the pack root first (for cross-skill facts and the workflow files),
@@ -26,9 +33,10 @@ type Command = (skills: SkillFile[], packRoot: string) => SkillTransform;
 
 const perSkill =
 	(transform: Transform): Command =>
-	() =>
-	(skill) =>
-		transform(skill.content, skill.domain, skill.name);
+	(_skills, packRoot) => {
+		const names = privateDomains(path.join(packRoot, ".."));
+		return (skill) => transform(skill.content, skill.domain, skill.name, names);
+	};
 
 /**
  * Apply `command` to every SKILL.md under `packRoot`, printing each path that changes. With
@@ -79,7 +87,10 @@ const commands: Record<string, Command> = {
 	"fix-disclaimer": unlessPointer(fixDisclaimer),
 	"fix-compute": unlessPointer(perSkill(addCompute)),
 	"fix-skill-text": (_skills, packRoot) =>
-		fixSkillText(loadWorkflows(path.join(packRoot, "..", "workflows"))),
+		fixSkillText(
+			loadWorkflows(path.join(packRoot, "..", "workflows")),
+			privateDomains(path.join(packRoot, "..")),
+		),
 };
 
 /**
@@ -117,11 +128,19 @@ function checkRenameCommand(repoRoot: string): number {
 	return hits.length > 0 ? 1 : 0;
 }
 
+/** Prints every place that names another domain's private folder, and exits 1 if there is one. */
+function checkPrivateCommand(repoRoot: string): number {
+	const problems = checkPrivate(repoRoot);
+	for (const problem of problems) console.log(problem);
+	return problems.length > 0 ? 1 : 0;
+}
+
 /** Commands that check repo-wide invariants against `<repoRoot>/skills` and only report. */
 const checkers: Record<string, (repoRoot: string) => number> = {
 	"check-counts": checkCountsCommand,
 	"check-workflows": checkWorkflowsCommand,
 	"check-rename": checkRenameCommand,
+	"check-private": checkPrivateCommand,
 };
 
 /** Commands that generate files under a repo root; each returns the repo-relative paths that change. */
@@ -129,6 +148,7 @@ const generators: Record<string, (repoRoot: string, check: boolean) => string[]>
 	"gen-gates": (repoRoot, check) =>
 		genGates(repoRoot, loadWorkflows(path.join(repoRoot, "workflows")), { check }),
 	"gen-artefacts": (repoRoot, check) => genArtefacts(repoRoot, { check }),
+	"gen-private": (repoRoot, check) => genPrivate(repoRoot, { check }),
 	"gen-references": (repoRoot, check) => genReferences(repoRoot, { check }),
 	"gen-adapters": (repoRoot, check) => genAdapters(repoRoot, { check }),
 };

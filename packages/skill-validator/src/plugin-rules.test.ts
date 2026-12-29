@@ -11,12 +11,14 @@ import {
 	FIGMA_MARKER,
 	FIGMA_STEP,
 	type HandoffFields,
+	PRIVATE_MARKER,
 	type PackContext,
 	RECALL_MARKER,
 	STACK_STEP,
 	STANDARD_ARGS_PARAGRAPH,
 	buildPackContext,
 	handoffParagraph,
+	privateStep,
 	recallStep,
 	standardArgsParagraph,
 	validatePackSkill,
@@ -66,7 +68,11 @@ const ctx: PackContext = {
 		"skills/development-plan/references/plan-template.md",
 	],
 	hiddenSkills: new Map([["singular-init", ""]]),
+	privateDomains: [],
 };
+/** The same pack with two private domains, for the rules about them. */
+const privateCtx: PackContext = { ...ctx, privateDomains: ["legal", "sales"] };
+const recall = (shared: boolean, skip: string[] = []) => recallStep({ shared, skip });
 
 /** The handoff paragraph every member fixture of design phase 1 must open Prerequisites with. */
 const EMPATHIZE_HANDOFF = handoffParagraph({
@@ -83,8 +89,8 @@ function fm(name: string, metadata = '  argument-hint: "[project]"\n'): string {
 }
 
 /** Validate `body` as skill `name` (default `development-plan`) at skills/<name>/SKILL.md. */
-function runAs(name: string, body: string, front = fm(name)): ValidationIssue[] {
-	return validatePackSkill(parseSkill(`${front}${body}`, `/r/skills/${name}/SKILL.md`), ctx);
+function runAs(name: string, body: string, front = fm(name), pack = ctx): ValidationIssue[] {
+	return validatePackSkill(parseSkill(`${front}${body}`, `/r/skills/${name}/SKILL.md`), pack);
 }
 
 const run = (body: string) => runAs("development-plan", body);
@@ -161,6 +167,7 @@ describe("buildPackContext", () => {
 		mkdirSync(join(root, "skills/development-plan"), { recursive: true });
 		writeFileSync(join(root, "skills/development-plan/SKILL.md"), "x");
 		expect(buildPackContext(root).workflows).toEqual([]);
+		expect(buildPackContext(root).privateDomains).toEqual([]);
 	});
 
 	it("collects the skills hidden from the model, by their top-level key only", () => {
@@ -185,7 +192,7 @@ describe("frontmatter-shape", () => {
 		expect(
 			runAs(
 				"design-empathize",
-				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`,
+				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`,
 				front,
 			),
 		).toEqual([]);
@@ -294,7 +301,7 @@ describe("artifact-root", () => {
 		expect(
 			runAs(
 				"design-empathize",
-				`## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\nWrite \`.singularskills/design/<project>/01-empathize.md\`.`,
+				`## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\nWrite \`.singularskills/design/<project>/01-empathize.md\`.`,
 				front,
 			),
 		).toEqual([]);
@@ -326,40 +333,41 @@ describe("artifact-root", () => {
 		).toEqual(["artifact-root"]);
 	});
 
-	it("lets ops skills read development, security, support and analytics only", () => {
-		const reads =
-			"Read `.singularskills/development/<p>/`, `.singularskills/security/<p>/`, `.singularskills/support/<p>/` and `.singularskills/analytics/<p>/`.";
+	it("lets ops skills read development and analytics only", () => {
+		const reads = "Read `.singularskills/development/<p>/` and `.singularskills/analytics/<p>/`.";
 		expect(rules(runAs("ops-incident-review", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("ops-incident-review", "Read `.singularskills/legal/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["legal", "security", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("ops-incident-review", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets sales skills read marketing, legal, research and support only", () => {
-		const reads =
-			"Read `.singularskills/marketing/<p>/`, `.singularskills/legal/<p>/`, `.singularskills/research/<p>/` and `.singularskills/support/<p>/`.";
+	it("lets sales skills read marketing and research only", () => {
+		const reads = "Read `.singularskills/marketing/<p>/` and `.singularskills/research/<p>/`.";
 		expect(rules(runAs("sales-win-loss", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("sales-win-loss", "Read `.singularskills/finance/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["finance", "legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("sales-win-loss", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets ai skills read research, support, analytics, development and compliance only", () => {
+	it("lets ai skills read research, analytics, development and compliance only", () => {
 		const reads =
-			"Read `.singularskills/research/<p>/`, `.singularskills/support/<p>/`, `.singularskills/analytics/<p>/`, `.singularskills/development/<p>/` and `.singularskills/compliance/<p>/`.";
+			"Read `.singularskills/research/<p>/`, `.singularskills/analytics/<p>/`, `.singularskills/development/<p>/` and `.singularskills/compliance/<p>/`.";
 		expect(rules(runAs("ai-red-team", reads))).not.toContain("artifact-root");
-		expect(rules(runAs("ai-red-team", "Read `.singularskills/legal/<p>/x.md`."))).toContain(
-			"artifact-root",
-		);
+		for (const folder of ["legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("ai-red-team", read)), folder).toContain("artifact-root");
+		}
 	});
 
-	it("lets analytics skills read research, marketing, finance and support only", () => {
-		const reads =
-			"Read `.singularskills/research/<p>/`, `.singularskills/marketing/<p>/`, `.singularskills/finance/<p>/` and `.singularskills/support/<p>/`.";
+	it("lets analytics skills read research and marketing only", () => {
+		const reads = "Read `.singularskills/research/<p>/` and `.singularskills/marketing/<p>/`.";
 		expect(rules(runAs("analytics-investigate", reads))).not.toContain("artifact-root");
-		expect(
-			rules(runAs("analytics-investigate", "Read `.singularskills/legal/<p>/x.md`.")),
-		).toContain("artifact-root");
+		for (const folder of ["finance", "legal", "support"]) {
+			const read = `Read \`.singularskills/${folder}/<p>/x.md\`.`;
+			expect(rules(runAs("analytics-investigate", read)), folder).toContain("artifact-root");
+		}
 	});
 
 	it("lets support skills read research, marketing and branding only", () => {
@@ -562,16 +570,16 @@ describe("recall-step", () => {
 	it("renders single and shared variants, differing only in the section heading", () => {
 		const single = "After the frontmatter and title, add a `## Recalled` section";
 		const shared = "After your section's italic line, add a `### Recalled` subsection";
-		expect(recallStep(false)).toContain(single);
-		expect(recallStep(true)).toContain(shared);
-		expect(recallStep(false).startsWith(RECALL_MARKER)).toBe(true);
-		expect(recallStep(false)).not.toContain("past work");
-		expect(recallStep(false)).toContain("keeping only results from this repository");
-		expect(recallStep(false).replace(single, shared)).toBe(recallStep(true));
+		expect(recall(false)).toContain(single);
+		expect(recall(true)).toContain(shared);
+		expect(recall(false).startsWith(RECALL_MARKER)).toBe(true);
+		expect(recall(false)).not.toContain("past work");
+		expect(recall(false)).toContain("keeping only results from this repository");
+		expect(recall(false).replace(single, shared)).toBe(recall(true));
 	});
 
 	it("accepts a first-phase single member carrying the single variant after its handoff", () => {
-		const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n`;
+		const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n`;
 		expect(rules(runAs("design-empathize", body, empathizeFront))).not.toContain("recall-step");
 	});
 
@@ -585,14 +593,92 @@ describe("recall-step", () => {
 				),
 			),
 		).toContain("recall-step");
-		const wrong = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(true)}\n`;
+		const wrong = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(true)}\n`;
 		expect(rules(runAs("design-empathize", wrong, empathizeFront))).toContain("recall-step");
 	});
 
+	it("a private domain's member skips the other private folders, never its own", () => {
+		const own = { ...ctx, privateDomains: ["design", "legal", "sales"] };
+		const flagged = (skip: string[]) => {
+			const body = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, skip)}\n`;
+			const file = "/r/skills/design-empathize/SKILL.md";
+			return rules(validatePackSkill(parseSkill(`${empathizeFront}${body}`, file), own)).includes(
+				"recall-step",
+			);
+		};
+		expect(flagged(["legal", "sales"])).toBe(false);
+		expect(flagged(["design", "legal", "sales"])).toBe(true);
+		expect(flagged(["legal"])).toBe(true);
+		expect(flagged([])).toBe(true);
+	});
+
 	it("rejects a later-phase member or a utility carrying the marker", () => {
-		const late = `# D\n\n## Prerequisites\n\n${defineHandoff}\n\n${recallStep(false)}\n`;
+		const late = `# D\n\n## Prerequisites\n\n${defineHandoff}\n\n${recall(false)}\n`;
 		expect(rules(runAs("design-define-component", late, defineFront))).toContain("recall-step");
-		expect(rules(run(`## Prerequisites\n\n${recallStep(false)}\n`))).toContain("recall-step");
+		expect(rules(run(`## Prerequisites\n\n${recall(false)}\n`))).toContain("recall-step");
+	});
+});
+
+describe("private-step", () => {
+	const empathizeFront = fm(
+		"design-empathize",
+		'  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n',
+	);
+	const defineFront = fm(
+		"design-define-component",
+		'  argument-hint: "[project]"\n  workflow: design\n  phase: 2\n  artifact: 02-define.md\n',
+	);
+	const defineHandoff = handoffParagraph({
+		phase: 2,
+		phaseTitle: "Define",
+		workflowTitle: "Design Thinking",
+		workflowName: "design",
+		first: false,
+	});
+	const step = privateStep(["legal", "sales"]);
+	const flagged = (name: string, body: string, front = fm(name)) =>
+		rules(runAs(name, body, front, privateCtx)).includes("private-step");
+
+	it("a utility and a later phase must carry it, word for word and in its place", () => {
+		expect(step.startsWith(PRIVATE_MARKER)).toBe(true);
+		expect(flagged("development-plan", `## Prerequisites\n\n${step}\n`)).toBe(false);
+		expect(flagged("development-plan", "## Prerequisites\n\nNone.\n")).toBe(true);
+		expect(flagged("development-plan", "## Process\n\n1. Go.\n")).toBe(true);
+		const other = privateStep(["legal"]);
+		expect(flagged("development-plan", `## Prerequisites\n\n${other}\n`)).toBe(true);
+		const late = (lead: string) => `# D\n\n## Prerequisites\n\n${lead}\n`;
+		const run = (lead: string) => flagged("design-define-component", late(lead), defineFront);
+		expect(run(`${defineHandoff}\n\n${step}`)).toBe(false);
+		const swapped = late(`${step}\n\n${defineHandoff}`);
+		expect(rules(runAs("design-define-component", swapped, defineFront, privateCtx))).toContain(
+			"workflow-handoff",
+		);
+		expect(run(defineHandoff)).toBe(true);
+	});
+
+	it("a skill with Recall and a reader must not carry it", () => {
+		const first = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, ["legal", "sales"])}\n`;
+		expect(flagged("design-empathize", first, empathizeFront)).toBe(false);
+		expect(flagged("design-empathize", `${first}\n${step}\n`, empathizeFront)).toBe(true);
+		expect(flagged("singular-status", "## Process\n\n1. Go.\n")).toBe(false);
+		expect(flagged("singular-status", `## Prerequisites\n\n${step}\n`)).toBe(true);
+	});
+
+	it("a domain's own folder is not listed, and a pack without private domains needs none", () => {
+		const legal = (names: string[]) =>
+			flagged("legal-nda", `## Prerequisites\n\n${privateStep(names)}\n`);
+		expect(legal(["sales"])).toBe(false);
+		expect(legal(["legal", "sales"])).toBe(true);
+		const file = "/r/skills/development-plan/SKILL.md";
+		const parsed = parseSkill(`${fm("development-plan")}## Process\n\n1. Go.\n`, file);
+		expect(rules(validatePackSkill(parsed, ctx))).not.toContain("private-step");
+	});
+
+	it("a second Recall paragraph is found wherever it sits", () => {
+		const twice = `# E\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false, ["legal", "sales"])}\n\n## Process\n\n${RECALL_MARKER} Read all.\n`;
+		expect(rules(runAs("design-empathize", twice, empathizeFront, privateCtx))).toContain(
+			"recall-step",
+		);
 	});
 });
 
@@ -703,6 +789,21 @@ describe("skip-checks-standard", () => {
 		expect(rules(run(standardArgsParagraph("development", "first-token")))).toContain(
 			"skip-checks-standard",
 		);
+	});
+
+	it("rejects a private domain's paragraph that asks for the reason, and an open one that does not", () => {
+		const legal = (fields: object) =>
+			standardArgsParagraph("legal", "first-token", { skill: "legal-x", phase: null, ...fields });
+		const front = fm("legal-x", '  argument-hint: "[project]"\n');
+		const flagged = (fields: object) =>
+			rules(runAs("legal-x", legal(fields), front, privateCtx)).includes("skip-checks-standard");
+		expect(flagged({ private: true })).toBe(false);
+		expect(flagged({})).toBe(true);
+		expect(
+			rules(
+				run(standardArgsParagraph("development", "first-token", { ...UTILITY, private: true })),
+			),
+		).toContain("skip-checks-standard");
 	});
 
 	it("requires a phase member's literal phase and artifact", () => {
@@ -1179,7 +1280,7 @@ describe("hidden skills", () => {
 		});
 		it("accepts a hidden member with its full text", () => {
 			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
-			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recallStep(false)}\n\n## Process\n\n1. Ask.\n`;
+			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`;
 			expect(
 				check("design-empathize", body, { member, replacedBy: "research-create personas" }),
 			).toEqual([]);

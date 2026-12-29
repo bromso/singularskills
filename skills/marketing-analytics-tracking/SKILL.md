@@ -13,13 +13,15 @@ Plan analytics and event tracking for "$ARGUMENTS". Design measurement framework
 
 ## Prerequisites
 
+**Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `security`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
+
 None — this is a utility skill that works across all phases.
 
 ## Process
 
 1. **Read context** (if available):
    - Read `.singularskills/marketing/<project>/00-strategy.md` for KPIs and success metrics
-   - Read any existing phase artifacts for metrics mentioned
+   - Read any existing phase artifacts in `.singularskills/marketing/<project>/` for metrics mentioned
 
 2. **Define measurement framework:**
    - What business questions need answering?

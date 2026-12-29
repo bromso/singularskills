@@ -17,6 +17,7 @@ Run from the repository root unless a directory is given.
 | `bun run check` / `bun run format` | Biome lint check / auto-format |
 | `bun run gen:gates` (in `packages/pack-tools`) | Regenerate `skills/*/scripts/gate.sh` from `workflows/` |
 | `bun run gen:artefacts` (in `packages/pack-tools`) | Check every `domain.json` and artefact template; regenerate each domain's catalogue and docs gallery, the index of all artefacts and the list of private domains |
+| `bun run gen:private` (in `packages/pack-tools`) | Write the list of private folders into the texts that carry it |
 | `bun run gen:references` (in `packages/pack-tools`) | Copy the files of `references/` (a domain's own, `stacks/`, `memory/`, `evidence/`) into the skills that link them |
 | `bun run gen:adapters` (in `packages/pack-tools`) | Regenerate `adapters/` (Gemini command wrappers, `gates.json`, hook) |
 | `bun run gen:data` (in `apps/docs`) | Regenerate the docs site data from the pack |
@@ -45,8 +46,8 @@ Run from the repository root unless a directory is given.
 
 1. Create its skills as above, named `<domain>-<skill>`. A domain name with a hyphen also goes in `HYPHENATED_DOMAINS` in `packages/skill-validator/src/parse-skill.ts` and `packages/pack-tools/src/skills.ts`.
 2. Write `workflows/<domain>.yml` with its phases, member skills, artifacts and `requires`.
-3. Put reference docs used by several of its skills in `references/<domain>/`.
-4. Regenerate: `gen:gates`, `gen:references`, `gen:adapters` (in `packages/pack-tools`).
+3. Put reference docs used by several of its skills in `references/<domain>/`. If its files hold prices, contract terms, findings or views about people, also write `references/<domain>/domain.json` with `"git": "private"` (see "Private domains" in AGENTS.md).
+4. Regenerate: `gen:gates`, `gen:references`, `gen:adapters` (in `packages/pack-tools`); for a private domain also `gen:artefacts`, `gen:private`, `fix:skill-text` and `fix:args`, before `gen:references`.
 5. Add its docs pages in `apps/docs/content/docs/<domain>/`, the sidebar entry in `apps/docs/content/docs/meta.json`, and the domain in `apps/docs/lib/domains.ts`; then `bun run gen:data` and `bun run codemod` in `apps/docs`.
 6. Update the domain table in `README.md` (`check:pack` checks its counts), then run `bun run lint:skills` and `bun run check:pack`.
 

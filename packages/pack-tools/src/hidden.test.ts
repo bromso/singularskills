@@ -10,7 +10,9 @@ import {
 } from "@singularskills/skill-validator";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { genAdapters } from "./adapters.js";
+import { privateDomains } from "./domains.js";
 import { genGates } from "./gates.js";
+import { privateStep } from "./skill-text.js";
 import { listSkills } from "./skills.js";
 import { checkWorkflows, loadWorkflows } from "./workflows.js";
 
@@ -51,6 +53,10 @@ description: Create a finance document from the material you supply. Use when th
 # Create
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
+## Prerequisites
+
+${privateStep(privateDomains(repoRoot).filter((name) => name !== "finance"))}
 
 ## Output
 
@@ -94,6 +100,11 @@ beforeEach(() => {
 	);
 	write(".claude-plugin/plugin.json", '{ "name": "p", "version": "1.0.0", "description": "P" }');
 	write("packages/pack-tools/hooks/gate-hook.sh", "#!/bin/sh\n");
+	// The real members' generated text names the private domains, so this pack declares them too.
+	for (const domain of privateDomains(repoRoot)) {
+		const file = `references/${domain}/domain.json`;
+		write(file, readFileSync(path.join(repoRoot, file), "utf-8"));
+	}
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 

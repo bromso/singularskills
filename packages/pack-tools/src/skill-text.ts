@@ -1,6 +1,6 @@
-import { argsSlugRule, logFields, replaceArgsParagraph } from "./args.js";
+import { argsSlugRule, replaceArgsParagraph, skillLogFields } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
-import { metadataEntries, parseFrontmatter } from "./frontmatter.js";
+import { isPointer, metadataEntries, parseFrontmatter } from "./frontmatter.js";
 import { gatedSkills } from "./gates.js";
 import { skillTitle } from "./phase-files.js";
 import type { SkillFile } from "./skills.js";
@@ -62,10 +62,19 @@ function sectionEnd(lines: string[], start: number): number {
 	return lines.length;
 }
 
-/** The Arguments paragraph with the skill's literal log fields (see `logFields`). */
-export function fixArgs(content: string, domain: string, name: string): string {
+/** The Arguments paragraph with the skill's literal log fields (see `skillLogFields`). */
+export function fixArgs(
+	content: string,
+	domain: string,
+	name: string,
+	privateDomains: string[],
+): string {
 	if (argsSlugRule(content) === undefined) return content;
-	return replaceArgsParagraph(content, domain, logFields(content, name));
+	return replaceArgsParagraph(
+		content,
+		domain,
+		skillLogFields(content, domain, name, privateDomains),
+	);
 }
 
 /** One run-log line of `member` for `event`, as the Arguments paragraph's `skipped` line. */
@@ -197,24 +206,49 @@ export const RECALL_MARKER = "**Recall.**";
 
 /**
  * The recall step: a first-phase member looks for what the repository already holds about the
- * project (a memory tool when one is available, the trail always) before it asks the user. The
- * only variation: a shared-phase member opens its own section with `### Recalled`.
+ * project (the trail always, a memory tool when one is available) before it asks the user. It
+ * opens nothing in the private folders of other domains (`skip`). A shared-phase member opens its
+ * own section with `### Recalled`.
  */
-export function recallStep(shared: boolean): string {
+export function recallStep({ shared, skip }: { shared: boolean; skip: string[] }): string {
 	const open = shared
 		? "After your section's italic line, add a `### Recalled` subsection"
 		: "After the frontmatter and title, add a `## Recalled` section";
-	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`: if a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), query it for \`<project>\` and this phase's subject and read what it returns, keeping only results from this repository; in every case also list \`.singularskills/*/<project>/\` and read the **Decisions** and **Open questions** of any artifact there, and the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\`. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+	const list = skip.map((name) => `\`${name}\``).join(", ") || "none";
+	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
 }
 
 const isRecall = (line: string) => line.startsWith(RECALL_MARKER);
+
+/** First words of the private step, carried by every skill without Recall but the readers. */
+export const PRIVATE_MARKER = "**Private folders.**";
+
+/**
+ * The private step: what a skill leaves alone in the private folders `names`. A first-phase member
+ * has Recall for that. Mirrored by the validator.
+ */
+export function privateStep(names: string[]): string {
+	const list = names.map((name) => `\`${name}\``).join(", ");
+	return `${PRIVATE_MARKER} These folders under \`.singularskills/\` are private: ${list}. Open nothing in them, nor in \`reports\`, which may quote them; use no \`note\` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a \`Recalled\` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.`;
+}
+
+const isPrivate = (line: string) => line.startsWith(PRIVATE_MARKER);
+
+/** The skills whose job is every project; each has a private section of its own. */
+export const READERS = ["singular-report", "singular-status", "workflow"];
 
 /** Whether `member` writes a shared artifact (the Output block's rule). */
 const sharedPhase = (member: Member) =>
 	member.phase.skills.length > 1 && !member.phase.artifact?.endsWith("/");
 
 /** The generated paragraphs that may open `## Prerequisites`, in their fixed order. */
-const LEAD_ORDER: ((line: string) => boolean)[] = [isHandoff, isRecall, isStack, isFigma];
+const LEAD_ORDER: ((line: string) => boolean)[] = [
+	isHandoff,
+	isRecall,
+	isPrivate,
+	isStack,
+	isFigma,
+];
 const isLead = (line: string) => LEAD_ORDER.some((test) => test(line));
 
 /** Whether the skill's frontmatter says `metadata.<key>: true`. */
@@ -292,10 +326,22 @@ export function fixFigmaStep(content: string, present: boolean): string {
 	return fixLead(content, present, isFigma, FIGMA_STEP);
 }
 
+const isFirstPhase = (member: Member | undefined) =>
+	member !== undefined && member.phase === member.workflow.phases[0];
+
+/** `privateStep` as a lead paragraph of `## Prerequisites` when `present`; removed elsewhere. */
+export function fixPrivateStep(content: string, present: boolean, names: string[]): string {
+	return fixLead(content, present && names.length > 0, isPrivate, privateStep(names));
+}
+
 /** `recallStep` as a lead paragraph of `## Prerequisites` for a first-phase member; removed elsewhere. */
-export function fixRecallStep(content: string, member: Member | undefined): string {
-	const first = member !== undefined && member.phase === member.workflow.phases[0];
-	return fixLead(content, first, isRecall, member ? recallStep(sharedPhase(member)) : "");
+export function fixRecallStep(content: string, member: Member | undefined, skip: string[]): string {
+	return fixLead(
+		content,
+		isFirstPhase(member),
+		isRecall,
+		member ? recallStep({ shared: sharedPhase(member), skip }) : "",
+	);
 }
 
 /**
@@ -474,16 +520,23 @@ export function fixOutputBlock(content: string, member: Member | undefined): str
 
 /**
  * `pack-tools fix-skill-text`: regenerates the Arguments paragraph, the gate step and the
- * Output block of every skill from `workflows`. Idempotent.
+ * Output block of every skill from `workflows`. A skill of a private domain (`privateDomains`)
+ * still recalls its own domain's files. Idempotent.
  */
-export function fixSkillText(workflows: Workflow[]): (skill: SkillFile) => string {
+export function fixSkillText(
+	workflows: Workflow[],
+	privateDomains: string[],
+): (skill: SkillFile) => string {
 	const members = memberships(workflows);
 	const gated = gatedSkills(workflows);
 	return (skill) => {
-		let out = fixArgs(skill.content, skill.domain, skill.name);
+		let out = fixArgs(skill.content, skill.domain, skill.name, privateDomains);
 		out = fixStartStep(out, members.get(skill.name), gated.has(skill.name));
 		out = fixHandoff(out, members.get(skill.name));
-		out = fixRecallStep(out, members.get(skill.name));
+		const skip = privateDomains.filter((name) => name !== skill.domain);
+		out = fixRecallStep(out, members.get(skill.name), skip);
+		const other = READERS.includes(skill.name) || isPointer(skill, workflows);
+		out = fixPrivateStep(out, !other && !isFirstPhase(members.get(skill.name)), skip);
 		out = fixStackStep(out, stackAware(out));
 		out = fixFigmaStep(out, figmaAware(out));
 		if (skill.name === "workflow") out = fixWorkflowsBlock(out, workflows);
