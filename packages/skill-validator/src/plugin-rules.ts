@@ -267,13 +267,38 @@ export type HandoffFields = {
 	first: boolean;
 	/** Whether a later phase requires nothing, and so has no gate. */
 	ungated?: boolean;
+	/** The phase's artifact, and the member's `metadata.replaced-by`, when it has one. */
+	artifact?: string;
+	replacedBy?: string;
 };
+
+/**
+ * The ending for a member whose document another skill makes now (`metadata.replaced-by`): inside
+ * a run it writes its section, outside one it hands over. MUST stay identical to `leadOn` in
+ * packages/pack-tools/src/skill-text.ts — an equality test in pack-tools enforces it.
+ */
+function leadOn(replacedBy: string, artifact?: string): string {
+	const entries = replacedBy.split(",").map((entry) => entry.trim().split(" "));
+	const [first, ...others] = entries.flatMap(([, template]) =>
+		template ? [`\`${template}\``] : [],
+	);
+	const or = others.length ? ` (or ${others.join(" or ")}, when that fits the request better)` : "";
+	const template = first ? ` then ${first}${or},` : "";
+	const unless = artifact ? `, unless the user names the file \`${artifact}\`,` : "";
+	return ` Otherwise${unless} do not continue here: outside a run another skill makes this document. Invoke the \`${entries[0][0]}\` skill with the project first,${template} then anything else typed, without flags; with no project typed, leave it out.`;
+}
 
 /** The handoff paragraph for one member. */
 export function handoffParagraph(fields: HandoffFields): string {
 	const text = HANDOFF_PARAGRAPH.replace(
 		"<tail>",
-		fields.first ? HANDOFF_TAIL_FIRST : fields.ungated ? HANDOFF_TAIL_UNGATED : HANDOFF_TAIL_LATER,
+		fields.replacedBy
+			? leadOn(fields.replacedBy, fields.artifact)
+			: fields.first
+				? HANDOFF_TAIL_FIRST
+				: fields.ungated
+					? HANDOFF_TAIL_UNGATED
+					: HANDOFF_TAIL_LATER,
 	);
 	return text
 		.replace("<phase>", () => String(fields.phase))
@@ -548,6 +573,7 @@ function checkWorkflowHandoff(parsed: ParsedSkill, ctx: PackContext): Validation
 	const workflow = ctx.workflows.find((wf) => wf.name === metadata.workflow);
 	const phase = workflow?.phases.find((p) => p.phase === metadata.phase);
 	if (!workflow || !phase) return [];
+	const replacedBy = metadata[REPLACED_BY];
 	const expected = handoffParagraph({
 		phase: phase.phase,
 		phaseTitle: phase.title,
@@ -555,6 +581,8 @@ function checkWorkflowHandoff(parsed: ParsedSkill, ctx: PackContext): Validation
 		workflowName: workflow.name,
 		first: phase === workflow.phases[0],
 		ungated: phase !== workflow.phases[0] && phase.requires.length === 0,
+		artifact: phase.artifact,
+		replacedBy: replacedBy === undefined ? undefined : String(replacedBy),
 	});
 	if (firstPrerequisiteLine(parsed.body) === expected) return [];
 	return [
@@ -928,8 +956,7 @@ function replacements(value: unknown): Replacement[] | undefined {
 }
 
 /**
- * A hidden skill that no workflow lists, reduced to a few lines that send Claude to its
- * replacement. The rules about a skill's own output do not apply to it. MUST agree with
+ * A skill that no workflow lists, reduced to a few lines that send Claude to its replacement. The rules about a skill's own output do not apply to it. MUST agree with
  * `isPointer` in packages/pack-tools/src/frontmatter.ts.
  */
 function isPointer(parsed: ParsedSkill, ctx: PackContext): boolean {
@@ -949,15 +976,12 @@ function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssu
 	];
 	const value = metadataOf(parsed)[REPLACED_BY];
 	const userOnly = USER_ONLY_SKILLS.has(parsed.name);
-	if (parsed.frontmatter[USER_ONLY_KEY] !== true) {
-		if (userOnly) return issue(`Only the user starts this skill: set \`${USER_ONLY_KEY}: true\`.`);
-		if (value === undefined) return [];
-		return issue(
-			`\`metadata.${REPLACED_BY}\` is set, but only a hidden skill (\`${USER_ONLY_KEY}: true\` at the top level) has a replacement.`,
-		);
+	const hidden = parsed.frontmatter[USER_ONLY_KEY] === true;
+	if (userOnly && !hidden) {
+		return issue(`Only the user starts this skill: set \`${USER_ONLY_KEY}: true\`.`);
 	}
 	if (value === undefined) {
-		if (userOnly) return [];
+		if (userOnly || !hidden) return [];
 		return issue(
 			`A hidden skill needs \`metadata.${REPLACED_BY}: <skill> [<template>]\`, so that no request loses its answer.`,
 		);
@@ -971,7 +995,12 @@ function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssu
 	const lists = listedIn(parsed.name, ctx);
 	if (lists.length > 0 && !/^## Process$/m.test(parsed.body)) {
 		return issue(
-			`This hidden skill has no "## Process", so a run would leave its section unwritten: keep its full text, or take it out of ${lists.join(", ")}.`,
+			`This skill has no "## Process", so a run would leave its section unwritten: keep its full text, or take it out of ${lists.join(", ")}.`,
+		);
+	}
+	if (lists.length > 0 && targets.some(({ skill }) => skill !== targets[0].skill)) {
+		return issue(
+			`A workflow member needs one replacing skill in \`metadata.${REPLACED_BY}\`, since its handoff paragraph names one; several templates are fine.`,
 		);
 	}
 	const pointer = isPointer(parsed, ctx);

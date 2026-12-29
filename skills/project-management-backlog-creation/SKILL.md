@@ -29,6 +29,7 @@ Check that `.singularskills/project-management/<project>/00-initiate.md` exists.
 1. **Read existing context:**
    - Read `.singularskills/project-management/<project>/00-initiate.md` for charter and scope context
    - Read `.singularskills/project-management/<project>/01-plan.md` if it exists (for vision, goals, and roadmap)
+   - Read the roadmap, product vision and story map in `.singularskills/project-management/<project>/artefacts/` if they are there; where one differs from `01-plan.md`, ask which holds
    - Read `references/user-story-template.md` for story format
    - Read `references/scrum-guide.md` for Scrum alignment
 

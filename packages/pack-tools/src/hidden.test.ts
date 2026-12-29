@@ -11,7 +11,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { genAdapters } from "./adapters.js";
 import { privateDomains } from "./domains.js";
-import { isPointer } from "./frontmatter.js";
+import { isPointer, replacedBy } from "./frontmatter.js";
 import { genGates } from "./gates.js";
 import { privateStep } from "./skill-text.js";
 import { listSkills } from "./skills.js";
@@ -85,7 +85,11 @@ beforeEach(() => {
 	}
 	const member = skillText("design-define-component")
 		.replace("\nmetadata:\n", "\ndisable-model-invocation: true\nmetadata:\n")
-		.replace(/\n---\n/, "\n  replaced-by: finance-create\n---\n");
+		.replace(/\n---\n/, "\n  replaced-by: finance-create\n---\n")
+		.replace(
+			" Otherwise continue here: a later phase runs on its own, behind its gate.",
+			" Otherwise, unless the user names the file `02-define.md`, do not continue here: outside a run another skill makes this document. Invoke the `finance-create` skill with the project first, then anything else typed, without flags; with no project typed, leave it out.",
+		);
 	write("skills/design-define-component/SKILL.md", member);
 	write(
 		"workflows/design.yml",
@@ -119,6 +123,42 @@ test("every pointer of the real pack passes on what was typed", () => {
 		expect(content, name).toContain("What was typed: $ARGUMENTS\n");
 		expect(content, name).not.toContain("--skip-checks");
 		expect(content, name).not.toMatch(/^## /m);
+	}
+});
+
+test("the 18 old project-management names stay visible and lead to a document", () => {
+	const leading = listSkills(path.join(repoRoot, "skills"))
+		.map(({ name, content }) => ({ name, content, by: replacedBy(content) }))
+		.filter(({ name, by }) => name.startsWith("project-management-") && by !== undefined);
+	expect(leading.map(({ name, by }) => [name.slice("project-management-".length), by])).toEqual([
+		["blocker-resolution", "project-management-create escalation-brief"],
+		["capacity-planning", "project-management-create capacity-plan"],
+		["decision-log", "project-management-create decision-log"],
+		["demo-prep", "project-management-create demo-script"],
+		["dependency-map", "project-management-create dependency-map"],
+		[
+			"meeting-facilitator",
+			"project-management-create meeting-agenda, project-management-create meeting-minutes",
+		],
+		["post-mortem", "project-management-create post-mortem"],
+		["process-improvement", "project-management-create flow-review"],
+		["product-vision", "project-management-create product-vision"],
+		["release-notes", "project-management-create release-notes"],
+		["risk-assessment", "project-management-create raid-log"],
+		["roadmap", "project-management-create roadmap"],
+		["sprint-metrics", "project-management-create sprint-report"],
+		[
+			"stakeholder-map",
+			"project-management-create stakeholder-map, project-management-create raci-matrix",
+		],
+		["stakeholder-update", "project-management-create status-report"],
+		["status-report", "project-management-create status-report"],
+		["story-mapping", "project-management-create story-map"],
+		["velocity-analysis", "project-management-create delivery-forecast"],
+	]);
+	for (const { name, content } of leading) {
+		expect(content, name).not.toContain("disable-model-invocation");
+		expect(content, name).toContain("`project-management-create` skill");
 	}
 });
 

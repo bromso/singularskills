@@ -1,6 +1,6 @@
 import { argsSlugRule, replaceArgsParagraph, skillLogFields } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
-import { isPointer, metadataEntries, parseFrontmatter } from "./frontmatter.js";
+import { isPointer, metadataEntries, parseFrontmatter, replacedBy } from "./frontmatter.js";
 import { gatedSkills } from "./gates.js";
 import { skillTitle } from "./phase-files.js";
 import type { SkillFile } from "./skills.js";
@@ -26,7 +26,13 @@ const LEGACY_GATE_STEP =
 export const OUTPUT_MARKER = "**Record the run.**";
 
 /** A member of a domain workflow's phase: the workflow, the phase and the member's name. */
-export type Member = { workflow: Workflow; phase: Phase; name: string };
+export type Member = {
+	workflow: Workflow;
+	phase: Phase;
+	name: string;
+	/** The skill's `metadata.replaced-by`: what makes its document outside a run. */
+	replacedBy?: string;
+};
 
 /** Domain workflows only (no phase names a `folder`): skill name → its workflow and phase. */
 export function memberships(workflows: Workflow[]): Map<string, Member> {
@@ -163,6 +169,22 @@ export function fixStartStep(content: string, member: Member | undefined, gated:
 export const HANDOFF_MARKER = "**Part of a workflow.**";
 
 /**
+ * The ending for a member whose document another skill makes now (`metadata.replaced-by`): inside
+ * a run it writes its section, outside one it hands over. MUST stay identical to `leadOn` in
+ * packages/skill-validator/src/plugin-rules.ts — an equality test in pack-tools enforces it.
+ */
+function leadOn(replacedBy: string, artifact?: string): string {
+	const entries = replacedBy.split(",").map((entry) => entry.trim().split(" "));
+	const [first, ...others] = entries.flatMap(([, template]) =>
+		template ? [`\`${template}\``] : [],
+	);
+	const or = others.length ? ` (or ${others.join(" or ")}, when that fits the request better)` : "";
+	const template = first ? ` then ${first}${or},` : "";
+	const unless = artifact ? `, unless the user names the file \`${artifact}\`,` : "";
+	return ` Otherwise${unless} do not continue here: outside a run another skill makes this document. Invoke the \`${entries[0][0]}\` skill with the project first,${template} then anything else typed, without flags; with no project typed, leave it out.`;
+}
+
+/**
  * The handoff paragraph (handoff spec §4): a member invoked outside an open run, or for a whole
  * process, hands off to the `workflow` conductor. Only the phase number and title and the
  * workflow title and name vary per member.
@@ -175,11 +197,13 @@ export function handoffParagraph(member: Member): string {
 	const first = phase === workflow.phases[0];
 	// A later phase that requires nothing has no gate (gen-gates writes none), so say so.
 	const ungated = !first && phase.requires.length === 0;
-	const tail = first
-		? ` Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole ${workflow.title} workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.`
-		: ungated
-			? " Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact."
-			: " Otherwise continue here: a later phase runs on its own, behind its gate.";
+	const tail = member.replacedBy
+		? leadOn(member.replacedBy, phase.artifact)
+		: first
+			? ` Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole ${workflow.title} workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.`
+			: ungated
+				? " Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact."
+				: " Otherwise continue here: a later phase runs on its own, behind its gate.";
 	return common + tail;
 }
 
@@ -530,16 +554,17 @@ export function fixSkillText(
 	const members = memberships(workflows);
 	const gated = gatedSkills(workflows);
 	return (skill) => {
+		const member = members.get(skill.name);
 		let out = fixArgs(skill.content, skill.domain, skill.name, privateDomains);
-		out = fixStartStep(out, members.get(skill.name), gated.has(skill.name));
-		out = fixHandoff(out, members.get(skill.name));
+		out = fixStartStep(out, member, gated.has(skill.name));
+		out = fixHandoff(out, member && { ...member, replacedBy: replacedBy(skill.content) });
 		const skip = privateDomains.filter((name) => name !== skill.domain);
-		out = fixRecallStep(out, members.get(skill.name), skip);
+		out = fixRecallStep(out, member, skip);
 		const other = READERS.includes(skill.name) || isPointer(skill, workflows);
-		out = fixPrivateStep(out, !other && !isFirstPhase(members.get(skill.name)), skip);
+		out = fixPrivateStep(out, !other && !isFirstPhase(member), skip);
 		out = fixStackStep(out, stackAware(out));
 		out = fixFigmaStep(out, figmaAware(out));
 		if (skill.name === "workflow") out = fixWorkflowsBlock(out, workflows);
-		return fixOutputBlock(out, members.get(skill.name));
+		return fixOutputBlock(out, member);
 	};
 }

@@ -18,6 +18,7 @@ import {
 	FIGMA_STEP,
 	GATE_STEP,
 	HANDOFF_MARKER,
+	type Member,
 	PRIVATE_MARKER,
 	RECALL_MARKER,
 	STACK_MARKER,
@@ -281,6 +282,37 @@ describe("fix-skill-text: the handoff paragraph", () => {
 		expect(text).not.toContain("behind its gate");
 	});
 
+	test("a member with a replacement hands over outside a run, and never asks about the workflow", () => {
+		const run = "the conductor is running you: continue here.";
+		const text = (member: Member, replacedBy: string) => {
+			const paragraph = handoffParagraph({ ...member, replacedBy });
+			expect(paragraph).toContain(run);
+			expect(paragraph).not.toContain("Just this step");
+			expect(paragraph).not.toContain("on its own");
+			return paragraph.slice(paragraph.indexOf("records the run.") + "records the run.".length);
+		};
+		expect(text(designMember, "design-create personas")).toBe(
+			" Otherwise, unless the user names the file `01-empathize.md`, do not continue here: outside a run another skill makes this document. Invoke the `design-create` skill with the project first, then `personas`, then anything else typed, without flags; with no project typed, leave it out.",
+		);
+		expect(text(defineMember, "design-create personas, design-create empathy-map")).toContain(
+			" with the project first, then `personas` (or `empathy-map`, when that fits the request better), then anything else typed",
+		);
+		expect(text(defineMember, "design-create")).toContain(
+			"Invoke the `design-create` skill with the project first, then anything else typed",
+		);
+	});
+
+	test("the ending comes from the skill's own replaced-by, and goes with it", () => {
+		const leading = define.content.replace(
+			/\n---\n/,
+			"\n  replaced-by: design-create personas\n---\n",
+		);
+		const out = fix({ ...define, content: leading });
+		expect(out).toContain("Invoke the `design-create` skill");
+		const back = out.replace("\n  replaced-by: design-create personas", "");
+		expect(fix({ ...define, content: back })).toBe(fix(define));
+	});
+
 	test("checks the open run before intent, so the conductor's own run never loops", () => {
 		const text = handoffParagraph(designMember);
 		const openRun = text.indexOf("If one exists, the conductor is running you: continue here.");
@@ -349,9 +381,13 @@ describe("fix-skill-text: the handoff paragraph", () => {
 		const real = loadWorkflows(path.join(repoRoot, "workflows"));
 		const members = memberships(real);
 		expect(members.size).toBe(250);
-		for (const m of members.values()) {
+		for (const [i, member] of [...members.values()].entries()) {
+			// Every second one leads on, so that both endings are compared.
+			const m = i % 2 ? { ...member, replacedBy: "a-create x, a-create y" } : member;
 			expect(handoffParagraph(m), m.name).toBe(
 				validatorHandoff({
+					artifact: m.phase.artifact,
+					replacedBy: i % 2 ? "a-create x, a-create y" : undefined,
 					phase: m.phase.phase,
 					phaseTitle: m.phase.title,
 					workflowTitle: m.workflow.title,

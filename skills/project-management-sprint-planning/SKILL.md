@@ -29,6 +29,7 @@ Check that `.singularskills/project-management/<project>/00-initiate.md` exists.
 1. **Read existing context:**
    - Read `.singularskills/project-management/<project>/00-initiate.md` for charter and team context
    - Read `.singularskills/project-management/<project>/01-plan.md` if it exists (for backlog, estimates, and roadmap)
+   - Use a delivery forecast in `.singularskills/project-management/<project>/artefacts/` only when its tracker date is after the last finished sprint
    - Read `references/scrum-guide.md` for Scrum alignment
 
 2. **Calculate team capacity:**

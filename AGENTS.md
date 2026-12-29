@@ -34,17 +34,24 @@ The domains are `accessibility`, `accounting`, `ai`, `analytics`, `bookkeeping`,
 
 Edit the workflow file, never a generated gate or adapter, then regenerate.
 
+## Skills that lead to another
+
+When a command with templates takes over what an older skill made, the old name stays and leads there: `metadata.replaced-by: <skill> [<template>]` (several separated by commas) names what makes the document now. The skill must be visible and the template must exist in its `references/artefacts/`.
+
+- **Workflow member:** keeps its full text, with its `## Process`, and its gate. In a run it writes its section as before; outside one, its generated handoff paragraph sends the agent to the replacement. All its templates belong to one skill.
+- **Pointer:** a skill that no workflow lists is cut down to a few lines that name the replacement and pass on `$ARGUMENTS`. Take it out of every workflow first, the cross-domain ones included. It needs no Output section, disclaimer or compute paragraph.
+
 ## Hidden skills
 
 A skill with a top-level `disable-model-invocation: true` is hidden: Claude neither sees nor starts it, but the user can still type its name.
 
-- **Replacement:** except for the four setup skills, a hidden skill names what Claude uses instead in `metadata.replaced-by: <skill> [<template>]` (several separated by commas). The skill must be visible and the template must exist in its `references/artefacts/`.
-- **Workflow member:** keeps its full text, with its `## Process`, and its gate. The conductor runs it through `skills/workflow/scripts/member.sh`.
-- **Pointer:** a hidden skill that no workflow lists is cut down to a few lines that name the replacement and pass on `$ARGUMENTS`. Take it out of every workflow first, the cross-domain ones included. It needs no Output section, disclaimer or compute paragraph.
+- **Leave a well-named skill visible.** Claude Code shows many skills by name only, so on a new installation a plain request finds the skill whose name says what it makes. Hide one only after a test on a fresh installation shows that plain requests still work without it.
+- **Replacement:** except for the four setup skills, a hidden skill needs `metadata.replaced-by`, as above.
+- **Workflow member:** the conductor runs a hidden one through `skills/workflow/scripts/member.sh`.
 - **References:** a visible skill, its description and its bundled references never send Claude to a hidden skill. Name the replacement, or write "type `/<skill>`" for the user to do.
 - **Evals:** move the case to the replacement; `bun run evals --dry` rejects a case for a hidden skill.
 
-`lint:skills` checks this with the rules `hidden-skill` and `hidden-skill-ref`.
+`lint:skills` checks this with the rules `hidden-skill`, `hidden-skill-ref` and `workflow-handoff`.
 
 ## Checks
 

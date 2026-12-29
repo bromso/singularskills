@@ -30,6 +30,7 @@ Check that `.singularskills/project-management/<project>/00-initiate.md` exists.
    - Read `.singularskills/project-management/<project>/00-initiate.md` for project charter and stakeholder context
    - Read `.singularskills/project-management/<project>/01-plan.md` for sprint backlog, sprint goal, and velocity target
    - Read `.singularskills/project-management/<project>/02-sprint.md` for standup history, blocker log, and WIP reviews
+   - If `.singularskills/project-management/<project>/artefacts/` holds a sprint report for this same sprint, use its numbers and name its date; otherwise compute them. Where it differs from `## Sprint Metrics`, show both
 
 2. **List completed stories:**
    - For each story in the sprint backlog, determine if it is done (all acceptance criteria met)

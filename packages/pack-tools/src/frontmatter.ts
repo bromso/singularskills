@@ -166,15 +166,19 @@ export function fixFrontmatter(content: string, _domain: string, name: string): 
 	return `${renderFrontmatter(name, blocks, entries)}${content.slice(match[0].length)}`;
 }
 
+/** The `metadata.replaced-by` of a SKILL.md: what makes its document instead. */
+export function replacedBy(content: string): string | undefined {
+	const match = FRONTMATTER.exec(content);
+	if (!match) return undefined;
+	return metadataEntries(parseFrontmatter(match[1])).find(([key]) => key === "replaced-by")?.[1];
+}
+
 /**
- * Whether `skill` is a pointer: a hidden skill that no workflow lists, reduced to a few lines
- * that send Claude to its replacement. The paragraphs about a skill's own output do not belong in
- * it. MUST agree with `isPointer` in packages/skill-validator/src/plugin-rules.ts.
+ * Whether `skill` is a pointer: a skill that no workflow lists, reduced to a few lines that send
+ * Claude to its replacement. The paragraphs about a skill's own output do not belong in it. MUST
+ * agree with `isPointer` in packages/skill-validator/src/plugin-rules.ts.
  */
 export function isPointer(skill: SkillFile, workflows: Workflow[]): boolean {
-	const match = FRONTMATTER.exec(skill.content);
-	if (!match) return false;
-	const metadata = metadataEntries(parseFrontmatter(match[1]));
-	if (!metadata.some(([key]) => key === "replaced-by")) return false;
+	if (replacedBy(skill.content) === undefined) return false;
 	return !workflows.some((wf) => wf.phases.some((phase) => phase.skills.includes(skill.name)));
 }

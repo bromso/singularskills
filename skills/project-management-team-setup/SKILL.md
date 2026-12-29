@@ -50,8 +50,8 @@ None — this is a Phase 0 (Initiate) skill and can run first.
 
 3. **Create skills matrix:**
    - Define key skill areas needed for the project (e.g., frontend, backend, infrastructure, testing, design, domain expertise)
-   - For each team member, rate proficiency: expert, proficient, learning, none
-   - Present as a team member x skill area grid
+   - For each skill area, note who covers it and where nobody does; never grade a person
+   - Present as a table: skill area, who covers it
    - Identify bus factor risks (skills held by only one person)
    - Highlight cross-training opportunities
 
@@ -77,7 +77,7 @@ None — this is a Phase 0 (Initiate) skill and can run first.
 
 6. **Write the artifact** — append to `.singularskills/project-management/<project>/00-initiate.md` under a `## Team Setup` section. Create the file with a `# Initiate — <project>` heading if it does not exist; if a `## Team Setup` section already exists, replace only that section. The section contains:
    - **Scrum Roles** — PO, SM, Dev Team with named individuals and responsibilities
-   - **Skills Matrix** — team member x skill area grid with proficiency levels
+   - **Skills Matrix** — skill areas and who covers what
    - **Capability Gaps** — identified gaps, mitigation strategy, timeline
    - **Working Agreements** — core hours, response times, review SLAs, tool usage
    - **Definition of Ready** — criteria for story readiness
