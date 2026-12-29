@@ -35,23 +35,20 @@ Map the regulatory landscape, prioritize SOC 2 and GDPR, select a control framew
 ### Phase 1: Assess
 
 ```
-/compliance-soc2 saas-platform
-/compliance-gdpr saas-platform
+/compliance-assess saas-platform soc2 gdpr ./compliance-files
 ```
 
-Run detailed compliance assessments for SOC 2 and GDPR against your current posture.
+Assess both frameworks from your own files: policies, access lists, tickets, vendor list and backup records.
 
 **Sample output snippet:**
-> **SOC 2 Assessment:**
-> - **Security (CC6):** 14 of 22 controls implemented. Gaps: formal access review process, encryption key management documentation, vendor security assessments.
-> - **Availability (A1):** 6 of 8 controls implemented. Gaps: documented capacity planning, disaster recovery testing evidence.
-> - **Confidentiality (C1):** 4 of 6 controls implemented. Gaps: data classification policy, confidential data disposal procedures.
+> **SOC 2, 38 criteria (Security, Availability, Confidentiality):** 19 Met, 8 Partial, 5 Gap, 6 Not shown
+> - **CC6.2, Gap:** the access review of March lists two accounts of people who left in January (`access-review-q1.xlsx`, rows 14 and 31).
+> - **CC9.2, Partial:** 9 of 14 suppliers have a dated security review (`vendors.csv`).
+> - **A1.3, Not shown:** the policy requires a yearly restore test, but no file shows one. Ask the platform lead for the last test record.
 >
-> **GDPR Assessment:**
-> - **Lawful Basis (Art. 6):** Consent mechanisms in place but missing granularity for distinct processing purposes.
-> - **Data Subject Rights (Art. 15-22):** Automated access request workflow exists but deletion workflow is manual and takes 14 days (exceeds 30-day best practice target for complex requests).
-> - **Cross-border Transfers (Art. 46):** Standard Contractual Clauses in place for AWS sub-processors but missing Transfer Impact Assessments.
-> - **DPIA (Art. 35):** No Data Protection Impact Assessment process documented.
+> **GDPR, as processor, 17 duties:** 7 Met, 4 Partial, 3 Gap, 3 Not shown
+> - **Art. 28(2), Gap:** two sub-processors in `vendors.csv` are not on the list customers were given.
+> - **Art. 33(2), Not shown:** the procedure for telling customers about a breach is a draft with no approval date.
 
 ### Phase 2: Remediate
 

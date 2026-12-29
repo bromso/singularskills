@@ -1,17 +1,17 @@
 ---
 title: Compliance Domain Overview
-description: A five-phase GRC Compliance Lifecycle with 52 skills across 30+ regulations covering scope, assessment, remediation, certification, and monitoring.
+description: A five-phase GRC Compliance Lifecycle with 52 skills covering scope, assessment, remediation, certification, and monitoring.
 kind: overview
 ---
 
-The Compliance plugin follows a GRC (governance, risk and compliance) lifecycle in five phases: scope, assess, remediate, certify and monitor. The assess phase holds one skill per regulation, across 30+ frameworks such as SOC 2, GDPR, HIPAA and PCI DSS. Each phase writes to `.singularskills/compliance/<topic>/`, with one assessment file per regulation.
+The Compliance plugin follows a GRC (governance, risk and compliance) lifecycle in five phases: scope, assess, remediate, certify and monitor. One command, `/compliance-assess`, assesses any framework, such as SOC 2, GDPR, HIPAA or PCI DSS. Each phase writes to `.singularskills/compliance/<topic>/`, with one assessment file per framework.
 
 ## The Five Phases
 
 | Phase | Skills | Command Prefix | Purpose |
 |-------|--------|---------------|---------|
 | Scope | 4 | `/compliance-regulatory-landscape`, etc. | Map the regulatory landscape, prioritize obligations, select control frameworks |
-| Assess | 29 | `/compliance-nis2`, `/compliance-gdpr`, etc. | Run per-regulation compliance assessments across 30+ frameworks |
+| Assess | 1, and 29 older names that lead to it | `/compliance-assess` | Assess any framework from your own files, with a status for every requirement |
 | Remediate | 5 | `/compliance-gap-analysis`, etc. | Analyze gaps, map controls, plan evidence collection and remediation |
 | Certify | 4 | `/compliance-audit-readiness`, etc. | Prepare for audits, package evidence, track certifications |
 | Monitor | 4 | `/compliance-continuous-monitoring`, etc. | Continuously monitor compliance posture, track renewals, report status |
@@ -22,7 +22,7 @@ The methodology follows a structured compliance lifecycle:
 
 **Scope (Phase 0):** Map the regulatory landscape for your organization, prioritize compliance obligations by risk and business impact, select control frameworks, and build a phased compliance roadmap.
 
-**Assess (Phase 1):** Run detailed compliance assessments against 30+ regulations and frameworks. Each assessment evaluates your current posture, identifies gaps, and produces structured findings. This is the largest phase — assessments span security and trust frameworks (NIS2, SOC 2, ISO 27001), privacy regulations (GDPR, CCPA, LGPD), sector-specific requirements (HIPAA, PCI DSS, FedRAMP, DORA), BaaS obligations (KYC/AML, payment networks), AI governance (EU AI Act, ISO 42001), accessibility standards (EAA, ADA/WCAG), and operational frameworks (ISO 22301, vendor TPRM).
+**Assess (Phase 1):** Assess your company against the frameworks on your list, from its own files. Every requirement gets a row, and is called met only when a record shows it. The command knows the official sources of security and trust frameworks (NIS2, SOC 2, ISO 27001), privacy regulations (GDPR, CCPA, LGPD), sector-specific requirements (HIPAA, PCI DSS, FedRAMP, DORA), BaaS obligations (KYC/AML, payment networks), AI governance (EU AI Act, ISO 42001), accessibility standards (EAA, ADA/WCAG), and operational frameworks (ISO 22301, vendor TPRM), and finds the source of any other.
 
 **Remediate (Phase 2):** Synthesize assessment findings into actionable remediation — gap analysis across all assessed regulations, control mapping to avoid duplicate work, evidence collection planning, policy gap identification, and implementation planning.
 

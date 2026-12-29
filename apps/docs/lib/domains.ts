@@ -127,7 +127,7 @@ export const domains: Domain[] = [
 		icon: ClipboardCheck,
 		animatedIcon: "line-md:clipboard-check",
 		blurb:
-			"Master compliance assessment across 30+ regulations — SOC 2, GDPR, HIPAA, PCI DSS, and more.",
+			"Assess your company against any framework from its own files — SOC 2, GDPR, HIPAA, PCI DSS, and more.",
 		docsPath: "/docs/compliance",
 		bento: { order: 13, size: "small" },
 	},

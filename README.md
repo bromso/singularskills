@@ -84,7 +84,7 @@ Then try a skill (the Claude Code and Gemini CLI command form; other agents pick
 | [Leadership](https://bromso.github.io/singularskills/docs/leadership) | Leadership Dev | 12 | Team building and management tools |
 | [Legal](https://bromso.github.io/singularskills/docs/legal) | Legal Lifecycle | 35 | Contracts, compliance, governance |
 | [Security](https://bromso.github.io/singularskills/docs/security) | NIST CSF 2.0 | 39 | Cybersecurity framework |
-| [Compliance](https://bromso.github.io/singularskills/docs/compliance) | GRC Lifecycle | 52 | 30+ regulatory frameworks |
+| [Compliance](https://bromso.github.io/singularskills/docs/compliance) | GRC Lifecycle | 52 | Any compliance framework, assessed from your own files |
 | [Bookkeeping](https://bromso.github.io/singularskills/docs/bookkeeping) | Bookkeeping Cycle | 9 | Transaction recording and reporting |
 | [Accounting](https://bromso.github.io/singularskills/docs/accounting) | Accounting Cycle | 13 | Full 8-phase accounting cycle |
 | [Finance](https://bromso.github.io/singularskills/docs/finance) | FP&A | 11 | Financial planning and analysis |
