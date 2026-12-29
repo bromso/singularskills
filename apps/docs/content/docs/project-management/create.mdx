@@ -1,0 +1,45 @@
+---
+title: Create
+description: Write a status report, minutes, a risk list and more from the project's files.
+command: "/project-management-create <project> [document…] [files…]"
+kind: utility
+---
+
+## Purpose
+
+The Create skill writes the document you choose from your project's own files. It counts with a script, shows where your files disagree, and marks what it does not know as something to fill in.
+
+## Usage
+
+**Example:**
+```
+/project-management-create checkout status-report
+```
+
+Leave out the document to see the menu. You can also just ask: "make minutes from this transcript" or "write the status report for the steering group".
+
+## Prerequisites
+
+Files from the project, or answers to a few questions. If you name files or paste text, they are collected first.
+
+## What It Does
+
+<Steps>
+<Step>Finds the document you asked for, or shows the menu</Step>
+<Step>Collects files that are new or were overwritten</Step>
+<Step>Lists every change since the last report you sent</Step>
+<Step>Writes from the template, your team's own version first</Step>
+<Step>Tells you which changes did not fit in the report</Step>
+</Steps>
+
+### After you have sent a report
+
+Say "I sent it". The next report then compares with that one, and not with a draft nobody saw.
+
+To use your own version of a template, or add a document, put a file in `.singularskills/templates/project-management/`.
+
+## Output
+
+<Output>
+Creates `.singularskills/project-management/<project>/artefacts/<document>.md`. Reports, minutes and other documents you make again and again have their date or sprint in the name; an earlier version of the others is kept in `artefacts/previous/`. When your last sent report was a Word file, you get one too.
+</Output>

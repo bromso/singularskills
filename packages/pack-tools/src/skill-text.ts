@@ -1,6 +1,6 @@
 import { argsSlugRule, replaceArgsParagraph, skillLogFields } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
-import { isPointer, metadataEntries, parseFrontmatter } from "./frontmatter.js";
+import { isPointer, metadataEntries, parseFrontmatter, replacedBy } from "./frontmatter.js";
 import { gatedSkills } from "./gates.js";
 import { skillTitle } from "./phase-files.js";
 import type { SkillFile } from "./skills.js";
@@ -26,7 +26,15 @@ const LEGACY_GATE_STEP =
 export const OUTPUT_MARKER = "**Record the run.**";
 
 /** A member of a domain workflow's phase: the workflow, the phase and the member's name. */
-export type Member = { workflow: Workflow; phase: Phase; name: string };
+export type Member = {
+	workflow: Workflow;
+	phase: Phase;
+	name: string;
+	/** The skill's `metadata.replaced-by`: what makes its document outside a run. */
+	replacedBy?: string;
+	/** The names of all workflows that list the skill, cross-domain ones too. */
+	runs?: string[];
+};
 
 /** Domain workflows only (no phase names a `folder`): skill name → its workflow and phase. */
 export function memberships(workflows: Workflow[]): Map<string, Member> {
@@ -34,7 +42,12 @@ export function memberships(workflows: Workflow[]): Map<string, Member> {
 	for (const workflow of workflows) {
 		if (workflow.phases.some((phase) => phase.folder !== undefined)) continue;
 		for (const phase of workflow.phases) {
-			for (const name of phase.skills) map.set(name, { workflow, phase, name });
+			for (const name of phase.skills) {
+				const runs = workflows
+					.filter((other) => other.phases.some(({ skills }) => skills.includes(name)))
+					.map((other) => other.name);
+				map.set(name, { workflow, phase, name, runs });
+			}
 		}
 	}
 	return map;
@@ -163,6 +176,36 @@ export function fixStartStep(content: string, member: Member | undefined, gated:
 export const HANDOFF_MARKER = "**Part of a workflow.**";
 
 /**
+ * The ending for a member whose document another skill makes now (`metadata.replaced-by`): inside
+ * a run it writes its section, outside one it hands over. MUST stay identical to `leadOn` in
+ * packages/skill-validator/src/plugin-rules.ts — an equality test in pack-tools enforces it.
+ */
+function leadOn(replacedBy: string, artifact?: string): string {
+	const entries = replacedBy.split(",").map((entry) => entry.trim().split(" "));
+	const [first, ...others] = entries.flatMap(([, template]) =>
+		template ? [`\`${template}\``] : [],
+	);
+	const or = others.length ? ` (or ${others.join(" or ")}, when that fits the request better)` : "";
+	const template = first ? ` then ${first}${or},` : "";
+	const unless = artifact ? `, unless the user names the file \`${artifact}\`,` : "";
+	return ` Otherwise${unless} do not continue here: outside a run another skill makes this document. Invoke the \`${entries[0][0]}\` skill with the project first,${template} then anything else typed, without flags; with no project typed, leave it out.`;
+}
+
+/**
+ * The open-run check for a member that hands over outside a run: only a run of a workflow that
+ * lists it (`runs`) is the conductor running it. MUST stay identical to `onlyRunsOf` in
+ * packages/skill-validator/src/plugin-rules.ts — an equality test in pack-tools enforces it.
+ */
+function onlyRunsOf(runs: string[], text: string): string {
+	const names = runs.map((name) => `\`"workflow":"${name}"\``).join(" or ");
+	const checked = text.replace(
+		'`"project":"<project>"` and no later',
+		() => `\`"project":"<project>"\` and ${names}, and no later`,
+	);
+	return runs.length > 1 ? checked : checked.replace("; cross-domain workflows run it too.", ".");
+}
+
+/**
  * The handoff paragraph (handoff spec §4): a member invoked outside an open run, or for a whole
  * process, hands off to the `workflow` conductor. Only the phase number and title and the
  * workflow title and name vary per member.
@@ -175,12 +218,15 @@ export function handoffParagraph(member: Member): string {
 	const first = phase === workflow.phases[0];
 	// A later phase that requires nothing has no gate (gen-gates writes none), so say so.
 	const ungated = !first && phase.requires.length === 0;
-	const tail = first
-		? ` Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole ${workflow.title} workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.`
-		: ungated
-			? " Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact."
-			: " Otherwise continue here: a later phase runs on its own, behind its gate.";
-	return common + tail;
+	const tail = member.replacedBy
+		? leadOn(member.replacedBy, phase.artifact)
+		: first
+			? ` Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole ${workflow.title} workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.`
+			: ungated
+				? " Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact."
+				: " Otherwise continue here: a later phase runs on its own, behind its gate.";
+	const { replacedBy, runs } = member;
+	return (replacedBy && runs ? onlyRunsOf(runs, common) : common) + tail;
 }
 
 const isHandoff = (line: string) => line.startsWith(HANDOFF_MARKER);
@@ -215,7 +261,7 @@ export function recallStep({ shared, skip }: { shared: boolean; skip: string[] }
 		? "After your section's italic line, add a `### Recalled` subsection"
 		: "After the frontmatter and title, add a `## Recalled` section";
 	const list = skip.map((name) => `\`${name}\``).join(", ") || "none";
-	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, and in no folder that has its own \`.gitignore\`, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
 }
 
 const isRecall = (line: string) => line.startsWith(RECALL_MARKER);
@@ -530,16 +576,17 @@ export function fixSkillText(
 	const members = memberships(workflows);
 	const gated = gatedSkills(workflows);
 	return (skill) => {
+		const member = members.get(skill.name);
 		let out = fixArgs(skill.content, skill.domain, skill.name, privateDomains);
-		out = fixStartStep(out, members.get(skill.name), gated.has(skill.name));
-		out = fixHandoff(out, members.get(skill.name));
+		out = fixStartStep(out, member, gated.has(skill.name));
+		out = fixHandoff(out, member && { ...member, replacedBy: replacedBy(skill.content) });
 		const skip = privateDomains.filter((name) => name !== skill.domain);
-		out = fixRecallStep(out, members.get(skill.name), skip);
+		out = fixRecallStep(out, member, skip);
 		const other = READERS.includes(skill.name) || isPointer(skill, workflows);
-		out = fixPrivateStep(out, !other && !isFirstPhase(members.get(skill.name)), skip);
+		out = fixPrivateStep(out, !other && !isFirstPhase(member), skip);
 		out = fixStackStep(out, stackAware(out));
 		out = fixFigmaStep(out, figmaAware(out));
 		if (skill.name === "workflow") out = fixWorkflowsBlock(out, workflows);
-		return fixOutputBlock(out, members.get(skill.name));
+		return fixOutputBlock(out, member);
 	};
 }

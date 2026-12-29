@@ -2,19 +2,22 @@
 """Reads a project's files and checks its evidence. Standard library only, no network.
 
   evidence.py files <project> <path>...   list files, with checksums and what is new or changed
+  evidence.py keep <project> <path>...    keep a dated copy of each file that is new or changed
   evidence.py text <file>                 print a file's readable text
   evidence.py menu <project>              print which artefacts the evidence is enough for
   evidence.py show <artefact>             print an artefact's template, the team's own first
   evidence.py check <project>             check quotes, citations, counts and names
 
 Paths are relative to --root, the folder that holds .singularskills/ (default: here).
-It reports; it never edits a file. It refuses files of other private domains. What its domain declares is in ../domain.json.
+It reports. It never edits a file you give it; keep writes copies. It refuses files of other private domains. What its domain declares is in ../domain.json.
 """
 import argparse
 import csv
+import datetime
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
 
@@ -24,6 +27,7 @@ REFERENCES = os.path.dirname(HERE)
 sys.dont_write_bytecode = True  # Leave no __pycache__ in the installed skill.
 sys.path.insert(0, HERE)
 from reading import (  # noqa: E402
+    COPY_ONLY,
     DATE_OR_TIME, EMAIL, PARTICLES, PHONE, QUOTE_MARKS, Unreadable,
     decode, forms, name_hit, quote_in, read_file, read_text, sha256, squeeze,
 )
@@ -53,7 +57,7 @@ def bundled(path, kind):
 
 def load_domain():
     """What the domain declares: its name, kinds, groups and units (see domains.ts)."""
-    return dict({"kinds": [], "groups": {}, "units": {}}, **bundled("domain.json", dict))
+    return dict({"copies": False, "kinds": [], "groups": {}, "units": {}}, **bundled("domain.json", dict))
 
 
 # --- What it refuses to read -----------------------------------------------------------------
@@ -168,9 +172,9 @@ def table_of(path, name, columns):
     return rows
 
 
-def load_sources(project_dir):
+def load_sources(options):
     """Rows of evidence/sources.md, with `path`: the file, looked up in private/ when hidden."""
-    evidence = os.path.join(project_dir, "evidence")
+    evidence = os.path.join(project_folder(options), "evidence")
     path = os.path.join(evidence, "sources.md")
     if not os.path.isfile(path):
         return []
@@ -178,7 +182,10 @@ def load_sources(project_dir):
         row.get("source"): row.get("path")
         for row in read_csv(os.path.join(evidence, "private", "files.csv"))
     }
-    rows = table_of(path, "evidence/sources.md", ("Source", "Kind", "File", "People", "Status", "SHA-256"))
+    columns = ["Source", "Kind", "File", "Status", "SHA-256"]
+    if {"participants", "answers"} & set(options.domain["units"]):
+        columns.append("People")
+    rows = table_of(path, "evidence/sources.md", columns)
     for row in rows:
         row["status"], row["kind"] = row["status"].lower(), row["kind"].lower()
         name = row["file"].strip("`")
@@ -304,7 +311,7 @@ def check_findings(report, source, path, name, texts, findings):
 def check_evidence(report, options, project_dir):
     """Checks sources and findings; returns the findings by number."""
     findings = {}
-    sources = load_sources(project_dir)
+    sources = load_sources(options)
     listed = os.path.join(project_dir, "evidence", "sources.md")
     if sources:
         check_strays(report, "evidence/sources.md", listed, sources, "S")
@@ -586,13 +593,16 @@ def status_of(entry, kinds, have, units):
 # --- Commands --------------------------------------------------------------------------------
 
 
-def walk(root, paths):
+def walk(root, paths, links=False):
+    """The files in `paths`; with `links`, also the linked folders, which are not followed."""
     found = set()
     for path in paths:
         full = os.path.join(root, os.path.expanduser(path))
         if os.path.isdir(full):
             for folder, folders, names in os.walk(full):
                 folders[:] = [name for name in folders if not name.startswith(".")]
+                linked = [os.path.join(folder, name) for name in folders] if links else []
+                found.update(path for path in linked if os.path.islink(path))
                 found.update(os.path.join(folder, n) for n in names if not n.startswith("."))
         else:
             found.add(full)
@@ -610,7 +620,7 @@ def shown(root, path):
 
 
 def command_files(options):
-    sources = load_sources(project_folder(options))
+    sources = load_sources(options)
     for path in walk(options.root, options.paths):
         name = shown(options.root, path)
         source = next(
@@ -636,6 +646,81 @@ def command_files(options):
     return 0
 
 
+COPY = re.compile(r"(\d{4}-\d\d-\d\d)(?:-(\d+))?$")
+
+
+def copies_in(folder):
+    """The names of the dated folders in `folder`, newest first."""
+    names = os.listdir(folder) if os.path.isdir(folder) else []
+    dated = [(match.group(1), int(match.group(2) or 1), match.group()) for match in map(COPY.match, names) if match]
+    return [name for *_, name in sorted(dated, reverse=True)]
+
+
+def command_keep(options):
+    if not options.domain["copies"]:
+        print("%s keeps no copies" % options.domain["domain"], file=sys.stderr)
+        return 2
+    evidence = os.path.join(project_folder(options), "evidence")
+    copies = os.path.join(evidence, "copies")
+    earlier = copies_in(copies)
+    today = str(datetime.date.today())
+    number = max([int(COPY.match(name).group(2) or 1) for name in earlier if name.startswith(today)], default=0) + 1
+    folder = today if number == 1 else "%s-%d" % (today, number)
+    ignore_in_git(evidence)
+    for path in walk(options.root, options.paths, links=True):
+        if lies_in(path, evidence):
+            continue
+        name, state, digest, before = shown(options.root, path), "kept", NONE, NONE
+        try:
+            refuse(path, options)
+            digest = sha256(path)
+            read_text(path)
+        except Private:
+            state = "private"
+        except Hidden:
+            state = "hidden"
+        except OSError:
+            state = "unreadable"
+        except Unreadable as error:
+            worth = error.agent_reads or os.path.splitext(path)[1].lower() in COPY_ONLY
+            state = "kept" if worth else "unreadable"
+        if state == "kept":
+            inside = os.path.splitdrive(name)[1].lstrip("/\\")
+            held = [folder] + earlier
+            before = next((n for n in held if os.path.isfile(os.path.join(copies, n, inside))), NONE)
+            if before != NONE and sha256(os.path.join(copies, before, inside)) == digest:
+                state = "known"
+            else:
+                try:
+                    keep_copy(path, os.path.join(copies, folder, inside))
+                except OSError as error:
+                    state = "unreadable"
+                    print("no copy of %s: %s" % (name, error.strerror or error), file=sys.stderr)
+        print("\t".join([state, folder if state == "kept" else NONE, before, digest, name]))
+    return 0
+
+
+def ignore_in_git(evidence):
+    """Keeps the evidence folder out of git, unless the team has a rule of its own there."""
+    os.makedirs(evidence, exist_ok=True)
+    ignore = os.path.join(evidence, ".gitignore")
+    if not os.path.exists(ignore):
+        with open(ignore, "w", encoding="utf-8") as handle:
+            handle.write("*\n")
+
+
+def keep_copy(path, target):
+    """Copies `path` to `target`, which exists only once the copy is whole."""
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    part = target + ".part"
+    try:
+        shutil.copyfile(path, part)
+        os.replace(part, target)
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
+
+
 def command_text(options):
     try:
         print(read_source(os.path.join(options.root, options.file), options))
@@ -647,7 +732,7 @@ def command_text(options):
 
 def command_menu(options):
     entries, problems = load_entries(options)
-    read = [s for s in load_sources(project_folder(options)) if s.get("status") == "read"]
+    read = [s for s in load_sources(options) if s.get("status") == "read"]
     people, answers = set(), 0
     for source in read:
         people |= participants(source)
@@ -703,13 +788,13 @@ def command_show(options):
 def command_check(options):
     project_dir = project_folder(options)
     artefacts = os.path.join(project_dir, "artefacts")
-    if not load_sources(project_dir) and not os.path.isdir(artefacts):
+    if not load_sources(options) and not os.path.isdir(artefacts):
         print("%s has no evidence yet" % options.project, file=sys.stderr)
         return 2
     report = Report()
     findings = check_evidence(report, options, project_dir)
     everyone = set()
-    sources = load_sources(project_dir)
+    sources = load_sources(options)
     for source in sources:
         if source["status"] == "read":
             everyone |= participants(source)
@@ -735,6 +820,10 @@ def main(arguments):
     files.add_argument("project")
     files.add_argument("paths", nargs="+")
     files.set_defaults(run=command_files)
+    keep = commands.add_parser("keep")
+    keep.add_argument("project")
+    keep.add_argument("paths", nargs="+")
+    keep.set_defaults(run=command_keep)
     text = commands.add_parser("text")
     text.add_argument("file")
     text.set_defaults(run=command_text)

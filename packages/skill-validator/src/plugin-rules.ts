@@ -267,13 +267,56 @@ export type HandoffFields = {
 	first: boolean;
 	/** Whether a later phase requires nothing, and so has no gate. */
 	ungated?: boolean;
+	/** The phase's artifact, and the member's `metadata.replaced-by`, when it has one. */
+	artifact?: string;
+	replacedBy?: string;
+	/** The names of all workflows that list the member, cross-domain ones too. */
+	runs?: string[];
 };
+
+/**
+ * The ending for a member whose document another skill makes now (`metadata.replaced-by`): inside
+ * a run it writes its section, outside one it hands over. MUST stay identical to `leadOn` in
+ * packages/pack-tools/src/skill-text.ts — an equality test in pack-tools enforces it.
+ */
+function leadOn(replacedBy: string, artifact?: string): string {
+	const entries = replacedBy.split(",").map((entry) => entry.trim().split(" "));
+	const [first, ...others] = entries.flatMap(([, template]) =>
+		template ? [`\`${template}\``] : [],
+	);
+	const or = others.length ? ` (or ${others.join(" or ")}, when that fits the request better)` : "";
+	const template = first ? ` then ${first}${or},` : "";
+	const unless = artifact ? `, unless the user names the file \`${artifact}\`,` : "";
+	return ` Otherwise${unless} do not continue here: outside a run another skill makes this document. Invoke the \`${entries[0][0]}\` skill with the project first,${template} then anything else typed, without flags; with no project typed, leave it out.`;
+}
+
+/**
+ * The open-run check for a member that hands over outside a run: only a run of a workflow that
+ * lists it (`runs`) is the conductor running it. MUST stay identical to `onlyRunsOf` in
+ * packages/pack-tools/src/skill-text.ts — an equality test in pack-tools enforces it.
+ */
+function onlyRunsOf(runs: string[], text: string): string {
+	const names = runs.map((name) => `\`"workflow":"${name}"\``).join(" or ");
+	const checked = text.replace(
+		'`"project":"<project>"` and no later',
+		() => `\`"project":"<project>"\` and ${names}, and no later`,
+	);
+	return runs.length > 1 ? checked : checked.replace("; cross-domain workflows run it too.", ".");
+}
 
 /** The handoff paragraph for one member. */
 export function handoffParagraph(fields: HandoffFields): string {
-	const text = HANDOFF_PARAGRAPH.replace(
+	const { replacedBy, runs } = fields;
+	const paragraph = replacedBy && runs ? onlyRunsOf(runs, HANDOFF_PARAGRAPH) : HANDOFF_PARAGRAPH;
+	const text = paragraph.replace(
 		"<tail>",
-		fields.first ? HANDOFF_TAIL_FIRST : fields.ungated ? HANDOFF_TAIL_UNGATED : HANDOFF_TAIL_LATER,
+		fields.replacedBy
+			? leadOn(fields.replacedBy, fields.artifact)
+			: fields.first
+				? HANDOFF_TAIL_FIRST
+				: fields.ungated
+					? HANDOFF_TAIL_UNGATED
+					: HANDOFF_TAIL_LATER,
 	);
 	return text
 		.replace("<phase>", () => String(fields.phase))
@@ -303,7 +346,7 @@ export function recallStep({ shared, skip }: { shared: boolean; skip: string[] }
 		? "After your section's italic line, add a `### Recalled` subsection"
 		: "After the frontmatter and title, add a `## Recalled` section";
 	const list = skip.map((name) => `\`${name}\``).join(", ") || "none";
-	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
+	return `${RECALL_MARKER} Before you ask the user anything, look for what this repository already holds about \`<project>\`. These folders under \`.singularskills/\` are private, so open nothing in them: ${list}. List \`.singularskills/*/<project>/\` and, in every other folder, and in no folder that has its own \`.gitignore\`, read the **Decisions** and **Open questions** of any artifact. Read the lines of \`.singularskills/log.jsonl\` whose \`project\` is \`<project>\` and whose \`workflow\` is not one of these folders, and ignore their \`note\`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as \`repo_map\` or \`entities\`), also query it for \`<project>\` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the \`reports\` folder, or that names no file. ${open} of at most ten lines naming what you found and where (path or tool), or the single line \`Nothing recalled: no earlier artifacts, log lines or memory results for <project>.\` When one of these folders holds \`<project>\`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in \`references/memory/trail.md\`, bundled with this skill.`;
 }
 
 /** First words of the private step, carried by every skill without Recall but the readers. */
@@ -548,6 +591,7 @@ function checkWorkflowHandoff(parsed: ParsedSkill, ctx: PackContext): Validation
 	const workflow = ctx.workflows.find((wf) => wf.name === metadata.workflow);
 	const phase = workflow?.phases.find((p) => p.phase === metadata.phase);
 	if (!workflow || !phase) return [];
+	const replacedBy = metadata[REPLACED_BY];
 	const expected = handoffParagraph({
 		phase: phase.phase,
 		phaseTitle: phase.title,
@@ -555,6 +599,11 @@ function checkWorkflowHandoff(parsed: ParsedSkill, ctx: PackContext): Validation
 		workflowName: workflow.name,
 		first: phase === workflow.phases[0],
 		ungated: phase !== workflow.phases[0] && phase.requires.length === 0,
+		artifact: phase.artifact,
+		replacedBy: replacedBy === undefined ? undefined : String(replacedBy),
+		runs: ctx.workflows
+			.filter((wf) => wf.phases.some(({ skills }) => skills.includes(parsed.name)))
+			.map((wf) => wf.name),
 	});
 	if (firstPrerequisiteLine(parsed.body) === expected) return [];
 	return [
@@ -601,6 +650,7 @@ export const CROSS_DOMAIN_READS: Record<string, string[]> = {
 	ai: ["research", "analytics", "development", "compliance"],
 	sales: ["marketing", "research"],
 	ops: ["development", "analytics"],
+	"project-management": ["research"],
 };
 
 /** The skill's artifact folder: its workflow's folder for a phase member, else its domain. */
@@ -927,8 +977,7 @@ function replacements(value: unknown): Replacement[] | undefined {
 }
 
 /**
- * A hidden skill that no workflow lists, reduced to a few lines that send Claude to its
- * replacement. The rules about a skill's own output do not apply to it. MUST agree with
+ * A skill that no workflow lists, reduced to a few lines that send Claude to its replacement. The rules about a skill's own output do not apply to it. MUST agree with
  * `isPointer` in packages/pack-tools/src/frontmatter.ts.
  */
 function isPointer(parsed: ParsedSkill, ctx: PackContext): boolean {
@@ -948,15 +997,12 @@ function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssu
 	];
 	const value = metadataOf(parsed)[REPLACED_BY];
 	const userOnly = USER_ONLY_SKILLS.has(parsed.name);
-	if (parsed.frontmatter[USER_ONLY_KEY] !== true) {
-		if (userOnly) return issue(`Only the user starts this skill: set \`${USER_ONLY_KEY}: true\`.`);
-		if (value === undefined) return [];
-		return issue(
-			`\`metadata.${REPLACED_BY}\` is set, but only a hidden skill (\`${USER_ONLY_KEY}: true\` at the top level) has a replacement.`,
-		);
+	const hidden = parsed.frontmatter[USER_ONLY_KEY] === true;
+	if (userOnly && !hidden) {
+		return issue(`Only the user starts this skill: set \`${USER_ONLY_KEY}: true\`.`);
 	}
 	if (value === undefined) {
-		if (userOnly) return [];
+		if (userOnly || !hidden) return [];
 		return issue(
 			`A hidden skill needs \`metadata.${REPLACED_BY}: <skill> [<template>]\`, so that no request loses its answer.`,
 		);
@@ -970,7 +1016,12 @@ function checkHiddenSkill(parsed: ParsedSkill, ctx: PackContext): ValidationIssu
 	const lists = listedIn(parsed.name, ctx);
 	if (lists.length > 0 && !/^## Process$/m.test(parsed.body)) {
 		return issue(
-			`This hidden skill has no "## Process", so a run would leave its section unwritten: keep its full text, or take it out of ${lists.join(", ")}.`,
+			`This skill has no "## Process", so a run would leave its section unwritten: keep its full text, or take it out of ${lists.join(", ")}.`,
+		);
+	}
+	if (lists.length > 0 && targets.some(({ skill }) => skill !== targets[0].skill)) {
+		return issue(
+			`A workflow member needs one replacing skill in \`metadata.${REPLACED_BY}\`, since its handoff paragraph names one; several templates are fine.`,
 		);
 	}
 	const pointer = isPointer(parsed, ctx);

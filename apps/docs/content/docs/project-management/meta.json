@@ -5,6 +5,10 @@
 	"root": true,
 	"pages": [
 		"index",
+		"---Utilities---",
+		"collect",
+		"create",
+		"gallery",
 		"---Phases---",
 		"initiate",
 		"plan",

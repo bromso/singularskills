@@ -178,6 +178,66 @@ describe("text", () => {
 		expect(stdout).toContain("R3\t\t5");
 	});
 
+	test(".xlsx dates are dates, and sheets are named when there are several", () => {
+		const m = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+		const r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+		const styles = (...formats: number[]) =>
+			`<styleSheet ${m}><numFmts><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm"/><numFmt numFmtId="165" formatCode="[Red]0.0&quot; days&quot;"/><numFmt numFmtId="166" formatCode="[h]:mm"/><numFmt numFmtId="167" formatCode="[$-F400]hh:mm;@"/></numFmts><cellStyleXfs><xf numFmtId="14"/></cellStyleXfs><cellXfs>${formats.map((id) => `<xf numFmtId="${id}"/>`).join("")}</cellXfs></styleSheet>`;
+		const sheet = (...values: string[]) =>
+			`<worksheet ${m}><sheetData><row r="1">${values.map((v, i) => `<c r="${"ABCDEFGH"[i]}1" s="${i}"><v>${v}</v></c>`).join("")}</row></sheetData></worksheet>`;
+		const book = (properties: string, ...names: string[]) => ({
+			"xl/workbook.xml": `<workbook ${m} xmlns:r="${r}">${properties}<sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 7}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
+			"xl/_rels/workbook.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${r}/worksheet" Target="${i ? "/xl/" : ""}worksheets/sheet${names.length - i}.xml"/>`).join("")}</Relationships>`,
+		});
+		putZip("plan.xlsx", {
+			...book("", "Plan"),
+			"xl/styles.xml": styles(0, 14, 164, 164, 165, 20, 46, 14),
+			"xl/worksheets/sheet1.xml": sheet(
+				"46374",
+				"46374",
+				"46374.5",
+				"46374",
+				"2.5",
+				"0.375",
+				"1.5",
+				"59",
+			),
+		});
+		expect(run("text", "plan.xlsx").stdout).toBe(
+			"46374\t2026-12-18\t2026-12-18 12:00\t2026-12-18\t2.5\t09:00\t36:00\t1900-02-28\n",
+		);
+		// Hours: a sum above a day, a clock time, and a whole date shown as a clock time.
+		putZip("hours.xlsx", {
+			...book("", "Hours"),
+			"xl/styles.xml": styles(166, 167, 167, 20, 20, 18, 46),
+			"xl/worksheets/sheet1.xml": sheet(
+				"6.5",
+				"0.375",
+				"46374.375",
+				"46374.375",
+				"1.5",
+				"0.375",
+				"400",
+			),
+		});
+		expect(run("text", "hours.xlsx").stdout).toBe(
+			"156:00\t09:00\t2026-12-18 09:00\t2026-12-18 09:00\t36:00\t09:00\t9600:00\n",
+		);
+		putZip("mac.xlsx", {
+			...book('<workbookPr date1904="1"/>', "Plan"),
+			"xl/styles.xml": styles(14),
+			"xl/worksheets/sheet1.xml": sheet("44912"),
+		});
+		expect(run("text", "mac.xlsx").stdout).toBe("2026-12-18\n");
+		// The sheet named first is the second file, as Excel leaves it when sheets are moved.
+		putZip("two.xlsx", {
+			...book("", "Plan", "Risks"),
+			"xl/worksheets/sheet1.xml": sheet("2"),
+			"xl/worksheets/sheet2.xml": sheet("1"),
+		});
+		expect(run("text", "two.xlsx").stdout).toBe("# Plan\n1\n# Risks\n2\n");
+	});
+
 	test("UTF-8 with BOM, UTF-16 and Windows-1252 all read as Swedish", () => {
 		const text = "för dyr leverans";
 		put("a.txt", `\ufeff${text}`);
@@ -274,6 +334,226 @@ describe("files", () => {
 		sources([{ id: "S01", file: "private", sha: sha("study/anna-berg.txt") }]);
 		put(`${EVIDENCE}/private/files.csv`, "source,path\nS01,study/anna-berg.txt\n");
 		expect(run("files", "shop", "study").stdout).toMatch(/^known\tS01\t/);
+	});
+});
+
+describe("keep", () => {
+	const PM = ".singularskills/project-management/demo/evidence";
+	let script: string;
+	beforeAll(() => {
+		script = assemble("project-management", {
+			domain: "project-management",
+			git: "evidence",
+			copies: true,
+			kinds: ["tracker"],
+			groups: { report: "Tell people" },
+		});
+	});
+	afterAll(() => rmSync(skillOf(script), { recursive: true, force: true }));
+
+	/** The lines of `keep demo <paths>`, cut into state, copy, copy before, checksum and path. */
+	const keep = (...paths: string[]) => {
+		const { stdout, stderr, status } = python(script, "keep", "demo", ...paths);
+		expect(stderr).toBe("");
+		expect(status).toBe(0);
+		return stdout
+			.split("\n")
+			.slice(0, -1)
+			.map((line) => line.split("\t"));
+	};
+	const copy = (folder: string, file: string) =>
+		readFileSync(path.join(root, PM, "copies", folder, file));
+
+	test("keeps a new file under today's date, and git ignores it", () => {
+		put("exports/jira åäö.csv", Buffer.from([0x41, 0x0d, 0x0a, 0xe5]));
+		const [[state, folder, before, digest, file], ...rest] = keep("exports");
+		expect(rest).toEqual([]);
+		expect([state, before, file]).toEqual(["kept", "–", "exports/jira åäö.csv"]);
+		expect(folder).toMatch(/^\d{4}-\d\d-\d\d$/);
+		expect(digest).toBe(sha("exports/jira åäö.csv"));
+		expect(copy(folder, file)).toEqual(Buffer.from([0x41, 0x0d, 0x0a, 0xe5]));
+		expect(readFileSync(path.join(root, PM, ".gitignore"), "utf-8")).toBe("*\n");
+	});
+
+	test("an export overwritten twice is kept each time, also when it returns to its first content", () => {
+		const seen = ["A", "B", "A"].map((content) => {
+			put("jira.csv", content);
+			return keep("jira.csv")[0].slice(0, 3);
+		});
+		const day = seen[0][1];
+		expect(seen).toEqual([
+			["kept", day, "–"],
+			["kept", `${day}-2`, day],
+			["kept", `${day}-3`, `${day}-2`],
+		]);
+		expect(copy(`${day}-2`, "jira.csv").toString()).toBe("B");
+	});
+
+	test("the copy before is the newest by date and number", () => {
+		for (const [folder, content] of [
+			["2026-01-09-2", "old"],
+			["2026-01-09-10", "newest"],
+			["2026-01-09", "oldest"],
+			["notes", "not a copy"],
+		]) {
+			put(`${PM}/copies/${folder}/jira.csv`, content);
+		}
+		put("jira.csv", "newest");
+		expect(keep("jira.csv")[0].slice(0, 3)).toEqual(["known", "–", "2026-01-09-10"]);
+	});
+
+	test("an unchanged file is known, and makes no folder", () => {
+		put("jira.csv", "A");
+		const [[, day]] = keep("jira.csv");
+		expect(keep("jira.csv", "./jira.csv").map((line) => line.slice(0, 3))).toEqual([
+			["known", "–", day],
+			["known", "–", day],
+		]);
+		expect(readdirSync(path.join(root, PM, "copies"))).toEqual([day]);
+	});
+
+	test("two files with one name in different folders are both kept", () => {
+		put("p/nov/plan.csv", "nov");
+		put("p/dec/plan.csv", "dec");
+		put("elsewhere/plan.csv", "outside");
+		const outside = path.join(root, "elsewhere/plan.csv");
+		const lines = python(script, "keep", "demo", ".", outside, "--root", "p").stdout.split("\n");
+		const files = lines.slice(0, -1).map((line) => line.split("\t"));
+		expect(files.map((line) => line[0])).toEqual(["kept", "kept", "kept"]);
+		const copies = path.join(root, "p", PM, "copies", files[0][1]);
+		const kept = (file: string) => readFileSync(path.join(copies, file), "utf-8");
+		expect([kept("nov/plan.csv"), kept("dec/plan.csv")]).toEqual(["nov", "dec"]);
+		const listed = files.map((line) => line[4]).find((file) => path.isAbsolute(file)) as string;
+		expect(kept(listed.slice(1))).toBe("outside");
+	});
+
+	test("a PDF is kept; a video is unreadable; a sales file is private; a hidden file outside the project is hidden", () => {
+		put("shop/a.pdf", "%PDF");
+		put("shop/b.mov", "x");
+		put("shop/.singularskills/sales/acme/deal.md", "23 percent");
+		put(".config/token.txt", "x");
+		const result = spawnSync(
+			"python3",
+			[
+				script,
+				"keep",
+				"demo",
+				"a.pdf",
+				"b.mov",
+				"c.csv",
+				".singularskills/sales",
+				"../.config/token.txt",
+			],
+			{ cwd: path.join(root, "shop"), encoding: "utf-8" },
+		);
+		expect(result.status).toBe(0);
+		const lines = result.stdout
+			.split("\n")
+			.slice(0, -1)
+			.map((line) => line.split("\t"));
+		const states = Object.fromEntries(lines.map((l) => [path.basename(l[4]), l[0]]));
+		expect(states).toEqual({
+			"a.pdf": "kept",
+			"b.mov": "unreadable",
+			"c.csv": "unreadable",
+			"deal.md": "private",
+			"token.txt": "hidden",
+		});
+		const copies = path.join(root, "shop", PM, "copies");
+		const files = readdirSync(copies, { recursive: true, withFileTypes: true });
+		expect(files.filter((entry) => entry.isFile()).map((entry) => entry.name)).toEqual(["a.pdf"]);
+	});
+
+	test("git ignores the folder also when nothing could be copied, and a team's own rule stays", () => {
+		put("standup.m4a", "x");
+		expect(keep("standup.m4a")[0][0]).toBe("unreadable");
+		expect(readFileSync(path.join(root, PM, ".gitignore"), "utf-8")).toBe("*\n");
+		put(`${PM}/.gitignore`, "copies/\n");
+		keep("standup.m4a");
+		expect(readFileSync(path.join(root, PM, ".gitignore"), "utf-8")).toBe("copies/\n");
+	});
+
+	test("a calendar, a saved mail or an old workbook is kept, though the script cannot read it", () => {
+		const names = ["leave.ics", "mail.eml", "jira.XML", "plan.xls", "budget.xlsm", "deck.pptx"];
+		for (const name of names) put(`in/${name}`, "A");
+		expect(keep("in").map((line) => line[0])).toEqual(names.map(() => "kept"));
+		put("in/leave.ics", "B");
+		const [[state, , before]] = keep("in/leave.ics");
+		expect([state, copy(before, "in/leave.ics").toString()]).toEqual(["kept", "A"]);
+		expect(python(script, "text", "in/leave.ics").status).toBe(1);
+	});
+
+	test("one failed copy is said, and the next file is still kept", () => {
+		put("a/x.csv", "x");
+		put("b/y.csv", "y");
+		const patch =
+			"import shutil, sys; sys.path.insert(0, sys.argv[1]); import evidence; real = shutil.copyfile\n" +
+			"def copy(a, b):\n    if 'x.csv' in a: raise OSError(28, 'No space left on device')\n    return real(a, b)\n" +
+			"shutil.copyfile = copy; sys.exit(evidence.main(['keep', 'demo', 'a', 'b']))";
+		const result = spawnSync("python3", ["-c", patch, path.dirname(script)], {
+			cwd: root,
+			encoding: "utf-8",
+		});
+		expect(result.stdout.split("\n").map((line) => line.split("\t")[0])).toEqual([
+			"unreadable",
+			"kept",
+			"",
+		]);
+		expect(result.stderr).toContain("a/x.csv: No space left on device");
+		expect(result.status).toBe(0);
+	});
+
+	test("a copy that was interrupted never counts as one", () => {
+		put("jira.csv", "whole");
+		const patch =
+			"import shutil, sys; sys.path.insert(0, sys.argv[1]); import evidence\n" +
+			"def copy(a, b):\n    open(b, 'w').write('who')\n    raise KeyboardInterrupt\n" +
+			"shutil.copyfile = copy; evidence.main(['keep', 'demo', 'jira.csv'])";
+		spawnSync("python3", ["-c", patch, path.dirname(script)], { cwd: root });
+		expect(keep("jira.csv")[0].slice(0, 3)).toEqual(["kept", expect.any(String), "–"]);
+	});
+
+	test("a linked folder inside a folder is named, not followed", () => {
+		put("shared/plan.csv", "plan");
+		put("exports/a.csv", "a");
+		symlinkSync("../shared", path.join(root, "exports/linked"));
+		expect(keep("exports").map((line) => [line[0], line[4]])).toEqual([
+			["kept", "exports/a.csv"],
+			["unreadable", "exports/linked"],
+		]);
+		expect(keep("exports/linked").map((line) => line[0])).toEqual(["kept"]);
+	});
+
+	test("the project's own evidence folder is passed over", () => {
+		put(`${PM}/told/2026-12-01.md`, "told");
+		put(".singularskills/project-management/demo/01-plan.md", "plan");
+		const project = ".singularskills/project-management/demo";
+		for (const given of [project, `${PM}/told/2026-12-01.md`, project]) keep(given);
+		expect(keep(project).map((line) => [line[0], line[4]])).toEqual([
+			["known", `${project}/01-plan.md`],
+		]);
+	});
+
+	test("a domain without copies refuses", () => {
+		put("a.txt", "Hello");
+		expect(run("keep", "shop", "a.txt")).toEqual({
+			status: 2,
+			stdout: "",
+			stderr: "research keeps no copies\n",
+		});
+		expect(existsSync(path.join(root, ".singularskills"))).toBe(false);
+	});
+
+	test("the source list needs People only where people are counted", () => {
+		const table =
+			"| Source | Kind | File | Date | Status | SHA-256 |\n| --- | --- | --- | --- | --- | --- |\n| S01 | tracker | jira.csv | – | read | – |\n";
+		put(`${PM}/sources.md`, table);
+		put(`${EVIDENCE}/sources.md`, table);
+		expect(python(script, "menu", "demo")).toEqual({ status: 0, stdout: "", stderr: "" });
+		expect(run("menu", "shop")).toMatchObject({
+			status: 2,
+			stderr: "evidence/sources.md has no column People\n",
+		});
 	});
 });
 

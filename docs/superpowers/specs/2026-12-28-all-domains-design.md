@@ -94,6 +94,15 @@ Claude no longer sees them. An earlier draft made a typed quiet member run the
 new command instead. That would have left the next step's gate waiting for a
 file nobody wrote.
 
+**Changed by the owner on 2026-12-29, after project 3's tests:** old names stay
+visible and lead to the new command. On a simulated fresh install, a hidden
+`status-report` left the plain request "Write the status report for the steering
+group" without any skill; the visible name caught it. A later domain hides a
+skill only after such a test shows that plain requests still work. A visible
+quiet member that has a replacement works as before inside a workflow run and
+leads to the new command outside one, unless the user names the phase's file.
+The numbers below are the original estimate.
+
 **The rule: a skill is hidden only in the pull request that ships its
 replacement.** That same pull request points every other skill's mention of it
 to the new command; 49 visible skills name one that will be hidden. `check:pack`
@@ -338,7 +347,7 @@ below as they stand. *(owner)*
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| 1 | May about 200 of the 340 skills be hidden from Claude, step by step, each when its replacement ships? You can still type them. Claude no longer picks them itself, and other AI tools may still list them all. | Yes. It is one line per skill to undo. |
+| 1 | May about 200 of the 340 skills be hidden from Claude, step by step, each when its replacement ships? You can still type them. Claude no longer picks them itself, and other AI tools may still list them all. | Yes. It is one line per skill to undo. **Changed by the owner on 2026-12-29:** see §4. |
 | 2 | May the stakeholder map and RACI matrix, from your list of 42, be made by project management instead of research? Both can use research evidence. The map holds views about named people, so it stays out of git. | Yes. |
 | 3 | May the pack write documents that assess a named employee? The EU AI Act treats AI that evaluates workers as high-risk. | Not until a lawyer has checked. Performance reviews wait, growth plans use only the person's own goals and self-review, and support conversations are no longer scored. |
 | 4 | Today no customer text from support tickets is saved at all. May a few quotes per report be saved, with personal details replaced? The script cannot catch every name, so a person must read them before the report is shared. | Yes. Product teams act on customers' own words. |

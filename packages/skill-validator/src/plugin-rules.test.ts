@@ -189,10 +189,20 @@ describe("frontmatter-shape", () => {
 	it("accepts name, description, allowed-tools and metadata with the known keys", () => {
 		const front =
 			'---\nname: design-empathize\ndescription: Plan x\nallowed-tools: Read\ndisable-model-invocation: true\nmetadata:\n  argument-hint: "[project]"\n  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n  replaced-by: development-plan\n---\n';
+		const handoff = handoffParagraph({
+			phase: 1,
+			phaseTitle: "Empathize",
+			workflowTitle: "Design Thinking",
+			workflowName: "design",
+			first: true,
+			artifact: "01-empathize.md",
+			replacedBy: "development-plan",
+			runs: ["design"],
+		});
 		expect(
 			runAs(
 				"design-empathize",
-				`# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`,
+				`# X\n\n## Prerequisites\n\n${handoff}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`,
 				front,
 			),
 		).toEqual([]);
@@ -382,6 +392,15 @@ describe("artifact-root", () => {
 		expect(rules(runAs("support-reply", "Read `.singularskills/legal/<project>/x.md`."))).toContain(
 			"artifact-root",
 		);
+	});
+
+	it("lets project-management skills read research only", () => {
+		const read = (folder: string) =>
+			rules(runAs("project-management-raci", `Read \`.singularskills/${folder}/<p>/\`.`));
+		expect(read("research")).not.toContain("artifact-root");
+		for (const folder of ["sales", "legal", "development"]) {
+			expect(read(folder), folder).toContain("artifact-root");
+		}
 	});
 
 	it("flags any legacy .metapowers/ path, even for singular-* skills", () => {
@@ -1278,12 +1297,28 @@ describe("hidden skills", () => {
 		it("accepts the four setup skills without a replacement", () => {
 			expect(check("singular-init", "# X\n")).toEqual([]);
 		});
-		it("accepts a hidden member with its full text", () => {
+		it("accepts a hidden or visible member with its full text and the handoff to its replacement", () => {
 			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
-			const body = `# X\n\n## Prerequisites\n\n${EMPATHIZE_HANDOFF}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`;
-			expect(
-				check("design-empathize", body, { member, replacedBy: "research-create personas" }),
-			).toEqual([]);
+			const text = (handoff: string) =>
+				`# X\n\n## Prerequisites\n\n${handoff}\n\n${recall(false)}\n\n## Process\n\n1. Ask.\n`;
+			const options = { member, replacedBy: "research-create personas" };
+			const leadsOn = handoffParagraph({
+				phase: 1,
+				phaseTitle: "Empathize",
+				workflowTitle: "Design Thinking",
+				workflowName: "design",
+				first: true,
+				artifact: "01-empathize.md",
+				replacedBy: "research-create personas",
+				runs: ["design"],
+			});
+			for (const hide of [true, false]) {
+				expect(check("design-empathize", text(leadsOn), { ...options, hide })).toEqual([]);
+				// The ending of a member without a replacement would do the step here.
+				expect(
+					rules(check("design-empathize", text(EMPATHIZE_HANDOFF), { ...options, hide })),
+				).toEqual(["workflow-handoff"]);
+			}
 		});
 		it("flags a pointer that a workflow still lists, and names the workflow", () => {
 			const issues = check("design-empathize", POINTER, {
@@ -1315,13 +1350,23 @@ describe("hidden skills", () => {
 			expect(issues).toHaveLength(1);
 			expect(issues[0].message).toMatch(message);
 		});
-		it("flags a replacement on a visible skill", () => {
-			const issues = check("development-plan", "# X\n", {
-				hide: false,
-				replacedBy: "research-create personas",
-			});
+		it("accepts a visible pointer, and checks its replacement the same way", () => {
+			const visible = (replacedBy: string) =>
+				check("finance-ratios", POINTER, { hide: false, replacedBy });
+			expect(visible("research-create personas")).toEqual([]);
+			const issues = visible("research-create nope");
 			expect(rules(issues)).toEqual(["hidden-skill"]);
-			expect(issues[0].message).toMatch(/only a hidden skill/);
+			expect(issues[0].message).toMatch(/nope\.md` does not exist/);
+		});
+		it("wants one replacing skill for a workflow member, since its handoff names one", () => {
+			const member = "  workflow: design\n  phase: 1\n  artifact: 01-empathize.md\n";
+			const issues = check("design-empathize", "# X\n\n## Process\n\n1. Ask.\n", {
+				hide: false,
+				member,
+				replacedBy: "research-create personas, development-plan",
+			}).filter((issue) => issue.rule === "hidden-skill");
+			expect(issues).toHaveLength(1);
+			expect(issues[0].message).toMatch(/one replacing skill/);
 		});
 		it("flags a setup skill that lost its flag", () => {
 			const issues = check("singular-init", "# X\n", { hide: false });

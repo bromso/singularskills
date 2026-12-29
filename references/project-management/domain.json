@@ -1,0 +1,25 @@
+{
+	"domain": "project-management",
+	"git": "evidence",
+	"copies": true,
+	"kinds": [
+		"tracker",
+		"plan",
+		"register",
+		"meeting",
+		"message",
+		"agreement",
+		"report",
+		"budget",
+		"calendar",
+		"release",
+		"told"
+	],
+	"groups": {
+		"report": "Tell people",
+		"track": "Keep track",
+		"plan": "Plan",
+		"people": "Who does what",
+		"learn": "Learn"
+	}
+}

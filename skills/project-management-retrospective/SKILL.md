@@ -31,6 +31,7 @@ Check that `.singularskills/project-management/<project>/00-initiate.md` exists.
 1. **Read existing context:**
    - Read `.singularskills/project-management/<project>/00-initiate.md` for project context and team setup
    - Read `.singularskills/project-management/<project>/03-review.md` if it exists (for sprint review results, metrics, and delivery data)
+   - If `.singularskills/project-management/<project>/artefacts/` holds a sprint report for this same sprint, use its numbers and name its date; otherwise compute them. Where it differs from `## Sprint Metrics`, show both
    - Read `.singularskills/project-management/<project>/04-improve.md` if it exists (for previous retrospective action items to review)
    - Read `references/retrospective-formats.md` for available format options
 

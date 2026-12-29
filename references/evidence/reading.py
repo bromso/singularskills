@@ -2,9 +2,11 @@
 
 Shared by every script of the evidence engine; it knows no domain and no folder layout.
 """
+import datetime
 import hashlib
 import json
 import os
+import posixpath
 import re
 import unicodedata
 import zipfile
@@ -14,6 +16,11 @@ import xml.etree.ElementTree as ElementTree
 PLAIN = {".txt", ".md", ".csv", ".tsv", ".json", ".vtt", ".srt"}
 # Formats the agent opens itself: this script cannot check quotes from them.
 AGENT_READS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".html", ".htm"}
+# Documents this script cannot read, but which are worth a copy before they are overwritten.
+COPY_ONLY = {
+    ".doc", ".eml", ".ics", ".log", ".mpp", ".msg", ".odp", ".ods", ".odt", ".ppt", ".pptx",
+    ".rtf", ".xls", ".xlsb", ".xlsm", ".xml", ".yaml", ".yml",
+}
 
 
 class Unreadable(Exception):
@@ -64,15 +71,89 @@ def column(reference):
     return number - 1
 
 
+def dates_in(archive):
+    """What each cell style shows: `date`, `clock`, `elapsed` (hours that go on past 24) or ``."""
+    if "xl/styles.xml" not in archive.namelist():
+        return []
+    styles = ElementTree.fromstring(archive.read("xl/styles.xml"))
+    codes = {n.get("numFmtId"): n.get("formatCode") or "" for n in styles.iter() if local(n) == "numFmt"}
+    found = []
+    for group in styles:
+        for style in group if local(group) == "cellXfs" else ():
+            number = int(style.get("numFmtId") or 0)
+            code = re.sub(r'"[^"]*"|[\\_*].', "", codes.get(str(number), "")).lower()
+            elapsed = number == 46 or re.search(r"\[(h+|m+|s+)\]", code)
+            # What is left are the code's letters, without colours and languages.
+            code = re.sub(r"\[[^\]]*\]", "", code)
+            if elapsed:
+                found.append("elapsed")
+            elif 14 <= number <= 17 or number == 22 or re.search("[yd]", code):
+                found.append("date")
+            elif 18 <= number <= 21 or number in (45, 47) or re.search("[hs]", code):
+                found.append("clock")
+            else:
+                found.append("")
+    return found
+
+
+def as_date(value, from_1904, shows):
+    """An Excel day number as `2026-12-18`, `2026-12-18 12:00` or `12:00`; else as it was."""
+    try:
+        seconds = round(float(value) * 86400)
+        if seconds < 0:
+            return value
+        day, rest = divmod(seconds, 86400)
+        # Excel's first day is 1, and it counts a 29 February 1900 that never was.
+        start = datetime.date(1904, 1, 1) if from_1904 else datetime.date(1899, 12, 30 if day >= 60 else 31)
+        date = start + datetime.timedelta(days=day)
+    except (ValueError, OverflowError):
+        return value
+    # A year or more in a cell that shows a clock is a whole date with its day left out.
+    only_time = shows == "elapsed" or (shows == "clock" and day < 366)
+    hours = rest // 3600 + (day * 24 if only_time else 0)
+    time = "%02d:%02d" % (hours, rest % 3600 // 60)
+    if rest % 60:
+        time += ":%02d" % (rest % 60)
+    if only_time:
+        return time
+    return "%s %s" % (date, time) if rest else str(date)
+
+
+def sheets_in(archive):
+    """([(name, file)] in the workbook's order, whether its days count from 1904)."""
+    names = archive.namelist()
+    files = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
+    files.sort(key=lambda name: int(re.search(r"\d+", name).group()))
+    if "xl/workbook.xml" not in names or "xl/_rels/workbook.xml.rels" not in names:
+        return [("", name) for name in files], False
+    targets = {
+        node.get("Id"): posixpath.normpath(posixpath.join("/xl", node.get("Target") or "")).lstrip("/")
+        for node in ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+    }
+    sheets, from_1904 = [], False
+    for node in ElementTree.fromstring(archive.read("xl/workbook.xml")).iter():
+        if local(node) == "workbookPr":
+            from_1904 = node.get("date1904") in ("1", "true")
+        elif local(node) == "sheet":
+            relation = next((v for k, v in node.attrib.items() if k.endswith("}id")), None)
+            if targets.get(relation) in files:
+                sheets.append((node.get("name") or "", targets[relation]))
+    listed = {name for _, name in sheets}
+    return sheets + [("", name) for name in files if name not in listed], from_1904
+
+
 def xlsx_text(archive):
     names = archive.namelist()
     shared = []
     if "xl/sharedStrings.xml" in names:
         table = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
         shared = [all_text(item) for item in table if local(item) == "si"]
-    sheets = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
+    styles = dates_in(archive)
+    sheets, from_1904 = sheets_in(archive)
     lines = []
-    for name in sorted(sheets, key=lambda n: int(re.search(r"\d+", n).group())):
+    for title, name in sheets:
+        if title and len(sheets) > 1:
+            lines.append("# " + title)
         for row in ElementTree.fromstring(archive.read(name)).iter():
             if local(row) != "row":
                 continue
@@ -86,6 +167,11 @@ def xlsx_text(archive):
                     value = shared[int(value)]
                 elif cell.get("t") == "inlineStr":
                     value = all_text(cell)
+                elif value and cell.get("t", "n") == "n":
+                    style = int(cell.get("s") or 0)
+                    shows = styles[style] if style < len(styles) else ""
+                    if shows:
+                        value = as_date(value, from_1904, shows)
                 cells.append(value)
             lines.append("\t".join(cells))
     return "\n".join(lines)

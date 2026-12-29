@@ -15,11 +15,25 @@ All Project Management artifacts are stored in your project's `.singularskills/p
   02-sprint.md             ← Standups, goals, blockers, WIP
   03-review.md             ← Sprint review, demos, metrics, releases
   04-improve.md            ← Retros, process improvements, health
-  risk-assessment.md       ← Risk register and mitigations
-  decision-log.md          ← Project decisions with rationale
-  capacity-planning.md     ← Team capacity across sprints
-  status-report.md         ← Leadership status updates
+  artefacts/               ← Documents from /project-management-create
+    previous/              ← Earlier versions
+    private/               ← Stakeholder map, escalation briefs; stays out of git
+  evidence/                ← From /project-management-collect; stays out of git
+    sources.md             ← The files, with kind and date
+    copies/<date>/         ← A copy of every document, as it was that day
+    changes/<date>.md      ← What changed, line by line
+    told/<date>.md         ← What you told your agent
 ```
+
+## What the Copies Hold
+
+A copy holds everything your file holds, also names, budgets and comments that never reach a report. That is what makes it possible to compare with an export that has been overwritten since.
+
+- **They stay on your computer.** `evidence/` has a `.gitignore` that keeps the whole folder out of git. A colleague who clones the repository does not get them.
+- **They are kept until you delete them.** To remove old ones, delete their dated folders in `evidence/copies/`. Keep the folder named after `copies:` at the top of the last report you sent, and the ones before it: the next report compares with them.
+- **To remove everything,** delete `evidence/`. The documents in `artefacts/` stay; the next report can then only compare with the text of the last one.
+
+Documents in `artefacts/` are not ignored, except those in `private/`. They can name people and costs, so check that everyone with access to the repository may read them.
 
 ## Migrating from 0.1.0
 
@@ -31,7 +45,7 @@ mkdir -p .singularskills/project-management && mv .project/* .singularskills/pro
 
 ## File Naming Convention
 
-Project Management phase artifacts use a numbered prefix pattern (`00-` through `04-`) corresponding to each phase of the Scrum-based workflow. Utility files use descriptive names without numbered prefixes and serve as cross-sprint reference documents.
+Project Management phase artifacts use a numbered prefix pattern (`00-` through `04-`) corresponding to each phase of the Scrum-based workflow. Documents in `artefacts/` use descriptive names without a phase number.
 
 ## Accessing Artifacts
 
@@ -40,4 +54,4 @@ To find Project Management artifacts from other domains:
 1. List available projects: check directories under `.singularskills/project-management/`
 2. Read a specific phase artifact: `.singularskills/project-management/<project>/01-plan.md`
 3. The sprint backlog in `01-plan.md` and sprint metrics in `03-review.md` are the most commonly referenced artifacts
-4. Utility files like `risk-assessment.md` and `decision-log.md` accumulate entries across sprints
+4. Documents such as the RAID log and the decision log are in `artefacts/`

@@ -1,6 +1,6 @@
 # singularskills
 
-Instructions for agents working on this repository. singularskills is one pack of Agent Skills for digital production work: 340 skills across 21 domains, ordered into gated workflows. Users install it with `npx skills add bromso/singularskills` (any agent) or as the `singularskills` Claude Code plugin; this file is about changing the pack, not using it.
+Instructions for agents working on this repository. singularskills is one pack of Agent Skills for digital production work: 342 skills across 21 domains, ordered into gated workflows. Users install it with `npx skills add bromso/singularskills` (any agent) or as the `singularskills` Claude Code plugin; this file is about changing the pack, not using it.
 
 ## Layout
 
@@ -30,21 +30,28 @@ The domains are `accessibility`, `accounting`, `ai`, `analytics`, `bookkeeping`,
 - A **workflow file** (`workflows/design.yml`) lists phases. Each phase names its member `skills`, the `artifact` it writes (for example `02-define.md`) under `.singularskills/<folder>/<project>/`, and the artifacts it `requires` from earlier phases.
 - A **skill** carries `metadata.workflow`, `metadata.phase` and `metadata.artifact` in its frontmatter, matching its workflow file. Its Prerequisites section tells the agent to run `scripts/gate.sh <project>` and to stop if it fails; the prose names the required files too, so the gate holds in agents that do not run scripts.
 - A **gate** (`skills/<skill>/scripts/gate.sh`) is generated from the workflow file by `gen-gates`: it exits 1 naming each missing required artifact, else 0. In Claude Code, `adapters/claude/gate-hook.sh` (with `gates.json`, also generated) blocks the write itself. `--skip-checks` bypasses a gate and appends a `skipped` line to the run log, `.singularskills/log.jsonl`.
-- The **conductor** (`skills/workflow`) reads the workflow file, runs each phase's members, and records `run-started` and `phase-approved` lines in the run log; a phase is complete only when approved. A member skill hands off to the conductor when you ask for the whole process rather than one step: its Prerequisites open with a generated handoff paragraph that first checks the run log for an open run (the conductor's own run), then the request's intent; a first-phase member picked without being named and without a run asks whether you want just that step or the whole workflow, and a later-phase member runs on its own behind its gate.
+- The **conductor** (`skills/workflow`) reads the workflow file, runs each phase's members, and records `run-started` and `phase-approved` lines in the run log; a phase is complete only when approved. A member skill hands off to the conductor when you ask for the whole process rather than one step: its Prerequisites open with a generated handoff paragraph that first checks the run log for an open run (the conductor's own run), then the request's intent; a first-phase member picked without being named and without a run asks whether you want just that step or the whole workflow, and a later-phase member runs on its own behind its gate. A member with `metadata.replaced-by` leads to that skill instead.
 
 Edit the workflow file, never a generated gate or adapter, then regenerate.
+
+## Skills that lead to another
+
+When a command with templates takes over what an older skill made, the old name stays and leads there: `metadata.replaced-by: <skill> [<template>]` (several separated by commas) names what makes the document now. The skill must be visible and the template must exist in its `references/artefacts/`.
+
+- **Workflow member:** keeps its full text, with its `## Process`, and its gate. In a run it writes its section as before; outside one, its generated handoff paragraph sends the agent to the replacement. All its templates belong to one skill.
+- **Pointer:** a skill that no workflow lists is cut down to a few lines that name the replacement and pass on `$ARGUMENTS`. Take it out of every workflow first, the cross-domain ones included. It needs no Output section, disclaimer or compute paragraph.
 
 ## Hidden skills
 
 A skill with a top-level `disable-model-invocation: true` is hidden: Claude neither sees nor starts it, but the user can still type its name.
 
-- **Replacement:** except for the four setup skills, a hidden skill names what Claude uses instead in `metadata.replaced-by: <skill> [<template>]` (several separated by commas). The skill must be visible and the template must exist in its `references/artefacts/`.
-- **Workflow member:** keeps its full text, with its `## Process`, and its gate. The conductor runs it through `skills/workflow/scripts/member.sh`.
-- **Pointer:** a hidden skill that no workflow lists is cut down to a few lines that name the replacement and pass on `$ARGUMENTS`. Take it out of every workflow first, the cross-domain ones included. It needs no Output section, disclaimer or compute paragraph.
+- **Leave a well-named skill visible.** Claude Code shows many skills by name only, so on a new installation a plain request finds the skill whose name says what it makes. Hide one only after a test on a fresh installation shows that plain requests still work without it.
+- **Replacement:** except for the four setup skills, a hidden skill needs `metadata.replaced-by`, as above.
+- **Workflow member:** the conductor runs a hidden one through `skills/workflow/scripts/member.sh`.
 - **References:** a visible skill, its description and its bundled references never send Claude to a hidden skill. Name the replacement, or write "type `/<skill>`" for the user to do.
 - **Evals:** move the case to the replacement; `bun run evals --dry` rejects a case for a hidden skill.
 
-`lint:skills` checks this with the rules `hidden-skill` and `hidden-skill-ref`.
+`lint:skills` checks this with the rules `hidden-skill`, `hidden-skill-ref` and `workflow-handoff`.
 
 ## Checks
 
@@ -63,7 +70,7 @@ bun run check          # Biome (tabs, width 100)
 
 Inside `claude plugin eval` runs the sandbox denies reads of the plugin's own files: skills cannot open their `references/`, and the conductor uses the workflows block built into its SKILL.md instead of the workflow files, and starts members with the Skill tool when its member script cannot run. To be reported upstream; the conductor handoff acceptance record carries the issue link once filed.
 
-To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
+To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run fix:skill-text`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
 
 ## Stack
 
@@ -91,6 +98,7 @@ Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites wit
 - `git`: `private` when nothing the domain writes may be read by, or reported to, another domain; else `evidence`;
 - `kinds`: the kinds of source material its templates may ask for;
 - `groups`: the menu's groups in order, each with its heading in the docs;
+- `copies`: `true` when `evidence.py keep` may save dated copies of the user's files;
 - `units`: what `safer-from` may count (`participants`, `answers`, `kinds`), each as singular and plural.
 
 `gen:artefacts` checks these files and writes the private domains to `references/evidence/private-domains.json`. The evidence script refuses to read another private domain's folder, and any hidden file outside the project it runs in.

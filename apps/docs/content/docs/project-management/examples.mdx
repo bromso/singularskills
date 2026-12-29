@@ -8,15 +8,15 @@ kind: overview
 
 You're a Scrum Master for a 6-person team rebuilding a mobile banking app. The project is in its third sprint. The previous PM left no documentation, and the team is struggling with unclear priorities and missed commitments.
 
-### Phase 0: Initiate
+Run the whole process with one command:
 
 ```
-/project-management-project-charter mobile-banking-rebuild
-/project-management-stakeholder-map mobile-banking-rebuild
-/project-management-team-setup mobile-banking-rebuild
-/project-management-definition-of-done mobile-banking-rebuild
-/project-management-ways-of-working mobile-banking-rebuild
+/workflow project-management mobile-banking-rebuild
 ```
+
+It goes through the five phases in order, asks before it writes, and stops after each phase for your approval.
+
+### Phase 0: Initiate
 
 Establish the project foundation. Define the charter (rebuild the mobile app with React Native, target Q3 launch), map stakeholders (VP Product, Head of Compliance, iOS/Android leads), set up the team (1 PO, 1 SM, 4 devs), establish DoD, and agree on ways of working.
 
@@ -31,13 +31,6 @@ Establish the project foundation. Define the charter (rebuild the mobile app wit
 
 ### Phase 1: Plan
 
-```
-/project-management-product-vision mobile-banking-rebuild
-/project-management-roadmap mobile-banking-rebuild
-/project-management-backlog-creation mobile-banking-rebuild
-/project-management-sprint-planning mobile-banking-rebuild
-```
-
 Create the product vision, build a 3-month roadmap (Sprint 3-8), break it into a prioritized backlog, and plan Sprint 3.
 
 **Sample output snippet:**
@@ -51,11 +44,6 @@ Create the product vision, build a 3-month roadmap (Sprint 3-8), break it into a
 
 ### Phase 2: Sprint
 
-```
-/project-management-standup mobile-banking-rebuild
-/project-management-blocker-resolution mobile-banking-rebuild
-```
-
 During the sprint, facilitate standups and resolve blockers.
 
 **Sample output snippet:**
@@ -67,12 +55,6 @@ During the sprint, facilitate standups and resolve blockers.
 
 ### Phase 3: Review
 
-```
-/project-management-sprint-review mobile-banking-rebuild
-/project-management-sprint-metrics mobile-banking-rebuild
-/project-management-release-notes mobile-banking-rebuild
-```
-
 Prepare the sprint review, analyze metrics, and draft release notes.
 
 **Sample output snippet:**
@@ -81,11 +63,6 @@ Prepare the sprint review, analyze metrics, and draft release notes.
 > **Commitment ratio:** 85% (29/34). Improving from 70% in Sprint 1.
 
 ### Phase 4: Improve
-
-```
-/project-management-retrospective mobile-banking-rebuild
-/project-management-velocity-analysis mobile-banking-rebuild
-```
 
 Run the retrospective and analyze velocity trends.
 
@@ -109,3 +86,5 @@ Run the retrospective and analyze velocity trends.
 ```
 
 A fully documented sprint cycle — from project setup to continuous improvement — with clear metrics and actionable retro items.
+
+If you type a single skill instead, such as `/project-management-roadmap`, you may get a document in `artefacts/` rather than a section in these files. [Older names](/docs/project-management/utilities) lists which ones.

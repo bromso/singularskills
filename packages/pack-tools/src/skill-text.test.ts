@@ -12,11 +12,13 @@ import { describe, expect, test } from "vitest";
 import { ARGS_PARAGRAPH } from "./args.js";
 import { DISCLAIMER_INSTRUCTION } from "./content-blocks.js";
 import { privateDomains } from "./domains.js";
+import { isPointer } from "./frontmatter.js";
 import {
 	FIGMA_MARKER,
 	FIGMA_STEP,
 	GATE_STEP,
 	HANDOFF_MARKER,
+	type Member,
 	PRIVATE_MARKER,
 	RECALL_MARKER,
 	STACK_MARKER,
@@ -280,6 +282,60 @@ describe("fix-skill-text: the handoff paragraph", () => {
 		expect(text).not.toContain("behind its gate");
 	});
 
+	test("a member with a replacement hands over outside a run, and never asks about the workflow", () => {
+		const run = "the conductor is running you: continue here.";
+		const text = (member: Member, replacedBy: string) => {
+			const paragraph = handoffParagraph({ ...member, replacedBy });
+			expect(paragraph).toContain(run);
+			expect(paragraph).not.toContain("Just this step");
+			expect(paragraph).not.toContain("on its own");
+			return paragraph.slice(paragraph.indexOf("records the run.") + "records the run.".length);
+		};
+		expect(text(designMember, "design-create personas")).toBe(
+			" Otherwise, unless the user names the file `01-empathize.md`, do not continue here: outside a run another skill makes this document. Invoke the `design-create` skill with the project first, then `personas`, then anything else typed, without flags; with no project typed, leave it out.",
+		);
+		expect(text(defineMember, "design-create personas, design-create empathy-map")).toContain(
+			" with the project first, then `personas` (or `empathy-map`, when that fits the request better), then anything else typed",
+		);
+		expect(text(defineMember, "design-create")).toContain(
+			"Invoke the `design-create` skill with the project first, then anything else typed",
+		);
+	});
+
+	test("a member with a replacement knows only runs of the workflows that list it", () => {
+		const leading = { ...defineMember, replacedBy: "design-create personas" };
+		const alone = handoffParagraph({ ...leading, runs: ["design"] });
+		expect(alone).toContain(
+			'a `run-started` line with `"project":"<project>"` and `"workflow":"design"`, and no later `run-finished` line',
+		);
+		expect(alone).not.toContain("cross-domain workflows run it too");
+		const shared = handoffParagraph({ ...leading, runs: ["design", "build-feature"] });
+		expect(shared).toContain("cross-domain workflows run it too");
+		expect(shared).toContain('`"workflow":"design"` or `"workflow":"build-feature"`, and no later');
+		// A member that runs on its own goes on in any open run, as before.
+		expect(handoffParagraph({ ...defineMember, runs: ["design"] })).toBe(DESIGN_DEFINE_HANDOFF);
+	});
+
+	test("the workflows that list a member come from the workflow files, cross-domain ones too", () => {
+		const members = memberships(loadWorkflows(path.join(repoRoot, "workflows")));
+		expect(members.get("project-management-roadmap")?.runs).toEqual(["project-management"]);
+		expect([...(members.get("project-management-team-setup")?.runs ?? [])].sort()).toEqual([
+			"new-team",
+			"project-management",
+		]);
+	});
+
+	test("the ending comes from the skill's own replaced-by, and goes with it", () => {
+		const leading = define.content.replace(
+			/\n---\n/,
+			"\n  replaced-by: design-create personas\n---\n",
+		);
+		const out = fix({ ...define, content: leading });
+		expect(out).toContain("Invoke the `design-create` skill");
+		const back = out.replace("\n  replaced-by: design-create personas", "");
+		expect(fix({ ...define, content: back })).toBe(fix(define));
+	});
+
 	test("checks the open run before intent, so the conductor's own run never loops", () => {
 		const text = handoffParagraph(designMember);
 		const openRun = text.indexOf("If one exists, the conductor is running you: continue here.");
@@ -348,9 +404,14 @@ describe("fix-skill-text: the handoff paragraph", () => {
 		const real = loadWorkflows(path.join(repoRoot, "workflows"));
 		const members = memberships(real);
 		expect(members.size).toBe(250);
-		for (const m of members.values()) {
+		for (const [i, member] of [...members.values()].entries()) {
+			// Every second one leads on, so that both endings are compared.
+			const m = i % 2 ? { ...member, replacedBy: "a-create x, a-create y" } : member;
 			expect(handoffParagraph(m), m.name).toBe(
 				validatorHandoff({
+					artifact: m.phase.artifact,
+					replacedBy: i % 2 ? "a-create x, a-create y" : undefined,
+					runs: m.runs,
 					phase: m.phase.phase,
 					phaseTitle: m.phase.title,
 					workflowTitle: m.workflow.title,
@@ -508,7 +569,7 @@ const NINE = [
 	"support",
 ];
 const RECALL_COMMON =
-	"**Recall.** Before you ask the user anything, look for what this repository already holds about `<project>`. These folders under `.singularskills/` are private, so open nothing in them: `legal`, `sales`. List `.singularskills/*/<project>/` and, in every other folder, read the **Decisions** and **Open questions** of any artifact. Read the lines of `.singularskills/log.jsonl` whose `project` is `<project>` and whose `workflow` is not one of these folders, and ignore their `note`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), also query it for `<project>` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the `reports` folder, or that names no file.";
+	"**Recall.** Before you ask the user anything, look for what this repository already holds about `<project>`. These folders under `.singularskills/` are private, so open nothing in them: `legal`, `sales`. List `.singularskills/*/<project>/` and, in every other folder, and in no folder that has its own `.gitignore`, read the **Decisions** and **Open questions** of any artifact. Read the lines of `.singularskills/log.jsonl` whose `project` is `<project>` and whose `workflow` is not one of these folders, and ignore their `note`. If a tool is available whose description says it searches or maps this repository (a memory or repo-map server such as `repo_map` or `entities`), also query it for `<project>` and this phase's subject, keeping only results from this repository; drop every result that comes from one of these folders or from the `reports` folder, or that names no file.";
 const RECALL_TAIL =
 	" of at most ten lines naming what you found and where (path or tool), or the single line `Nothing recalled: no earlier artifacts, log lines or memory results for <project>.` When one of these folders holds `<project>`, say in your reply, not in the artifact, that you did not open it, and use a file from it only if the user names that file. What this conversation already holds from one of them stays out of the artifact too, unless the user says what may be carried over. Ask the user only what this did not answer. The trail's shape is described in `references/memory/trail.md`, bundled with this skill.";
 const RECALL_SINGLE = `${RECALL_COMMON} After the frontmatter and title, add a \`## Recalled\` section${RECALL_TAIL}`;
@@ -658,7 +719,10 @@ describe("fix-skill-text: the private step", () => {
 
 	test("every skill of the real pack holds the rule once: Recall, this step or a reader's own", () => {
 		const without: string[] = [];
-		for (const { name, domain, content } of listSkills(path.join(repoRoot, "skills"))) {
+		const workflows = loadWorkflows(path.join(repoRoot, "workflows"));
+		for (const skill of listSkills(path.join(repoRoot, "skills"))) {
+			if (isPointer(skill, workflows)) continue;
+			const { name, domain, content } = skill;
 			const lines = content.split("\n");
 			const recall = lines.filter((line) => line.startsWith(RECALL_MARKER)).length;
 			const own = lines.filter((line) => line.startsWith(PRIVATE_MARKER));

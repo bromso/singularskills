@@ -1,61 +1,44 @@
 ---
-title: Utility Skills
-description: Cross-phase project management utilities for risk, decisions, meetings, status, and capacity.
+title: Older Names
+description: Which document each older project management skill leads to now.
 kind: utility
 ---
 
 ## Purpose
 
-Utility skills work across all Scrum phases. They have no prerequisites and can be run anytime — for risk management, decision tracking, meeting facilitation, status reporting, or capacity planning.
+Each of these eighteen older skills made one document. [`/project-management-create`](/docs/project-management/create) now writes all of them from your project's files, and the older names lead there. You can go on typing them.
 
-## Skills
+Three of them, the sprint report, the flow review and the delivery forecast, need numbers from your sprints: a tracker export, the sprint and review files this pack wrote, or the figures you type. A forecast also needs dates for at least six weeks of finished work.
 
-### Risk Assessment
+## From Name to Document
 
-<Command>
-{"/project-management-risk-assessment <project>"}
-</Command>
+| You type | You get | Part of a phase |
+|----------|---------|-----------------|
+| `/project-management-risk-assessment` | RAID log | – |
+| `/project-management-decision-log` | Decision log | – |
+| `/project-management-capacity-planning` | Capacity plan | – |
+| `/project-management-meeting-facilitator` | Meeting agenda, or meeting minutes for a meeting that has been held | – |
+| `/project-management-status-report` | Status report | – |
+| `/project-management-stakeholder-map` | Stakeholder map, or RACI matrix | Initiate |
+| `/project-management-product-vision` | Product vision | Plan |
+| `/project-management-roadmap` | Release roadmap | Plan |
+| `/project-management-story-mapping` | User story map | Plan |
+| `/project-management-dependency-map` | Dependency map | Sprint |
+| `/project-management-blocker-resolution` | Escalation brief for one decision, or RAID log for all blockers | Sprint |
+| `/project-management-demo-prep` | Demo script | Review |
+| `/project-management-stakeholder-update` | Status report | Review |
+| `/project-management-release-notes` | Release notes | Review |
+| `/project-management-sprint-metrics` | Sprint report | Review |
+| `/project-management-process-improvement` | Flow review | Improve |
+| `/project-management-velocity-analysis` | Delivery forecast, or sprint report | Improve |
+| `/project-management-post-mortem` | Project post-mortem | Improve |
 
-Identifies project risks, assesses probability and impact, and defines mitigation strategies. Maintains a living risk register.
+## Inside a Workflow
 
-<Output>**Output:** Risk register, probability-impact matrix, mitigation plans → `.singularskills/project-management/<project>/risk-assessment.md`</Output>
+The skills that belong to a phase still do their part when you run the whole process with `/workflow project-management <project>`: they write their section in the phase's file, such as `01-plan.md`.
 
-### Decision Log
+Run on its own, such a skill leads to the document instead. To get the section without the workflow, name the file: "write the roadmap section in `01-plan.md`".
 
-<Command>
-{"/project-management-decision-log <project>"}
-</Command>
+## Files from Earlier Versions
 
-Records key project decisions with context, alternatives considered, rationale, and stakeholders involved. Provides an audit trail.
-
-<Output>**Output:** Decision record, alternatives analysis, rationale documentation → `.singularskills/project-management/<project>/decision-log.md`</Output>
-
-### Meeting Facilitator
-
-<Command>
-{"/project-management-meeting-facilitator <project>"}
-</Command>
-
-Structures and facilitates project meetings — generates agendas, time-boxes discussion topics, captures action items, and produces meeting notes.
-
-<Output>**Output:** Meeting agenda, facilitation guide, action items template → `.singularskills/project-management/<project>/meeting-facilitator.md`</Output>
-
-### Status Report
-
-<Command>
-{"/project-management-status-report <project>"}
-</Command>
-
-Generates a project status report with RAG indicators, milestone progress, risks, and upcoming activities. Tailored for different audiences.
-
-<Output>**Output:** Status report with RAG status, milestone tracking, risk summary → `.singularskills/project-management/<project>/status-report.md`</Output>
-
-### Capacity Planning
-
-<Command>
-{"/project-management-capacity-planning <project>"}
-</Command>
-
-Plans team capacity across sprints — accounts for availability, planned leave, skill distribution, and sustainable pace.
-
-<Output>**Output:** Capacity plan, availability matrix, sustainable pace recommendations → `.singularskills/project-management/<project>/capacity-planning.md`</Output>
+If your project has a `risk-assessment.md`, `decision-log.md`, `status-report.md` or `capacity-planning.md`, keep it. The next RAID log, decision log, status report or capacity plan carries over what still holds, with its numbers and dates. The same goes for a section in a phase's file, such as the roadmap in `01-plan.md`.

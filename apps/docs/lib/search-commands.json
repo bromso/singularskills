@@ -117,6 +117,8 @@
 	"/docs/overview/report": "/singular-report",
 	"/docs/overview/status": "/singular-status",
 	"/docs/overview/workflow": "/workflow <workflow> <project>",
+	"/docs/project-management/collect": "/project-management-collect <project> <files or folder>",
+	"/docs/project-management/create": "/project-management-create <project> [document…] [files…]",
 	"/docs/research/collect": "/research-collect <project> <files or folder>",
 	"/docs/research/create": "/research-create <project> [artefact…]",
 	"/docs/research/define": "/research-define <topic>",
