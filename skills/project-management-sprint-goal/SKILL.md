@@ -29,6 +29,7 @@ Check that `.singularskills/project-management/<project>/00-initiate.md` exists.
 1. **Read existing context:**
    - Read `.singularskills/project-management/<project>/00-initiate.md` for project vision and objectives
    - Read `.singularskills/project-management/<project>/01-plan.md` if it exists (for backlog, roadmap, and sprint planning artifacts)
+   - Read the product vision and roadmap in `.singularskills/project-management/<project>/artefacts/` if they are there; where one differs from `01-plan.md`, ask which holds
    - Read `.singularskills/project-management/<project>/02-sprint.md` if it exists (for previous sprint goals and outcomes)
 
 2. **Craft the sprint goal statement:**

@@ -17,7 +17,7 @@ Keeping risks, assumptions, issues and dependencies in one place, so that the we
 ## Sections
 
 1. **Look at these first:** at most five, with why now: happened, rose, without owner, past its review date, or not mentioned in the notes for a month.
-2. **Issues:** a table, *number*, *what is wrong*, *what it stops*, *owner*, *by when*. They exist, so they come first.
+2. **Issues:** a table, *number*, *what is wrong*, *what it stops*, *impact*, *owner*, *by when*. They exist, so they come first.
 3. **Risks:** a table, *number*, *risk*, *likelihood*, *impact*, *score*, *what we do*, *owner*, *review*, highest score first. Write each as "X may happen, so that Y".
 4. **Assumptions:** what is taken for granted, and how and when we will know.
 5. **Dependencies:** a table, *number*, *what we wait for*, *from whom*, *needed*, *promised*, *stops*.
@@ -29,7 +29,7 @@ Keeping risks, assumptions, issues and dependencies in one place, so that the we
 - Likelihood and impact run from 1 to 5; the score is one times the other. 15 or more is high, 8 to 14 medium. Where no source gives them, write `not scored` and suggest a value marked `(proposed)`.
 - What to do is one of: avoid, reduce, hand over, accept. For high ones also say what will show that it is happening.
 - High risks have one owner and a review date. Say so when they do not.
-- Something that has happened is an issue, no longer a risk.
+- A risk that has happened is an issue, no longer a risk. It keeps its number and its impact.
 
 ## Common mistakes
 

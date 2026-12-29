@@ -27,12 +27,12 @@ Answering "when will it be done?" with two dates and how sure each is, from how 
 ## Rules
 
 - **How to compute it.** Count the items finished and the items added in each whole week, Monday to Sunday, over the last 12 before the tracker's date. Then, 10,000 times: start with the open items, draw one of those weeks at random, take away what it finished, add what it added, and go on until nothing is left. Skip weeks that are closed, such as a holiday. Do it with a script saved in `evidence/scripts/`, with a fixed random seed, so that the same export gives the same dates.
-- **When to give no date,** and say why instead: fewer than 6 whole weeks of history; as much added as finished, or more; the later of the two dates is more than a year away; or the export has no date for when items were finished.
+- **When to give no date,** and say why instead: fewer than 6 whole weeks of history; as much added as finished, or more; the later of the two dates is more than a year away; the export has no date for when items were finished; or it has none for when they were created, and there are no two dated copies to count added work from.
 - Always both dates, never one alone. Never "will be done", and never "safe to promise": what to promise is the reader's decision.
 - No words such as percentile, Monte Carlo or throughput outside *What it rests on*.
 - It counts items, not points or hours, and nothing per person.
 - When the pace changed much inside the weeks, say so beside the answer, not at the end.
-- Dropped items are neither finished nor open.
+- Dropped items, such as duplicates, are neither finished, open nor added: leave them out of all three counts.
 
 ## Common mistakes
 

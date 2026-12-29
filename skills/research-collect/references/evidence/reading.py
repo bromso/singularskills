@@ -16,6 +16,11 @@ import xml.etree.ElementTree as ElementTree
 PLAIN = {".txt", ".md", ".csv", ".tsv", ".json", ".vtt", ".srt"}
 # Formats the agent opens itself: this script cannot check quotes from them.
 AGENT_READS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".html", ".htm"}
+# Documents this script cannot read, but which are worth a copy before they are overwritten.
+COPY_ONLY = {
+    ".doc", ".eml", ".ics", ".log", ".mpp", ".msg", ".odp", ".ods", ".odt", ".ppt", ".pptx",
+    ".rtf", ".xls", ".xlsb", ".xlsm", ".xml", ".yaml", ".yml",
+}
 
 
 class Unreadable(Exception):
@@ -67,7 +72,7 @@ def column(reference):
 
 
 def dates_in(archive):
-    """[(whether it is a date or time, whether it is only a time)] by cell style."""
+    """What each cell style shows: `date`, `clock`, `elapsed` (hours that go on past 24) or ``."""
     if "xl/styles.xml" not in archive.namelist():
         return []
     styles = ElementTree.fromstring(archive.read("xl/styles.xml"))
@@ -76,14 +81,22 @@ def dates_in(archive):
     for group in styles:
         for style in group if local(group) == "cellXfs" else ():
             number = int(style.get("numFmtId") or 0)
-            # What is left of a code are its letters: no quoted words, colours or escaped signs.
-            code = re.sub(r'"[^"]*"|\[[^\]]*\]|[\\_*].', "", codes.get(str(number), "")).lower()
-            is_date = 14 <= number <= 22 or 45 <= number <= 47 or bool(re.search("[yd]", code))
-            found.append((is_date, 18 <= number <= 21 or 45 <= number <= 47))
+            code = re.sub(r'"[^"]*"|[\\_*].', "", codes.get(str(number), "")).lower()
+            elapsed = number == 46 or re.search(r"\[(h+|m+|s+)\]", code)
+            # What is left are the code's letters, without colours and languages.
+            code = re.sub(r"\[[^\]]*\]", "", code)
+            if elapsed:
+                found.append("elapsed")
+            elif 14 <= number <= 17 or number == 22 or re.search("[yd]", code):
+                found.append("date")
+            elif 18 <= number <= 21 or number in (45, 47) or re.search("[hs]", code):
+                found.append("clock")
+            else:
+                found.append("")
     return found
 
 
-def as_date(value, from_1904, only_time):
+def as_date(value, from_1904, shows):
     """An Excel day number as `2026-12-18`, `2026-12-18 12:00` or `12:00`; else as it was."""
     try:
         seconds = round(float(value) * 86400)
@@ -95,6 +108,8 @@ def as_date(value, from_1904, only_time):
         date = start + datetime.timedelta(days=day)
     except (ValueError, OverflowError):
         return value
+    # A year or more in a cell that shows a clock is a whole date with its day left out.
+    only_time = shows == "elapsed" or (shows == "clock" and day < 366)
     hours = rest // 3600 + (day * 24 if only_time else 0)
     time = "%02d:%02d" % (hours, rest % 3600 // 60)
     if rest % 60:
@@ -154,9 +169,9 @@ def xlsx_text(archive):
                     value = all_text(cell)
                 elif value and cell.get("t", "n") == "n":
                     style = int(cell.get("s") or 0)
-                    is_date, only_time = styles[style] if style < len(styles) else (False, False)
-                    if is_date:
-                        value = as_date(value, from_1904, only_time)
+                    shows = styles[style] if style < len(styles) else ""
+                    if shows:
+                        value = as_date(value, from_1904, shows)
                 cells.append(value)
             lines.append("\t".join(cells))
     return "\n".join(lines)

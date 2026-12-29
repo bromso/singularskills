@@ -19,7 +19,7 @@ Giving the team and the product owner the facts of a sprint, or of two weeks, be
 ## Sections
 
 1. **In short:** did the sprint goal hold, and the one number that explains it.
-2. **The sum:** planned at the start + added - taken out = finished + left over, in items, and in points if the team uses them. Without an export from the start of the sprint, say that added work cannot be seen.
+2. **The sum:** planned at the start + added - taken out = finished + left over, in items, and in points if the team uses them, where changed estimates are a term of their own, with the items named. Without an export from the start of the sprint, say that added work cannot be seen.
 3. **Compared with before:** finished per sprint for the last five, as a table.
 4. **How long things took:** the middle value and the slowest seventh, in days from start to finish; how many items lacked dates.
 5. **Left over and reopened:** each with its reason, when a source gives one.

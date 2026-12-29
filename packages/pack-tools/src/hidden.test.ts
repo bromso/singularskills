@@ -90,7 +90,15 @@ beforeEach(() => {
 			" Otherwise continue here: a later phase runs on its own, behind its gate.",
 			" Otherwise, unless the user names the file `02-define.md`, do not continue here: outside a run another skill makes this document. Invoke the `finance-create` skill with the project first, then anything else typed, without flags; with no project typed, leave it out.",
 		);
-	write("skills/design-define-component/SKILL.md", member);
+	write(
+		"skills/design-define-component/SKILL.md",
+		member
+			.replace("; cross-domain workflows run it too.", ".")
+			.replace(
+				'`"project":"<project>"` and no later',
+				'`"project":"<project>"` and `"workflow":"design"`, and no later',
+			),
+	);
 	write(
 		"workflows/design.yml",
 		[
@@ -131,7 +139,10 @@ test("the 18 old project-management names stay visible and lead to a document", 
 		.map(({ name, content }) => ({ name, content, by: replacedBy(content) }))
 		.filter(({ name, by }) => name.startsWith("project-management-") && by !== undefined);
 	expect(leading.map(({ name, by }) => [name.slice("project-management-".length), by])).toEqual([
-		["blocker-resolution", "project-management-create escalation-brief"],
+		[
+			"blocker-resolution",
+			"project-management-create escalation-brief, project-management-create raid-log",
+		],
 		["capacity-planning", "project-management-create capacity-plan"],
 		["decision-log", "project-management-create decision-log"],
 		["demo-prep", "project-management-create demo-script"],
@@ -154,7 +165,10 @@ test("the 18 old project-management names stay visible and lead to a document", 
 		["stakeholder-update", "project-management-create status-report"],
 		["status-report", "project-management-create status-report"],
 		["story-mapping", "project-management-create story-map"],
-		["velocity-analysis", "project-management-create delivery-forecast"],
+		[
+			"velocity-analysis",
+			"project-management-create delivery-forecast, project-management-create sprint-report",
+		],
 	]);
 	for (const { name, content } of leading) {
 		expect(content, name).not.toContain("disable-model-invocation");
@@ -205,5 +219,38 @@ describe("a pack with a hidden member and a pointer", () => {
 		for (const name of ["design-define-component", "finance-ratios"]) {
 			expect(written).toContain(`adapters/gemini/commands/${name}.toml`);
 		}
+	});
+});
+
+describe("what the project-management commands must go on saying", () => {
+	const read = (file: string) =>
+		readFileSync(path.join(repoRoot, "skills", `project-management-${file}`), "utf-8");
+	test.each([
+		// A named file must not hide that another export was overwritten.
+		["create/SKILL.md", "every time, also when the user names others"],
+		// Pasted minutes count as a source, so the menu can offer the document.
+		["create/SKILL.md", "pastes material such as a transcript"],
+		// The files the older skills read are read here too.
+		["create/SKILL.md", "read the numbered files (`00-initiate.md` to `04-improve.md`)"],
+		["create/SKILL.md", "`decision-log.md` and `capacity-planning.md`"],
+		["collect/SKILL.md", "such as `02-sprint.md` or `03-review.md`, is a `tracker`"],
+		// A client's report is not what the steering group last heard.
+		["create/SKILL.md", "for the same readers, with a date after `sent:`"],
+		["create/SKILL.md", "\nreaders: <who it is for>\n"],
+		// Private also when a team's own template says nothing about it.
+		[
+			"create/SKILL.md",
+			"The stakeholder map and the escalation brief, also from a team's own template",
+		],
+		// Words the user typed are kept nowhere else.
+		["create/SKILL.md", "Add to that file when it exists; never replace it"],
+		["collect/SKILL.md", "Add to the file when it exists, never replace it"],
+		["collect/SKILL.md", "Write it, if it is missing, before `told/`, `sources.md`"],
+		["create/references/artefacts/delivery-forecast.md", "neither finished, open nor added"],
+		["create/references/artefacts/delivery-forecast.md", "none for when they were created"],
+		["create/references/artefacts/raid-log.md", "keeps its number and its impact"],
+		["create/references/artefacts/sprint-report.md", "changed estimates are a term of their own"],
+	])("%s: %s", (file, sentence) => {
+		expect(read(file)).toContain(sentence);
 	});
 });

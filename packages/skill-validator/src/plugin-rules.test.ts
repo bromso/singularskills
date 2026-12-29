@@ -197,6 +197,7 @@ describe("frontmatter-shape", () => {
 			first: true,
 			artifact: "01-empathize.md",
 			replacedBy: "development-plan",
+			runs: ["design"],
 		});
 		expect(
 			runAs(
@@ -1309,6 +1310,7 @@ describe("hidden skills", () => {
 				first: true,
 				artifact: "01-empathize.md",
 				replacedBy: "research-create personas",
+				runs: ["design"],
 			});
 			for (const hide of [true, false]) {
 				expect(check("design-empathize", text(leadsOn), { ...options, hide })).toEqual([]);

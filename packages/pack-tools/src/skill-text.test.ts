@@ -302,6 +302,29 @@ describe("fix-skill-text: the handoff paragraph", () => {
 		);
 	});
 
+	test("a member with a replacement knows only runs of the workflows that list it", () => {
+		const leading = { ...defineMember, replacedBy: "design-create personas" };
+		const alone = handoffParagraph({ ...leading, runs: ["design"] });
+		expect(alone).toContain(
+			'a `run-started` line with `"project":"<project>"` and `"workflow":"design"`, and no later `run-finished` line',
+		);
+		expect(alone).not.toContain("cross-domain workflows run it too");
+		const shared = handoffParagraph({ ...leading, runs: ["design", "build-feature"] });
+		expect(shared).toContain("cross-domain workflows run it too");
+		expect(shared).toContain('`"workflow":"design"` or `"workflow":"build-feature"`, and no later');
+		// A member that runs on its own goes on in any open run, as before.
+		expect(handoffParagraph({ ...defineMember, runs: ["design"] })).toBe(DESIGN_DEFINE_HANDOFF);
+	});
+
+	test("the workflows that list a member come from the workflow files, cross-domain ones too", () => {
+		const members = memberships(loadWorkflows(path.join(repoRoot, "workflows")));
+		expect(members.get("project-management-roadmap")?.runs).toEqual(["project-management"]);
+		expect([...(members.get("project-management-team-setup")?.runs ?? [])].sort()).toEqual([
+			"new-team",
+			"project-management",
+		]);
+	});
+
 	test("the ending comes from the skill's own replaced-by, and goes with it", () => {
 		const leading = define.content.replace(
 			/\n---\n/,
@@ -388,6 +411,7 @@ describe("fix-skill-text: the handoff paragraph", () => {
 				validatorHandoff({
 					artifact: m.phase.artifact,
 					replacedBy: i % 2 ? "a-create x, a-create y" : undefined,
+					runs: m.runs,
 					phase: m.phase.phase,
 					phaseTitle: m.phase.title,
 					workflowTitle: m.workflow.title,

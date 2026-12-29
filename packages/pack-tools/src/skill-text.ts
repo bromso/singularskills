@@ -32,6 +32,8 @@ export type Member = {
 	name: string;
 	/** The skill's `metadata.replaced-by`: what makes its document outside a run. */
 	replacedBy?: string;
+	/** The names of all workflows that list the skill, cross-domain ones too. */
+	runs?: string[];
 };
 
 /** Domain workflows only (no phase names a `folder`): skill name → its workflow and phase. */
@@ -40,7 +42,12 @@ export function memberships(workflows: Workflow[]): Map<string, Member> {
 	for (const workflow of workflows) {
 		if (workflow.phases.some((phase) => phase.folder !== undefined)) continue;
 		for (const phase of workflow.phases) {
-			for (const name of phase.skills) map.set(name, { workflow, phase, name });
+			for (const name of phase.skills) {
+				const runs = workflows
+					.filter((other) => other.phases.some(({ skills }) => skills.includes(name)))
+					.map((other) => other.name);
+				map.set(name, { workflow, phase, name, runs });
+			}
 		}
 	}
 	return map;
@@ -185,6 +192,20 @@ function leadOn(replacedBy: string, artifact?: string): string {
 }
 
 /**
+ * The open-run check for a member that hands over outside a run: only a run of a workflow that
+ * lists it (`runs`) is the conductor running it. MUST stay identical to `onlyRunsOf` in
+ * packages/skill-validator/src/plugin-rules.ts — an equality test in pack-tools enforces it.
+ */
+function onlyRunsOf(runs: string[], text: string): string {
+	const names = runs.map((name) => `\`"workflow":"${name}"\``).join(" or ");
+	const checked = text.replace(
+		'`"project":"<project>"` and no later',
+		() => `\`"project":"<project>"\` and ${names}, and no later`,
+	);
+	return runs.length > 1 ? checked : checked.replace("; cross-domain workflows run it too.", ".");
+}
+
+/**
  * The handoff paragraph (handoff spec §4): a member invoked outside an open run, or for a whole
  * process, hands off to the `workflow` conductor. Only the phase number and title and the
  * workflow title and name vary per member.
@@ -204,7 +225,8 @@ export function handoffParagraph(member: Member): string {
 			: ungated
 				? " Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact."
 				: " Otherwise continue here: a later phase runs on its own, behind its gate.";
-	return common + tail;
+	const { replacedBy, runs } = member;
+	return (replacedBy && runs ? onlyRunsOf(runs, common) : common) + tail;
 }
 
 const isHandoff = (line: string) => line.startsWith(HANDOFF_MARKER);

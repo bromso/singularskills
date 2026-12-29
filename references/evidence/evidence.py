@@ -27,6 +27,7 @@ REFERENCES = os.path.dirname(HERE)
 sys.dont_write_bytecode = True  # Leave no __pycache__ in the installed skill.
 sys.path.insert(0, HERE)
 from reading import (  # noqa: E402
+    COPY_ONLY,
     DATE_OR_TIME, EMAIL, PARTICLES, PHONE, QUOTE_MARKS, Unreadable,
     decode, forms, name_hit, quote_in, read_file, read_text, sha256, squeeze,
 )
@@ -592,13 +593,16 @@ def status_of(entry, kinds, have, units):
 # --- Commands --------------------------------------------------------------------------------
 
 
-def walk(root, paths):
+def walk(root, paths, links=False):
+    """The files in `paths`; with `links`, also the linked folders, which are not followed."""
     found = set()
     for path in paths:
         full = os.path.join(root, os.path.expanduser(path))
         if os.path.isdir(full):
             for folder, folders, names in os.walk(full):
                 folders[:] = [name for name in folders if not name.startswith(".")]
+                linked = [os.path.join(folder, name) for name in folders] if links else []
+                found.update(path for path in linked if os.path.islink(path))
                 found.update(os.path.join(folder, n) for n in names if not n.startswith("."))
         else:
             found.add(full)
@@ -662,7 +666,8 @@ def command_keep(options):
     today = str(datetime.date.today())
     number = max([int(COPY.match(name).group(2) or 1) for name in earlier if name.startswith(today)], default=0) + 1
     folder = today if number == 1 else "%s-%d" % (today, number)
-    for path in walk(options.root, options.paths):
+    ignore_in_git(evidence)
+    for path in walk(options.root, options.paths, links=True):
         if lies_in(path, evidence):
             continue
         name, state, digest, before = shown(options.root, path), "kept", NONE, NONE
@@ -677,7 +682,8 @@ def command_keep(options):
         except OSError:
             state = "unreadable"
         except Unreadable as error:
-            state = "kept" if error.agent_reads else "unreadable"
+            worth = error.agent_reads or os.path.splitext(path)[1].lower() in COPY_ONLY
+            state = "kept" if worth else "unreadable"
         if state == "kept":
             inside = os.path.splitdrive(name)[1].lstrip("/\\")
             held = [folder] + earlier
@@ -685,25 +691,34 @@ def command_keep(options):
             if before != NONE and sha256(os.path.join(copies, before, inside)) == digest:
                 state = "known"
             else:
-                keep_copy(path, evidence, os.path.join(copies, folder, inside))
+                try:
+                    keep_copy(path, os.path.join(copies, folder, inside))
+                except OSError as error:
+                    state = "unreadable"
+                    print("no copy of %s: %s" % (name, error.strerror or error), file=sys.stderr)
         print("\t".join([state, folder if state == "kept" else NONE, before, digest, name]))
     return 0
 
 
-def keep_copy(path, evidence, target):
-    """Copies `path` to `target`, after making sure that git ignores the evidence folder."""
-    os.makedirs(os.path.dirname(target), exist_ok=True)
+def ignore_in_git(evidence):
+    """Keeps the evidence folder out of git, unless the team has a rule of its own there."""
+    os.makedirs(evidence, exist_ok=True)
     ignore = os.path.join(evidence, ".gitignore")
     if not os.path.exists(ignore):
         with open(ignore, "w", encoding="utf-8") as handle:
             handle.write("*\n")
+
+
+def keep_copy(path, target):
+    """Copies `path` to `target`, which exists only once the copy is whole."""
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    part = target + ".part"
     try:
-        shutil.copyfile(path, target)
-    except OSError:
-        # Half a copy would be compared with next time.
-        if os.path.exists(target):
-            os.remove(target)
-        raise
+        shutil.copyfile(path, part)
+        os.replace(part, target)
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
 
 
 def command_text(options):

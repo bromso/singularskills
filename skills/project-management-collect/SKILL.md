@@ -31,7 +31,7 @@ The bundled script `evidence.py` in `references/evidence/` keeps the copies and 
 1. **Keep the files first, before you read any:** `evidence.py keep <project> <files or folder>`. It prints one line per file: its state, the folder of the new copy, the folder of the copy before it, the checksum and the path. An export that is overwritten next week is then still here. Never pass the project's own folder in `.singularskills/`.
    - `kept`: new, or changed since the copy before it. `–` in the third place means that there is none.
    - `known`: the same as the copy before it. Read it again only when you need it.
-   - `unreadable`: nothing was copied. Try your own reader; if that fails too, say what would help, such as a transcript of a recording.
+   - `unreadable`: nothing was copied, because it is a recording or damaged, because the copy failed, as the error then says, or because it is a linked folder, which is not followed: run `keep` on that by name if the user meant it. Try your own reader on a file; if that fails too, say what would help, such as a transcript. Name every file without a copy in your reply.
    - `private`: it belongs to another domain, such as sales or legal. Do not open it with your own reader either: tell the user, who may copy what can be shared to a file outside `.singularskills/`. Without the script, a file in another domain's folder is private when `references/evidence/private-domains.json` lists that domain.
    - `hidden`: it lies in a hidden folder outside the project, where programs keep sign-ins. Treat it the same way, and say that a file kept there can be copied into the project.
 
@@ -49,11 +49,11 @@ The bundled script `evidence.py` in `references/evidence/` keeps the copies and 
    | `budget`, `calendar`, `release` | money and hours; leave and holidays; what was shipped |
    | `told` | what the user says or pastes, when no other kind fits |
 
-   What the user says about the project, or pastes, is a source too: write it word for word to `evidence/told/<date>.md` and list that file, with the kind it is.
+   What the user says about the project, or pastes, is a source too: write it word for word to `evidence/told/<date>.md` and list that file, with the kind it is. Add to the file when it exists, never replace it: nothing else holds those words.
 
-   Files this pack wrote in the project's folder (`status-report.md`, `00-initiate.md`, `01-plan.md`, `risk-assessment.md`, `decision-log.md`) can be listed as well. Each is a draft until the user says that it was sent or approved: never call it `report` or `agreement` before that.
+   Files this pack wrote in the project's folder (`00-initiate.md` to `04-improve.md`, `status-report.md`, `risk-assessment.md`, `decision-log.md`, `capacity-planning.md`) can be listed as well, each by its own path. Each is a draft until the user says that it was sent or approved: never call it `report` or `agreement` before that. One that holds planned and finished work, such as `02-sprint.md` or `03-review.md`, is a `tracker`, and so are such figures when the user states them.
 
-3. **Read everything in full.** `evidence.py text <file>` prints the text of a Word or Excel file; open PDFs and images with your own reader. Tables: go over every row with a script, saved in `evidence/scripts/`, never by eye. Read the notes to the end: a date in doubt, or work marked done that does not work, is often said in passing.
+3. **Read everything in full.** `evidence.py text <file>` prints the text of a Word or Excel file; open PDFs, images and whatever else it cannot read with your own reader, and say so if that fails too. Tables: go over every row with a script, saved in `evidence/scripts/`, never by eye. Read the notes to the end: a date in doubt, or work marked done that does not work, is often said in passing.
 
 4. **Compare each file with the copy before it,** and the files with one another. The copy before is `evidence/copies/<folder>/<path>`, with the folder `keep` printed. In a table look for rows that are new, gone or changed in any column, for fields that were emptied, and for a planned or agreed date that was itself changed. When an earlier `report` is among the files, compare with what it said too.
 
@@ -61,7 +61,7 @@ The bundled script `evidence.py` in `references/evidence/` keeps the copies and 
 
 ### What is kept
 
-Everything lies in `.singularskills/project-management/<project>/evidence/`. The copies hold all that the files hold, names and money included, so the folder's `.gitignore` holds the single line `*`. The script writes it; without the script, write it yourself before anything else.
+Everything lies in `.singularskills/project-management/<project>/evidence/`. The copies hold all that the files hold, names and money included, so the folder's `.gitignore` holds the single line `*`. Write it, if it is missing, before `told/`, `sources.md` or anything else there; `keep` writes it too.
 
 ```
 evidence/

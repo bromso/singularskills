@@ -270,6 +270,8 @@ export type HandoffFields = {
 	/** The phase's artifact, and the member's `metadata.replaced-by`, when it has one. */
 	artifact?: string;
 	replacedBy?: string;
+	/** The names of all workflows that list the member, cross-domain ones too. */
+	runs?: string[];
 };
 
 /**
@@ -288,9 +290,25 @@ function leadOn(replacedBy: string, artifact?: string): string {
 	return ` Otherwise${unless} do not continue here: outside a run another skill makes this document. Invoke the \`${entries[0][0]}\` skill with the project first,${template} then anything else typed, without flags; with no project typed, leave it out.`;
 }
 
+/**
+ * The open-run check for a member that hands over outside a run: only a run of a workflow that
+ * lists it (`runs`) is the conductor running it. MUST stay identical to `onlyRunsOf` in
+ * packages/pack-tools/src/skill-text.ts — an equality test in pack-tools enforces it.
+ */
+function onlyRunsOf(runs: string[], text: string): string {
+	const names = runs.map((name) => `\`"workflow":"${name}"\``).join(" or ");
+	const checked = text.replace(
+		'`"project":"<project>"` and no later',
+		() => `\`"project":"<project>"\` and ${names}, and no later`,
+	);
+	return runs.length > 1 ? checked : checked.replace("; cross-domain workflows run it too.", ".");
+}
+
 /** The handoff paragraph for one member. */
 export function handoffParagraph(fields: HandoffFields): string {
-	const text = HANDOFF_PARAGRAPH.replace(
+	const { replacedBy, runs } = fields;
+	const paragraph = replacedBy && runs ? onlyRunsOf(runs, HANDOFF_PARAGRAPH) : HANDOFF_PARAGRAPH;
+	const text = paragraph.replace(
 		"<tail>",
 		fields.replacedBy
 			? leadOn(fields.replacedBy, fields.artifact)
@@ -583,6 +601,9 @@ function checkWorkflowHandoff(parsed: ParsedSkill, ctx: PackContext): Validation
 		ungated: phase !== workflow.phases[0] && phase.requires.length === 0,
 		artifact: phase.artifact,
 		replacedBy: replacedBy === undefined ? undefined : String(replacedBy),
+		runs: ctx.workflows
+			.filter((wf) => wf.phases.some(({ skills }) => skills.includes(parsed.name)))
+			.map((wf) => wf.name),
 	});
 	if (firstPrerequisiteLine(parsed.body) === expected) return [];
 	return [
