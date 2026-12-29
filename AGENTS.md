@@ -70,7 +70,7 @@ bun run check          # Biome (tabs, width 100)
 
 Inside `claude plugin eval` runs the sandbox denies reads of the plugin's own files: skills cannot open their `references/`, and the conductor uses the workflows block built into its SKILL.md instead of the workflow files, and starts members with the Skill tool when its member script cannot run. To be reported upstream; the conductor handoff acceptance record carries the issue link once filed.
 
-To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
+To regenerate after editing workflows, references or skill frontmatter, from `packages/pack-tools` (after `bun run build`): `bun run gen:gates`, `bun run gen:artefacts`, `bun run fix:skill-text`, `bun run gen:references`, `bun run gen:adapters`. For the docs site, from `apps/docs`: `bun run gen:data`.
 
 ## Stack
 
@@ -98,6 +98,7 @@ Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites wit
 - `git`: `private` when nothing the domain writes may be read by, or reported to, another domain; else `evidence`;
 - `kinds`: the kinds of source material its templates may ask for;
 - `groups`: the menu's groups in order, each with its heading in the docs;
+- `copies`: `true` when `evidence.py keep` may save dated copies of the user's files;
 - `units`: what `safer-from` may count (`participants`, `answers`, `kinds`), each as singular and plural.
 
 `gen:artefacts` checks these files and writes the private domains to `references/evidence/private-domains.json`. The evidence script refuses to read another private domain's folder, and any hidden file outside the project it runs in.

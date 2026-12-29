@@ -4,9 +4,34 @@ description: A five-phase Scrum framework process with 34 skills for agile proje
 kind: overview
 ---
 
-The Project Management plugin runs Scrum in five phases: initiate, plan, sprint, review and improve. Its commands use the short `/pm:` prefix. Each phase writes a numbered file to `.singularskills/project-management/<project>/`. Five utility skills cover risk, decisions, meetings, status reports and capacity.
+There are two ways into the Project Management domain. Which one fits depends on whether the project is already running.
 
-## The Five Phases
+| You have… | Start with | You get |
+|-----------|-----------|---------|
+| **A running project:** tracker exports, meeting notes, a plan, earlier reports | `/project-management-collect`, then `/project-management-create` | The documents you choose, written from your own files |
+| **A new project** and nothing written down yet | `/project-management-project-charter` | A Scrum process in five phases, from charter to retrospective |
+
+## You Have a Running Project
+
+```
+/project-management-collect checkout ~/projects/checkout/exports
+/project-management-create checkout status-report
+```
+
+1. **Collect** keeps a dated copy of every file, says what changed since last time, and where your files disagree.
+2. **Choose** from a menu of 19 documents, or just ask for one: "write the status report for the steering group".
+3. **Create** writes it. Changes that did not fit in the report are listed in the reply, so that you can decide.
+4. **Say "I sent it"** when a report has gone out. The next one compares with that one.
+
+See the [document gallery](/docs/project-management/gallery) for what can be made, and [Storage](/docs/project-management/storage) for what the copies hold.
+
+Your agent can miss a change, and it can't know what nobody wrote down. Read a report before you send it.
+
+## You Have a New Project
+
+The domain runs Scrum in five phases: initiate, plan, sprint, review and improve. Each phase writes a numbered file to `.singularskills/project-management/<project>/`. Start the whole process with `/workflow project-management <project>`, or run one skill at a time.
+
+### The Five Phases
 
 | Phase | Command Prefix | Purpose |
 |-------|---------------|---------|
@@ -16,7 +41,7 @@ The Project Management plugin runs Scrum in five phases: initiate, plan, sprint,
 | Review | `/project-management-sprint-review`, etc. | Review, demo, stakeholder updates, release notes, metrics |
 | Improve | `/project-management-retrospective`, etc. | Retros, process improvement, team health, velocity, post-mortems |
 
-## The Scrum Framework
+### The Scrum Framework
 
 The methodology follows iterative delivery cycles:
 
@@ -30,7 +55,7 @@ The methodology follows iterative delivery cycles:
 
 **Improve (Phase 4):** Adapt and optimize — run retrospectives, identify process improvements, check team health, analyze velocity, and conduct post-mortems.
 
-## Artifact Flow
+### Artifact Flow
 
 Each phase reads from previous phases and writes to `.singularskills/project-management/<project>/`:
 
@@ -43,15 +68,9 @@ Each phase reads from previous phases and writes to `.singularskills/project-man
   04-improve.md      ← Improve phase output
 ```
 
-## Utility Skills
+## Older Names
 
-Five utility skills work across all phases without prerequisites:
-
-- `/project-management-risk-assessment` — Identify and mitigate project risks
-- `/project-management-decision-log` — Record and track key decisions
-- `/project-management-meeting-facilitator` — Structure and facilitate meetings
-- `/project-management-create` — Write status reports and other documents from the project's files
-- `/project-management-capacity-planning` — Plan team capacity and allocation
+Eighteen older skills had a name of their own for a document that `/project-management-create` now writes, such as `/project-management-risk-assessment` and `/project-management-roadmap`. The names still work and lead there. See [Older names](/docs/project-management/utilities) for the list, and for what they do inside a workflow.
 
 ## Quality Gates
 
@@ -59,7 +78,7 @@ The skills enforce phase ordering:
 
 - **Gates**: each later phase's skill runs its `scripts/gate.sh` first and stops if a required earlier artifact (such as the Initiate artifact) is missing
 - You can bypass with `--skip-checks` when needed (logged as a `skipped` event in `.singularskills/log.jsonl`)
-- Utility skills have no prerequisites
+- Collect and create have no prerequisites
 
 ## Skills in this domain
 

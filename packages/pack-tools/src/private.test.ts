@@ -179,7 +179,9 @@ describe("check-private", () => {
 	};
 	const SKILL = "skills/design-ideate/SKILL.md";
 	const problem = (file: string, line: number, name: string) =>
-		`${file}:${line}: names the private folder "${name}"; let the user name the file instead`;
+		name === "*"
+			? `${file}:${line}: reads every folder under .singularskills/, private ones too; name the folders, or leave the private ones out`
+			: `${file}:${line}: names the private folder "${name}"; let the user name the file instead`;
 
 	test("the shipped pack is clean", () => {
 		expect(checkPrivate(repoRoot)).toEqual([]);

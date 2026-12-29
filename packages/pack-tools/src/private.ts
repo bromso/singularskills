@@ -143,9 +143,10 @@ export function checkPrivate(repoRoot: string, allowed = ALLOWED_PRIVATE_READS):
 					used.add(`${skill} ${name}`);
 					return false;
 				})
-				.map(
-					(name) =>
-						`${file}:${i + 1}: names the private folder "${name}"; let the user name the file instead`,
+				.map((name) =>
+					name === "*"
+						? `${file}:${i + 1}: reads every folder under .singularskills/, private ones too; name the folders, or leave the private ones out`
+						: `${file}:${i + 1}: names the private folder "${name}"; let the user name the file instead`,
 				);
 		});
 	});
