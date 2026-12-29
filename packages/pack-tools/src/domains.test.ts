@@ -26,6 +26,7 @@ describe("loadDomains", () => {
 		put("research", {
 			domain: "research",
 			git: "evidence",
+			copies: true,
 			kinds: ["interview"],
 			groups: { map: "Map how things fit" },
 			units: { answers: ["answer", "answers"] },
@@ -35,11 +36,12 @@ describe("loadDomains", () => {
 			{
 				domain: "research",
 				git: "evidence",
+				copies: true,
 				kinds: ["interview"],
 				groups: { map: "Map how things fit" },
 				units: { answers: ["answer", "answers"] },
 			},
-			{ domain: "sales", git: "private", kinds: [], groups: {}, units: {} },
+			{ domain: "sales", git: "private", copies: false, kinds: [], groups: {}, units: {} },
 		]);
 		expect(privateDomains(root)).toEqual(["sales"]);
 	});
@@ -59,6 +61,7 @@ describe("loadDomains", () => {
 		["kinds that are no list", { ...legal, kinds: "contract" }, /kinds is a list/],
 		["a unit nothing counts", { ...legal, units: { pages: ["page", "pages"] } }, /not "pages"/],
 		["a unit without plural", { ...legal, units: { answers: ["answer"] } }, /singular and plural/],
+		["copies in words", { ...legal, copies: "yes" }, /copies is true or false/],
 		["no object", "null", /not an object/],
 		["broken JSON", "{", /JSON/],
 	])("refuses %s, naming the file", (_name, content, message) => {

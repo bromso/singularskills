@@ -6,6 +6,8 @@ export type Domain = {
 	domain: string;
 	/** `private`: nothing it writes is read by, or reported to, another domain (AGENTS.md, "Domains"). */
 	git: "evidence" | "private";
+	/** Whether `evidence.py keep` keeps a dated copy of every file handed over. */
+	copies: boolean;
 	/** Source kinds a template may ask for. */
 	kinds: string[];
 	/** Menu groups in order, each with its docs heading. */
@@ -14,7 +16,7 @@ export type Domain = {
 	units: Record<string, [string, string]>;
 };
 
-const KEYS = ["domain", "git", "kinds", "groups", "units"];
+const KEYS = ["domain", "git", "copies", "kinds", "groups", "units"];
 /** What `evidence.py menu` can count; a domain names those it uses. */
 const COUNTED = ["participants", "answers", "kinds"];
 
@@ -26,7 +28,8 @@ function parseDomain(raw: Partial<Domain> | null, folder: string): Domain {
 	if (raw.git !== "evidence" && raw.git !== "private") {
 		throw new Error("git is evidence or private");
 	}
-	const { kinds = [], groups = {}, units = {} } = raw;
+	const { copies = false, kinds = [], groups = {}, units = {} } = raw;
+	if (typeof copies !== "boolean") throw new Error("copies is true or false");
 	if (!Array.isArray(kinds)) throw new Error("kinds is a list");
 	const word = [...kinds, ...Object.keys(groups)].find((name) => !/^[a-z][a-z-]*$/.test(name));
 	if (word) throw new Error(`"${word}" is not a lower-case word`);
@@ -34,7 +37,7 @@ function parseDomain(raw: Partial<Domain> | null, folder: string): Domain {
 	if (unit) throw new Error(`units takes only ${COUNTED.join(", ")}, not "${unit}"`);
 	const noPlural = Object.entries(units).find(([, names]) => names?.length !== 2);
 	if (noPlural) throw new Error(`units.${noPlural[0]} is its singular and plural`);
-	return { domain: folder, git: raw.git, kinds, groups, units };
+	return { domain: folder, git: raw.git, copies, kinds, groups, units };
 }
 
 /** Every domain with a `references/<domain>/domain.json`, by name; throws `<file>: <problem>`. */

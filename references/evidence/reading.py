@@ -2,9 +2,11 @@
 
 Shared by every script of the evidence engine; it knows no domain and no folder layout.
 """
+import datetime
 import hashlib
 import json
 import os
+import posixpath
 import re
 import unicodedata
 import zipfile
@@ -64,15 +66,79 @@ def column(reference):
     return number - 1
 
 
+def dates_in(archive):
+    """[(whether it is a date or time, whether it is only a time)] by cell style."""
+    if "xl/styles.xml" not in archive.namelist():
+        return []
+    styles = ElementTree.fromstring(archive.read("xl/styles.xml"))
+    codes = {n.get("numFmtId"): n.get("formatCode") or "" for n in styles.iter() if local(n) == "numFmt"}
+    found = []
+    for group in styles:
+        for style in group if local(group) == "cellXfs" else ():
+            number = int(style.get("numFmtId") or 0)
+            # What is left of a code are its letters: no quoted words, colours or escaped signs.
+            code = re.sub(r'"[^"]*"|\[[^\]]*\]|[\\_*].', "", codes.get(str(number), "")).lower()
+            is_date = 14 <= number <= 22 or 45 <= number <= 47 or bool(re.search("[yd]", code))
+            found.append((is_date, 18 <= number <= 21 or 45 <= number <= 47))
+    return found
+
+
+def as_date(value, from_1904, only_time):
+    """An Excel day number as `2026-12-18`, `2026-12-18 12:00` or `12:00`; else as it was."""
+    try:
+        seconds = round(float(value) * 86400)
+        if seconds < 0:
+            return value
+        day, rest = divmod(seconds, 86400)
+        # Excel's first day is 1, and it counts a 29 February 1900 that never was.
+        start = datetime.date(1904, 1, 1) if from_1904 else datetime.date(1899, 12, 30 if day >= 60 else 31)
+        date = start + datetime.timedelta(days=day)
+    except (ValueError, OverflowError):
+        return value
+    hours = rest // 3600 + (day * 24 if only_time else 0)
+    time = "%02d:%02d" % (hours, rest % 3600 // 60)
+    if rest % 60:
+        time += ":%02d" % (rest % 60)
+    if only_time:
+        return time
+    return "%s %s" % (date, time) if rest else str(date)
+
+
+def sheets_in(archive):
+    """([(name, file)] in the workbook's order, whether its days count from 1904)."""
+    names = archive.namelist()
+    files = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
+    files.sort(key=lambda name: int(re.search(r"\d+", name).group()))
+    if "xl/workbook.xml" not in names or "xl/_rels/workbook.xml.rels" not in names:
+        return [("", name) for name in files], False
+    targets = {
+        node.get("Id"): posixpath.normpath(posixpath.join("/xl", node.get("Target") or "")).lstrip("/")
+        for node in ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+    }
+    sheets, from_1904 = [], False
+    for node in ElementTree.fromstring(archive.read("xl/workbook.xml")).iter():
+        if local(node) == "workbookPr":
+            from_1904 = node.get("date1904") in ("1", "true")
+        elif local(node) == "sheet":
+            relation = next((v for k, v in node.attrib.items() if k.endswith("}id")), None)
+            if targets.get(relation) in files:
+                sheets.append((node.get("name") or "", targets[relation]))
+    listed = {name for _, name in sheets}
+    return sheets + [("", name) for name in files if name not in listed], from_1904
+
+
 def xlsx_text(archive):
     names = archive.namelist()
     shared = []
     if "xl/sharedStrings.xml" in names:
         table = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
         shared = [all_text(item) for item in table if local(item) == "si"]
-    sheets = [name for name in names if re.match(r"xl/worksheets/sheet\d+\.xml$", name)]
+    styles = dates_in(archive)
+    sheets, from_1904 = sheets_in(archive)
     lines = []
-    for name in sorted(sheets, key=lambda n: int(re.search(r"\d+", n).group())):
+    for title, name in sheets:
+        if title and len(sheets) > 1:
+            lines.append("# " + title)
         for row in ElementTree.fromstring(archive.read(name)).iter():
             if local(row) != "row":
                 continue
@@ -86,6 +152,11 @@ def xlsx_text(archive):
                     value = shared[int(value)]
                 elif cell.get("t") == "inlineStr":
                     value = all_text(cell)
+                elif value and cell.get("t", "n") == "n":
+                    style = int(cell.get("s") or 0)
+                    is_date, only_time = styles[style] if style < len(styles) else (False, False)
+                    if is_date:
+                        value = as_date(value, from_1904, only_time)
                 cells.append(value)
             lines.append("\t".join(cells))
     return "\n".join(lines)
