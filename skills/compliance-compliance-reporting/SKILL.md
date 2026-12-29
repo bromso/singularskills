@@ -38,10 +38,10 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `.singularskills/compliance/<project>/04-monitor.md` for monitoring and calendar data
 
 2. **Read the assessments the same way as the score does:**
-   - **Status words.** The assessments use Met, Partial, Gap, Not shown and N/A. In older files: compliant, operating effectively, implemented, conforming, in place = Met; partial, designed effectively, partially implemented, minor nonconformity, in place with remediation = Partial; non-compliant, gap, planned, not implemented, major nonconformity, not in place = Gap. A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.
-   - Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file (none, or one with frontmatter and no `## Open questions`), and the assessments whose official text was not opened or not looked up: a line under their title says so.
+   - **Status words.** The assessments use Met, Partial, Gap, Not shown and N/A. In older files: compliant, operating effectively, implemented, conforming, in place, in place with remediation, pass = Met; partial, designed effectively, partially implemented, minor nonconformity = Partial; non-compliant, gap, planned, not implemented, major nonconformity, not in place, fail = Gap; CSP managed = Met where the file names a current certification of the provider that covers it, else Partial. In an older file these words may rest on a policy or a claim alone: say so beside its result, and suggest assessing it again. A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.
+   - Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file (none, or one with frontmatter and no `## Open questions`), and the assessments whose official text was not opened, read only in part or not looked up: a line under their title says so.
    - `Not shown` is evidence that is missing: report its number beside the score, never as met and never as a proven fault. A duty that applies from a later date is left out of the score until then
-   - The customer-facing report claims nothing that rests on a `Not shown` row
+   - The customer-facing report claims nothing that rests on a `Not shown` row, or on an older file's word without a record that shows it
 
 3. **Executive summary report:**
    - Overall compliance score (weighted across all regulations)

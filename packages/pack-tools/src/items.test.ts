@@ -79,8 +79,31 @@ describe.each(["sh", "bash", "dash"].filter((shell) => spawnSync(shell, ["-c", "
 			expect(missing()).toEqual(says("no list", 1));
 			scope(LIST);
 			expect(missing()).toEqual(says("no list", 1));
-			scope(`${LIST} `, "**Not assessed now:** ccpa (next year)");
+			for (const left of ["", " none", " none (yet)", " -", " (next year)"]) {
+				scope(LIST, `**Not assessed now:**${left}`);
+				expect(missing(), left).toEqual(says("no list", 1));
+			}
+			scope("**Not assessed now:** ccpa (next year)");
 			expect(missing()).toEqual(says("no list", 1));
+		});
+		test("a list from which every framework was taken off is complete", () => {
+			for (const first of ["", " ", " none", "\r"]) {
+				scope(`${LIST}${first}`, "- **Not assessed now:** soc2 (auditor's report), gdpr (2027)");
+				expect(missing(), first).toEqual(says("complete", 0));
+			}
+		});
+		test("reads every list, so that a second one hides nothing", () => {
+			assessed("soc2", DONE);
+			scope(`${LIST} soc2`, `${LIST} soc2, gdpr`);
+			expect(missing()).toEqual(says("missing: gdpr", 1));
+			scope(LIST, "**Not assessed now:** ccpa (next year)", `${LIST} soc2, gdpr`);
+			expect(missing()).toEqual(says("missing: gdpr", 1));
+		});
+		test("reads files with Windows line ends", () => {
+			scope(`${LIST} soc2, gdpr\r`);
+			assessed("soc2", DONE.replaceAll("\n", "\r\n"));
+			assessed("gdpr", STARTED.replaceAll("\n", "\r\n"));
+			expect(missing()).toEqual(says("missing: gdpr (started)", 1));
 		});
 		test("refuses a name that is not a file name", () => {
 			scope(`${LIST} SOC 2, gdpr`);

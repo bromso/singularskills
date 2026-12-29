@@ -64,9 +64,10 @@ Synthesize findings across both assessments into a unified remediation plan.
 
 **Sample output snippet:**
 > **Gap Analysis (Cross-regulation):**
-> - 8 gaps affect both SOC 2 and GDPR simultaneously (access reviews, encryption documentation, vendor management, data classification)
-> - 6 gaps are SOC 2-specific (capacity planning, DR testing, change management documentation)
-> - 5 gaps are GDPR-specific (consent granularity, DPIA process, TIA completion, DPO appointment, cookie compliance)
+> - 4 gaps affect both SOC 2 and GDPR (access reviews, encryption documentation, vendor management, data classification)
+> - 9 gaps are SOC 2-specific (such as capacity planning and change management documentation)
+> - 3 gaps are GDPR-specific (the sub-processor list given to customers, the processor's record of processing, transfer assessments for sub-processors)
+> - 9 requirements only lack evidence (6 SOC 2, 3 GDPR), such as the restore test record
 >
 > **Control Mapping:**
 > - Access review process (SOC 2 CC6.1 + GDPR Art. 32) — single implementation satisfies both
@@ -75,7 +76,7 @@ Synthesize findings across both assessments into a unified remediation plan.
 >
 > **Implementation Plan:**
 > - **Month 1-2:** Policy gaps (8 policies), access review process, vendor assessment program
-> - **Month 3-4:** DPIA process, consent mechanism updates, DR testing program
+> - **Month 3-4:** Sub-processor list and notices, transfer assessments, restore test program
 > - **Month 5-6:** Evidence collection dry run, internal audit, pre-assessment readiness check
 
 ### Phase 3: Certify
@@ -91,15 +92,15 @@ Prepare for audits and track certification progress.
 
 **Sample output snippet:**
 > **Audit Readiness:**
-> - SOC 2 readiness: 92% — 2 remaining items (DR test scheduled for next month, one policy pending legal review)
-> - GDPR readiness: 88% — 3 remaining items (TIA for 2 sub-processors, cookie consent banner update, DPO formal appointment)
+> - SOC 2 readiness: 92% — 2 remaining items (restore test scheduled for next month, one policy pending legal review)
+> - GDPR readiness: 88% — 3 remaining items (TIA for 2 sub-processors, customer notice of the updated sub-processor list)
 > - Recommendation: proceed with SOC 2 Type I engagement now, begin observation period for Type II
 >
 > **Evidence Package:**
-> - 47 evidence artifacts organized across 5 SOC 2 TSC categories
+> - 47 evidence artifacts organized across 3 SOC 2 TSC categories
 > - 23 evidence artifacts mapped to GDPR articles
 > - 12 artifacts serve as shared evidence across both frameworks
-> - Gap: 3 artifacts pending (DR test results, updated vendor register, TIA documents)
+> - Gap: 3 artifacts pending (restore test results, updated vendor register, TIA documents)
 >
 > **Auditor Selection:**
 > - Criteria: Big Four or specialized firm with SaaS experience, dual SOC 2 + GDPR capability preferred

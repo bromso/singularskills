@@ -74,6 +74,65 @@ describe("the table of frameworks", () => {
 	});
 });
 
+describe("the table's words about the law", () => {
+	const row = (slug: string) => body.split("\n").find((line) => line.includes(`| \`${slug}\` |`));
+	test("HIPAA has the date to comply by, not only the effective date", () => {
+		expect(row("hipaa")).toContain(
+			"effective 19 January 2027, compliance required by 19 July 2027",
+		);
+	});
+	test("the US states named are not taken for all of them", () => {
+		expect(row("us-state-privacy")).toContain("the addresses are only some of them");
+		expect(row("us-state-privacy")).toContain(
+			"say which states apply, which do not and which were not assessed",
+		);
+	});
+	test("EN 301 549 V3.2.1 is not taken for the standard of the Accessibility Act", () => {
+		expect(row("eaa-en301549")).toContain(
+			"gives no presumption of conformity under the Accessibility Act",
+		);
+	});
+	test("the lower cap on fines for small mid-caps is in the note", () => {
+		const note = "skills/compliance-assess/references/frameworks/eu-ai-act.md";
+		expect(readFileSync(path.join(repoRoot, note), "utf8")).toContain("(Art 99(6a))");
+	});
+});
+
+test("an older name names the framework, also when a project has that name", () => {
+	at(
+		"When an older name such as `/compliance-gdpr` sent you here and no project was typed, its name is the framework, also when a folder has that name",
+	);
+});
+
+test("without a scope the next command is one that can run", () => {
+	expect(body.slice(at("## Output"))).toContain(
+		"with no `00-scope.md`, suggest `/compliance-regulatory-landscape <project>` first, because the gap analysis needs the scope",
+	);
+});
+
+test("gives what the older names promise besides the table", () => {
+	const extra = process().slice(process().indexOf("**Some frameworks need more than the table.**"));
+	for (const [slug, promise, words] of [
+		["iso27001", "Statement of Applicability", "draft Statement of Applicability"],
+		["soc2", "Type I and Type II", "Type I or Type II"],
+		["hitrust", "e1, i1 or r2", "e1, i1 or r2"],
+		["pci-dss", "scope reduction", "SAQ type, merchant level and ways to shrink the scope"],
+		["csa-star", "Level 1 and Level 2", "Level 1 or Level 2"],
+		["us-state-privacy", "cross-state matrix", "comparison matrix"],
+		["intl-privacy", "comparison matrix", "comparison matrix"],
+		["iso27701", "mapped to GDPR", "mapping to GDPR articles and CCPA sections"],
+		["ada-wcag", "lawsuit risk", "lawsuit risk"],
+		["eu-ai-act", "inventory AI systems", "risk tier"],
+		["fedramp", "impact level", "impact level"],
+	] as const) {
+		const pointer = readFileSync(path.join(repoRoot, `skills/compliance-${slug}/SKILL.md`), "utf8");
+		expect(pointer, slug).toContain(promise);
+		expect(extra, slug).toContain(`\`${slug}\``);
+		expect(extra, slug).toContain(words);
+	}
+	expect(extra).toContain("Where the files hold no decision, say so; never make one up.");
+});
+
 describe("the process", () => {
 	test.each([
 		"Leave a finished assessment alone unless the user names its framework.",
@@ -89,7 +148,18 @@ describe("the process", () => {
 		"A page that comes back empty or refused has not been opened.",
 		"> Official text not opened on <date>: this rests on <source and address>. Check dates, thresholds and the edition before use.",
 		"> Not looked up on <date>: check dates, thresholds and the edition before use.",
-		"A policy, a plan or a statement that it is done is never enough",
+		"| Met | A dated record, an export or a setting shows it, for the systems in scope and the period. A policy, a plan or a statement that it is done is never enough |",
+		"| Partial | A record shows it for some of the systems, the people or the period |",
+		"| Not shown | There is only a policy or a claim, or nothing at all |",
+		"When both Partial and Gap fit: Partial when the control worked where it was applied and only the rest is missing",
+		"Gap when a file shows that it failed where it was applied",
+		"Never merge two requirements into one row.",
+		"Where the note and the source differ, the source holds.",
+		"use the date by which the company must comply",
+		"> Official text read for <n> of <m> requirements; the rest rests on general knowledge.",
+		"When all are left out, the first line stays empty.",
+		"change the two lines that are there, or add them when there are none; never leave a second pair",
+		"take out its `## Open questions` section, so that it counts as started until you are done",
 		"the approved and current document is the record",
 		"A duty that applies from a later date is never N/A",
 		"with nobody to answer, leave `00-scope.md` as it is and say so",
@@ -163,12 +233,17 @@ describe("the skills around the assessments", () => {
 			"never offer approval, and never append `phase-approved`, until `missing` prints `complete`",
 			"run the member with that request, and it moves the name to `**Not assessed now:**` with the reason",
 			"Read that line out when you ask for approval",
+			"This also holds when the user says to approve the phase as it stands.",
 		]) {
 			expect(stop).toContain(sentence);
 		}
 		expect(conductor()).toContain(
 			"For a member that writes one file per item, do not offer to approve",
 		);
+		expect(conductor()).toContain(
+			"When it prints `no list`, run the member with `<project>` alone, to settle the list first",
+		);
+		expect(stop).toContain("On `no list`, settle the list first, as in step 3.");
 	});
 	test("the conductor passes the names of frameworks on to the member", () => {
 		expect(conductor()).toContain(
@@ -186,7 +261,7 @@ describe("the skills around the assessments", () => {
 			"except for `compliance` phase 1, which it gives as `N files, not approved`",
 		);
 		expect(text("skills/singular-report/SKILL.md")).toContain(
-			"written only when there is a list and every framework on it has a finished file; else partly written, with what is missing or *no list*",
+			"written only when there is a list and every framework on it has a finished file, or every framework was left out; else partly written, with what is missing or *no list*",
 		);
 	});
 	test.each(["gap-analysis", "compliance-score", "compliance-reporting"])(
@@ -195,12 +270,14 @@ describe("the skills around the assessments", () => {
 			const skill = text(`skills/compliance-${name}/SKILL.md`);
 			for (const sentence of [
 				"Met, Partial, Gap, Not shown and N/A",
-				"compliant, operating effectively, implemented, conforming, in place = Met",
-				"partial, designed effectively, partially implemented, minor nonconformity, in place with remediation = Partial",
-				"non-compliant, gap, planned, not implemented, major nonconformity, not in place = Gap",
+				"compliant, operating effectively, implemented, conforming, in place, in place with remediation, pass = Met",
+				"partial, designed effectively, partially implemented, minor nonconformity = Partial",
+				"non-compliant, gap, planned, not implemented, major nonconformity, not in place, fail = Gap",
+				"CSP managed = Met where the file names a current certification of the provider that covers it, else Partial",
+				"In an older file these words may rest on a policy or a claim alone: say so beside its result, and suggest assessing it again.",
 				"A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.",
 				"Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file",
-				"the assessments whose official text was not opened or not looked up",
+				"the assessments whose official text was not opened, read only in part or not looked up",
 			]) {
 				expect(skill).toContain(sentence);
 			}
@@ -214,6 +291,15 @@ describe("the skills around the assessments", () => {
 		expect(score).toContain(
 			"A duty marked *applies from* a later date is left out until that date",
 		);
+	});
+	test("customers are told nothing that rests on an older file's word alone", () => {
+		expect(text("skills/compliance-compliance-reporting/SKILL.md")).toContain(
+			"claims nothing that rests on a `Not shown` row, or on an older file's word without a record that shows it",
+		);
+	});
+	test("no skill promises a score where the command gives statuses", () => {
+		for (const name of ["ccpa-compliance", "gdpr-compliance", "soc2-prep"])
+			expect(text(`skills/legal-${name}/SKILL.md`), name).not.toMatch(/scored control-gap/);
 	});
 	test("the gap register asks for evidence instead of calling it a fault", () => {
 		expect(text("skills/compliance-gap-analysis/SKILL.md")).toContain(

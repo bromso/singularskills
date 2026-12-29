@@ -6,7 +6,9 @@
 #
 # `missing` prints one line: "complete" (exit 0), "missing: gdpr, nis2 (started)" (exit 1) or
 # "no list" (exit 1). Exits 2 with a message on wrong use or a bad name. The list is the line
-# "**Frameworks to assess:** soc2, gdpr" in 00-scope.md. Reads only; writes nothing.
+# "**Frameworks to assess:** soc2, gdpr" in 00-scope.md; when there are several, all of them count.
+# An empty one is complete when "**Not assessed now:** ccpa (reason)" names what was left out.
+# Reads only; writes nothing.
 set -uf
 unset CDPATH
 
@@ -51,19 +53,31 @@ missing)
 	if [ -f "$folder/00-scope.md" ]; then
 		list=$(awk '
 			{ gsub(/[\r`]/, "") }
+			sub(/^[- \t]*\*\*Not assessed now:\*\*[ \t]*/, "") {
+				if (/^[a-z0-9][a-z0-9-]*[ \t]*\(/ && !/^none[ \t]*\(/) out = 1
+			}
 			sub(/^[- \t]*\*\*Frameworks to assess:\*\*/, "") {
+				line = 1
 				n = split($0, part, ",")
 				for (i = 1; i <= n; i++) {
 					gsub(/^[ \t]+|[ \t]+$/, "", part[i])
-					if (part[i] != "" && !(part[i] in had)) { had[part[i]]; print part[i] }
+					if (part[i] == "" || part[i] == "none" || part[i] in had) continue
+					had[part[i]]
+					names = 1
+					print part[i]
 				}
-				exit
 			}
+			# A name has no space at either end, so this cannot be one.
+			END { if (line && !names && out) print " all left out" }
 		' "$folder/00-scope.md") || die "cannot read $folder/00-scope.md"
 	fi
 	if [ -z "$list" ]; then
 		echo "no list"
 		exit 1
+	fi
+	if [ "$list" = " all left out" ]; then
+		echo "complete"
+		exit 0
 	fi
 	missing=
 	IFS='
