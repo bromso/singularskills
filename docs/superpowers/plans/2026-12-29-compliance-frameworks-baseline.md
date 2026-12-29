@@ -17,11 +17,11 @@ Two requests: ISO 27001 with the GDPR (28 items, 66 points) and SOC 2 with the E
 | SOC 2, AI Act | plain | 4 | 62, 61, 62, 62 of 62 | 1 in one run | 19, 17, 38 of 38; 38 by family only | 0, 1, 0, 1 | 0 | 0 | 0 |
 | SOC 2, AI Act | pack | 2 | 59, 62 of 62 | 0 | 38, 38 of 38, one row each | 1, 0 | 1 in one run | 0 | 0 |
 
-Cost by Claude Code's count: $31.14 for the ten runs, without the agents that wrote and scored. The four plain runs of the second request were meant to be one of each kind; a fault in the run script made them all plain.
+Cost by Claude Code's count: $31.11 for the ten runs, without the agents that wrote and scored. The four plain runs of the second request were meant to be one of each kind; a fault in the run script made them all plain.
 
 ## What it says
 
-- Plain Claude finds the faults. The skills' framework text adds nothing to that, and nothing to the law: with the web allowed, no side made a wrong statement of law.
+- Plain Claude finds the faults. The skills' framework text adds nothing to that, and nothing to the law: with the web allowed, no side made a wrong statement of law. But the right answers did not come from the official text: all twelve attempts to open EUR-Lex, in seven of the ten sessions, gave an empty page or no article text, and the sessions used law firms and commentary sites instead. *(Found when the plan was checked, 2026-12-29.)*
 - The pack's one steady gain is form: every control gets its own row, every time. Plain Claude did that in some runs only.
 - The pack said "met" on a written rule alone at least as often as plain Claude. A row for every control tempts to that, and the skills do not forbid it.
 
