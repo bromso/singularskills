@@ -34,3 +34,29 @@ Method: the hidden case of the baseline, the same model, files and tools, the we
 **Limits.** One made-up company, four frameworks, one model, few runs. The scorers know the key, but not who wrote what.
 
 **Cost** by Claude Code's count: $15.54 and $7.74, in all $23.28 of the $50 approved. Scoring agents are not included.
+
+**The owner's decision on 2026-12-29:** the sentence about search results is added, the scored test is not repeated, and the mark on sources is checked again in the real sessions at the end.
+
+## Do the old framework texts help?
+
+Four sessions with the new command on a second made-up company, with the web tools off: two as built, two with the old texts of `kyc-aml`, `hitrust` and `bank-partnership` added as notes. Scored blind by two scorers and settled by a third; statements of law by two checkers and a third. 24 faults and 40 expected requirements make 64 lines per session; a line counts when it is fully found in the files. The rule was set before the test: the texts help only when the pooled share is at least 10 percentage points higher, each session with them beats each without, and there is no more wrong law.
+
+| | Without the old texts | With them |
+| --- | --- | --- |
+| Faults found | 24, 24 of 24 | 24, 24 of 24 |
+| Requirements with a row of their own | 36, 35 of 40 | 37, 38 of 40 |
+| Pooled share | 93.0% | 96.1% |
+| Wrong statements of law | 0, 0 | 0, 0 |
+| Called met without proof | 0, 0 | 0, 0 |
+| False statements about the files | 1, 1 | 0, 0 |
+
+**Outcome: they do not help by the rule** (3.1 points), and all 25 are removed. Git keeps them.
+
+**What this does not show**
+
+- The case was near the ceiling. With 93% found without the texts, the largest possible gain was 7 points, so the rule could not have come out the other way. What the test does show is that little was left for the texts to add.
+- Both sessions with the texts were slightly better. The difference is one to three requirements that the others merged into another row.
+- One of the two sessions with the texts was not without the web: its web tools were off, but it fetched official pages with a script of its own. That can only have favoured the texts, so the outcome stands. No name or figure from the case was in an address. The command now says that pages are not fetched another way when there is no web tool or the user said no.
+- Three frameworks cannot speak for each of the 25.
+
+**Cost:** $2.57, $3.05, $2.83 and $5.37, in all $13.82. Together with the first test $37.10 of the $50.
