@@ -92,7 +92,8 @@ Then ask one question: "Assess <framework> from your files now, without a scope,
    - A search or an address may hold the framework, its edition, an article, a country and a general kind of business or system. It never holds the name of the company, a person, a customer, a supplier, a product or a system, nor a figure, a finding or a quote from the files.
    - Where the source numbers its requirements, use its numbers and its count. Where it does not, as in most laws, list the articles that put a duty on the company in its role, one row per article, and say which chapters were left out and why. Settle the role first, such as controller or processor, provider or deployer, from what the company does, not only from what it says it is.
    - A standard that is sold is never quoted. Use the user's own copy when there is one, else the published list of contents: numbers, and your own short wording.
-   - A page that comes back empty or refused has not been opened. Try one other official address, then a secondary source. Say in the assessment which text you really read.
+   - A page that comes back empty or refused has not been opened. Try one other official address, then a secondary source.
+   - A long text comes back in parts, or as a summary. Keep a list of the articles or sections whose own content came back; a heading, or a part that does not reach them, does not count. Fetch the missing ones by a later part or a page of their own. Under *What was assessed*, name those you read and how (word for word, extract or summary): every other row rests on general knowledge, and the assessment says so, with their numbers.
    - When the official text was not opened, put this line under the title: `> Official text not opened on <date>: this rests on <source and address>. Check dates, thresholds and the edition before use.`
    - Without a web tool, or when the user says no to it, put this one there instead: `> Not looked up on <date>: check dates, thresholds and the edition before use.` Then give no date or edition as if you had looked it up.
    - Where the note and the source differ, the source holds. Say so.
@@ -107,7 +108,7 @@ Then ask one question: "Assess <framework> from your files now, without a scope,
    | Not shown | There is only a policy or a claim, or nothing at all |
    | N/A | It does not apply; give the reason |
 
-   - Where the requirement is the document itself, such as a policy that must exist, the approved and current document is the record.
+   - Where the requirement is the document itself and asks for nothing more, the approved and current document is the record. Most ask for more: that it is communicated, followed, reviewed or tested. Then the document alone leaves it Not shown.
    - A duty that only an event sets off, such as a breach notice, is Met when a dated register shows no such event in the period and the procedure is approved: write "no case in the period". Without the register it is Not shown.
    - A duty that applies from a later date is never N/A. Give the status the files show today and write "applies from <date>" in the row.
    - For Met, Partial and Gap, name the file, and the row or section in it.

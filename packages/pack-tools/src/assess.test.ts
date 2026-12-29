@@ -107,3 +107,18 @@ describe("the process", () => {
 		);
 	});
 });
+
+test("says which provisions it read, and takes a document as proof only of a document", () => {
+	const step4 = process().slice(
+		process().indexOf("4. **The requirements"),
+		process().indexOf("5. **One row"),
+	);
+	expect(step4).toContain("A long text comes back in parts, or as a summary.");
+	expect(step4).toContain("every other row rests on general knowledge, and the assessment says so");
+	const step5 = process().slice(
+		process().indexOf("5. **One row"),
+		process().indexOf("6. **Look across"),
+	);
+	expect(step5).toContain("and asks for nothing more");
+	expect(step5).toContain("the document alone leaves it Not shown");
+});
