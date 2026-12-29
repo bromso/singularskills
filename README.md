@@ -9,7 +9,7 @@
 [![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-Compatible-4285F4?logo=googlegemini&logoColor=white)](https://github.com/google-gemini/gemini-cli)
 [![Bun](https://img.shields.io/badge/Bun-1.3-fbf0df?logo=bun&logoColor=000)](https://bun.sh)
 
-One pack of agent skills for digital production work: **342 skills across 21 domains**, from design and research to legal, security and accounting. Each skill is a plain `SKILL.md` folder that any agent supporting the Agent Skills format can load.
+One pack of agent skills for digital production work: **343 skills across 21 domains**, from design and research to legal, security and accounting. Each skill is a plain `SKILL.md` folder that any agent supporting the Agent Skills format can load.
 
 What you get:
 
@@ -84,7 +84,7 @@ Then try a skill (the Claude Code and Gemini CLI command form; other agents pick
 | [Leadership](https://bromso.github.io/singularskills/docs/leadership) | Leadership Dev | 12 | Team building and management tools |
 | [Legal](https://bromso.github.io/singularskills/docs/legal) | Legal Lifecycle | 35 | Contracts, compliance, governance |
 | [Security](https://bromso.github.io/singularskills/docs/security) | NIST CSF 2.0 | 39 | Cybersecurity framework |
-| [Compliance](https://bromso.github.io/singularskills/docs/compliance) | GRC Lifecycle | 51 | 30+ regulatory frameworks |
+| [Compliance](https://bromso.github.io/singularskills/docs/compliance) | GRC Lifecycle | 52 | 30+ regulatory frameworks |
 | [Bookkeeping](https://bromso.github.io/singularskills/docs/bookkeeping) | Bookkeeping Cycle | 9 | Transaction recording and reporting |
 | [Accounting](https://bromso.github.io/singularskills/docs/accounting) | Accounting Cycle | 13 | Full 8-phase accounting cycle |
 | [Finance](https://bromso.github.io/singularskills/docs/finance) | FP&A | 11 | Financial planning and analysis |

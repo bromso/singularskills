@@ -1,0 +1,2 @@
+description = "Assess a company against any compliance framework from its own files, with a status for every requirement — SOC 2, ISO 27001, GDPR, HIPAA, PCI DSS, NIS2, DORA, the EU AI Act and other laws and standards. Use when the user asks how far they are from a framework, or wants to know what is missing before an audit. Not for finding out which frameworks apply; see /compliance-regulatory-landscape."
+prompt = "Use the compliance-assess skill with these arguments: {{args}}"

@@ -17,6 +17,7 @@ phases:
     requires: [00-scope.md]
     skills:
       - compliance-ada-wcag
+      - compliance-assess
       - compliance-bank-partnership
       - compliance-ccpa
       - compliance-csa-star
