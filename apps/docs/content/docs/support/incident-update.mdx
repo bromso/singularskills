@@ -24,14 +24,14 @@ None required. It reads the voice, policies and published promises when they exi
 
 <Steps>
 <Step>Stops and points to `/security-incident-communication` for a security incident</Step>
-<Step>Gathers the facts and marks every unknown</Step>
+<Step>Writes the first notice at once from what you have said, and asks for the rest in the same reply</Step>
 <Step>Sets the update cadence</Step>
-<Step>Drafts the first notice for status page, email and in-app banner</Step>
+<Step>Covers status page, email and in-app banner, and says plainly what is not known yet</Step>
 <Step>Drafts the update template, resolution notice and follow-up</Step>
 </Steps>
 
 ## Output
 
 <Output>
-Creates `.singularskills/support/<project>/incidents/<date>-<slug>.md` and shows the status-page notice in chat.
+Creates `.singularskills/support/<project>/incidents/<date>-<slug>-for-customers.md` with the notices alone, and the internal file `.singularskills/support/<project>/incidents/<date>-<slug>.md` with the facts, the unknowns and what must be confirmed. The status-page notice stands last in the reply, ready to post.
 </Output>

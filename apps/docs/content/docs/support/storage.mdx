@@ -13,19 +13,23 @@ All Support artifacts are stored in your project's `.singularskills/support/` di
   01-map.md              ← Channels and contact reasons
   02-taxonomy.md         ← Categories, tags, priorities
   03-knowledge.md        ← Help centre plan
-  04-macros.md           ← Voice, policies, saved replies
+  articles/              ← Finished help articles, one file each
+  04-macros.md           ← Voice, policies, when to use each reply
+  replies-to-load.md     ← The saved replies, ready for the help desk
   05-escalation.md       ← Tiers and handoffs
   06-service-levels.md   ← Targets and staffing
   07-health.md           ← Latest health review
-  qa/                    ← QA reviews, one file each
-  incidents/             ← Outage updates, one file each
+  07-health-<start>-to-<end>.md  ← Earlier reviews
+  private/               ← Accounts at risk, one file per period (git ignores it)
+  qa/                    ← QA reviews, one file each (git ignores them)
+  incidents/             ← Outage updates: an internal file and one for customers
 ```
 
 Scripts the skills write to compute volumes and metrics sit beside the artifacts in the same folder.
 
 ## File Naming Convention
 
-Phase artifacts use a numbered prefix (`01-` through `07-`) for each phase of the cycle. Re-running the Health phase replaces `07-health.md` after reading the previous one, and its Trend section compares the two periods. QA reviews and incident updates are named `<date>-<slug>.md`.
+Phase artifacts use a numbered prefix (`01-` through `07-`) for each phase of the cycle. Each Health review is kept: the previous one is moved to `07-health-<start>-to-<end>.md`, and the Trend section compares the two periods. QA reviews and incident files are named `<date>-<slug>.md`, and the notices for customers `<date>-<slug>-for-customers.md`.
 
 ## Accessing Artifacts
 
@@ -34,4 +38,4 @@ This folder is [private](/docs/overview/storage#private-folders): skills from ot
 1. List projects: check the directories under `.singularskills/support/`
 2. The support policy lives in the `## Policies` section of `04-macros.md`
 3. The priorities every other skill applies are in `02-taxonomy.md`
-4. Ticket exports stay wherever you keep them; artifacts never copy their personal data
+4. Ticket exports stay wherever you keep them; artifacts never copy their personal data, apart from what a report you ask for by company name must hold

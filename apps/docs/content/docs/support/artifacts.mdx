@@ -10,28 +10,44 @@ kind: overview
 |-------|------|-----------------|
 | Map | `01-map.md` | Channels and who answers them, journey moments, contact reasons with examples, current volumes, pain points |
 | Taxonomy | `02-taxonomy.md` | Two-level category tree, tags, P1–P4 priority tests, classification results on sample tickets |
-| Knowledge | `03-knowledge.md` | Help centre structure, ranked article backlog, article template, maintenance rule, three draft articles |
-| Responses | `04-macros.md` | Voice, the support policy (may offer, needs approval, never promised), saved replies with triggers and pre-send checks |
+| Knowledge | `03-knowledge.md` | Help centre structure, ranked article backlog, article template, maintenance rule, a table of the articles with their state, and drafts with a step still to check |
+| Responses | `04-macros.md` | Voice, the support policy (may offer, needs approval, never promised), and for each saved reply its trigger, placeholders and pre-send checks |
 | Escalation | `05-escalation.md` | Tiers, the priority × category trigger table, handoffs and what each must carry, customer updates, on-call cover |
 | Service levels | `06-service-levels.md` | Targets per priority and channel, clock rules, staffing estimate, published promises versus internal targets |
-| Health | `07-health.md` | Metrics, SLA attainment, volume drivers, at-risk accounts by `acct-` identifier, trend against the previous review |
+| Health | `07-health.md` | Open work, metrics, SLA attainment, volume drivers, how many accounts are at risk and why, trend against the previous review, how it was measured |
 
-A bypassed prerequisite (`--skip-checks`) is recorded as a `skipped` line in `.singularskills/log.jsonl`.
+No phase refuses for lack of an earlier file. It works from what you give it and lists what is missing.
+
+## Files for Customers
+
+These hold only what a customer may read. The internal files beside them open with "Internal. Do not send."
+
+| File | What It Contains |
+|------|-----------------|
+| `replies-to-load.md` | Each saved reply's name and text, ready for the help desk |
+| `articles/<slug>.md` | One finished help article; one with an open step stays in `03-knowledge.md` |
+| `incidents/<date>-<slug>-for-customers.md` | The first notice, update template, resolution notice and follow-up |
 
 ## Utility Artifacts
 
 | Skill | File | What It Contains |
 |-------|------|-----------------|
-| QA Review | `qa/<date>-<slug>.md` | Scores per dimension with evidence, two changes, strengths |
-| Incident Update | `incidents/<date>-<slug>.md` | Facts and unknowns, cadence, first notice, update template, resolution notice, follow-up |
+| QA Review | `qa/<date>-<slug>.md` | What the conversation shows, with evidence, two changes, strengths; no scores |
+| Incident Update | `incidents/<date>-<slug>.md` | Internal: facts and unknowns, cadence, what to confirm before each notice |
 
 `/support-reply` writes no file; its draft comes back in chat.
 
 ## Measurements and Personal Data
 
-Every number is labelled `computed`, `not measured` or `target`, and every computed number has its script beside it. Ticket quotes replace names, emails, phone numbers and account or order numbers with placeholders. At-risk accounts appear as `acct-` plus the first 8 hex digits of the SHA-256 of the account ID, so the same account has the same identifier in every review and you can map it back over your own export.
+Every number is labelled `computed`, `not measured` or `target`, and every computed number has its script beside it. Ticket quotes replace names, emails, phone numbers and account or order numbers with placeholders. A report has at most five quotes, and you are asked to read each one before you share it.
+
+Accounts at risk are listed in `private/at-risk-<start>-to-<end>.md` as `acct-` plus the first 8 hex digits of the SHA-256 of the account ID, so the same account has the same identifier in every review. The [Health page](/docs/support/health-review) says how to map one back.
+
+## What Git Keeps Out
+
+`private/` and `qa/` each get a `.gitignore`, so the accounts at risk and the conversation reviews are not committed. A file that was committed before stays tracked until the team removes it with `git rm --cached`, and git's history still holds it after that.
 
 ## Cross-Domain References
 
 - **QA reviews** and `/support-reply` read `04-macros.md` for the voice and policies.
-- Support artifacts are [private](/docs/overview/storage#private-folders), so no other domain reads them by itself. For `/marketing-churn-prevention`, describe the reasons behind the at-risk accounts in `07-health.md` in general terms.
+- Support artifacts are [private](/docs/overview/storage#private-folders), so no other domain reads them by itself. For `/marketing-churn-prevention`, describe the reasons behind the accounts at risk in general terms.

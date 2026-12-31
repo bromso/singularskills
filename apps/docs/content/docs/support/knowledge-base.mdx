@@ -1,13 +1,13 @@
 ---
 title: "Phase 3: Knowledge"
-description: Plan the help centre — structure, a ranked article backlog, a template and the top three articles.
+description: Plan the help centre — structure, a ranked article backlog, a template and the top articles — or write one article.
 command: "/support-knowledge-base <project>"
 kind: phase
 ---
 
 ## Purpose
 
-The Knowledge phase plans a help centre that lets customers answer their own questions, ranked by the contacts each article would prevent.
+The Knowledge phase plans a help centre that lets customers answer their own questions, ranked by how many contacts each question causes. It also writes single articles.
 
 ## Usage
 
@@ -18,17 +18,17 @@ The Knowledge phase plans a help centre that lets customers answer their own que
 
 ## Prerequisites
 
-Requires `.singularskills/support/<project>/02-taxonomy.md`. Use `--skip-checks` to bypass.
+None required. Reads `.singularskills/support/<project>/02-taxonomy.md` when it exists. You can also ask for one article: then only that article is written.
 
 ## What It Does
 
 <Steps>
 <Step>Reviews the current help centre</Step>
 <Step>Designs sections that follow the taxonomy in the customer's words</Step>
-<Step>Ranks an article backlog by deflectable volume</Step>
+<Step>Ranks an article backlog by how many contacts each question causes</Step>
 <Step>Writes the article template and the rule for turning tickets into articles</Step>
-<Step>Drafts the top three articles in full</Step>
-<Step>Writes the plan to `.singularskills/support/<project>/03-knowledge.md`</Step>
+<Step>Writes the top three articles, or the ones you ask for, in full</Step>
+<Step>Writes the plan to `.singularskills/support/<project>/03-knowledge.md`, and each finished article to `articles/<slug>.md`</Step>
 </Steps>
 
 ## Output
@@ -41,7 +41,10 @@ Creates `.singularskills/support/<project>/03-knowledge.md` containing:
 - Article backlog
 - Article template
 - Maintenance
-- Draft articles
+- Articles, each with its file and state: not ready, ready or published
+- Draft articles that still have a step to check
+
+A finished article gets a file of its own, `articles/<slug>.md`, with nothing internal in it. One with an open step is never passed off as ready.
 </Output>
 
 ## Next Phase

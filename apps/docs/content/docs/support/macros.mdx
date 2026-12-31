@@ -18,26 +18,26 @@ The Responses phase writes the saved replies (macros) for the most frequent cont
 
 ## Prerequisites
 
-Requires `.singularskills/support/<project>/02-taxonomy.md` and `03-knowledge.md`. Use `--skip-checks` to bypass.
+None required. Reads `.singularskills/support/<project>/02-taxonomy.md` and `03-knowledge.md` when they exist. Name the situations and it writes exactly those replies; the ones you already have stay as they are.
 
 ## What It Does
 
 <Steps>
-<Step>Follows the brand voice from `branding/<project>/03-verbal.md`, or confirms one</Step>
+<Step>Follows the brand voice from `branding/<project>/03-verbal.md`, or proposes one and says which</Step>
 <Step>Records the policy: may offer, needs approval, never promised</Step>
 <Step>Writes each macro with its trigger, placeholders, linked article and pre-send checks</Step>
 <Step>Applies the service-recovery checklist to every failure macro</Step>
-<Step>Writes the macros to `.singularskills/support/<project>/04-macros.md`</Step>
+<Step>Writes the replies to `.singularskills/support/<project>/replies-to-load.md`, ready for your help desk, and the policy and checks to `04-macros.md`</Step>
 </Steps>
 
 ## Output
 
 <Output>
-Creates `.singularskills/support/<project>/04-macros.md` containing:
+Creates `.singularskills/support/<project>/replies-to-load.md`, with each reply's name and text and nothing else, and the internal file `.singularskills/support/<project>/04-macros.md` containing:
 
 - Voice
 - Policies
-- Macros
+- Macros: when to use each reply, its placeholders, article and checks
 </Output>
 
 ## Next Phase

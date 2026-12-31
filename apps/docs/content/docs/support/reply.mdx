@@ -26,12 +26,12 @@ None required. It reads the taxonomy, macros and policies, knowledge base, escal
 <Step>Flags a possible security incident and routes it to `/security-incident-response`</Step>
 <Step>Classifies the ticket by category and priority</Step>
 <Step>Decides whether to escalate</Step>
-<Step>Finds the policy line for what the customer asks, or asks once; with none, promises nothing</Step>
+<Step>Finds the policy line for what the customer asks; with none, the draft promises nothing and you get the question beside it</Step>
 <Step>Drafts the reply in the brand's voice, without repeating the customer's personal details</Step>
 </Steps>
 
 ## Output
 
 <Output>
-Returns the classification, the escalation call, the policy line relied on and the draft reply in chat. Writes no file.
+Two parts in chat: **For you**, with the classification, the escalation call, the policy line and what to check, and then **To send**, the draft alone. When a policy line says no, the draft says so and gives the reason. Writes no file.
 </Output>
