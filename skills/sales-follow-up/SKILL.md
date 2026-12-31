@@ -25,6 +25,8 @@ The call notes, pasted or as a file. When `$ARGUMENTS` or the request names a de
 
 **It never misleads the buyer about where they stand.** What the seller's side has not settled is called not agreed yet: the seller will come back on it, with a date only if the user gave one, and not why. If the seller has already said yes to it, the text says that this yes is not final. A no is said plainly when the buyer has heard it or the user says that it is the answer; otherwise tell the user that the buyer is owed that no. What the product does not do is said plainly when the buyer asked for it or said that they need it.
 
+**The newest statement counts.** Before you use a number, a date, a person or a scope, look for it in every source you have, also in what is said in passing in a call or a mail. Where sources differ, the buyer's newest statement counts for their side, and the user's newest for the seller's. Use it without asking about it again, and say in your reply which older one it replaces.
+
 1. **What you heard:** the buyer's situation and pains, in their words from the notes, so they can correct anything wrong.
 
 2. **What was agreed:** decisions, what each side promised, with dates, and who does what; and each question of the buyer's that is still open, as something the seller will come back on.
@@ -41,7 +43,7 @@ The call notes, pasted or as a file. When `$ARGUMENTS` or the request names a de
 
 In chat, in two parts:
 
-1. **For you**, first: what needs approval and who approves, unclear commitments, missing dates, what the seller must do and by when, what was left out of the mail on purpose, and anything else you have to tell the user. Leave out what is empty.
+1. **For you**, first: what needs approval and who approves, what was already refused and by whom, unclear commitments, missing dates, what the seller must do and by when, what was left out of the mail on purpose, and anything else you have to tell the user. Leave out what is empty.
 2. **To send**, last: the mail alone, with nothing after it.
 
 This skill writes no file unless the user asks for one. Then only the mail goes in it: in the file the user names, or else in `.singularskills/sales/<deal>/mail-for-buyer-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on). To bring the deal's record up to date from the same notes, offer `/sales-discovery`, under **For you**.

@@ -38,6 +38,8 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
 
 **It never misleads the buyer about where they stand.** What the seller's side has not settled is called not agreed yet: the seller will come back on it, with a date only if the user gave one, and not why. If the seller has already said yes to it, the text says that this yes is not final. A no is said plainly when the buyer has heard it or the user says that it is the answer; otherwise tell the user that the buyer is owed that no. What the product does not do is said plainly when the buyer asked for it or said that they need it.
 
+**The newest statement counts.** Before you use a number, a date, a person or a scope, look for it in every source you have, also in what is said in passing in a call or a mail. Where sources differ, the buyer's newest statement counts for their side, and the user's newest for the seller's. Use it without asking about it again, and say in your reply which older one it replaces.
+
 1. **Get the pricing policy:** list prices, the discount the seller may give without approval, who approves more, and standard terms. Ask once if not given; read the seller's own marketing project in `.singularskills/marketing/*/` (marketing projects are named after the seller's product or company, not the buyer: with exactly one folder there, use it; with several, ask once which is the seller's) for pricing work when it exists. Never invent a price.
 
 2. **Open with the buyer's situation,** in their words, so the buyer recognises their problem. Quote the buyer without naming who said it.
@@ -57,10 +59,10 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
    - Where a fact is missing, leave the sentence out and list the gap in the internal file. If the buyer asked about it, say that the seller will come back on it. If the gap makes the proposal unfit to send (no price, no scope), say so in your reply.
 
 9. **Write the artifact** to `.singularskills/sales/<project>/04-proposal.md`, the internal file, with the options and their price against the policy, the assumptions, the next steps and the approvals. If it already exists, first move it to `04-proposal-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Its first line under the frontmatter is "Internal. Do not send; send `proposal-for-buyer.md`." Its sections:
-   - **Options:** a table with each option, what it includes, its price, and its position against the policy;
+   - **Options:** a table with each option, what it includes, its price with the quantity behind each price (the source and its date), and its position against the policy;
    - **Assumptions**, with the source of each and what is still a guess;
    - **Next steps**, with dates and an owner on each side;
-   - **For approval:** anything beyond policy, who approves, and what the buyer asked for;
+   - **For approval:** anything beyond policy, who approves, and what the buyer asked for. A request the seller's side has already refused is shown as refused, with who said so, not as waiting.
    - **Terms to confirm with legal:** each term, and what is unclear. The buyer's file states only terms the policy or legal has settled.
 
 10. **Read the buyer's file once more as the buyer would,** and remove anything internal that slipped in. The prices and next steps are the same in both files.
@@ -69,7 +71,7 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
 
 The proposal to send, `.singularskills/sales/<project>/proposal-for-buyer.md`, and the internal file, `.singularskills/sales/<project>/04-proposal.md`. Say which one to send and that the other stays inside. Present a summary to the user highlighting:
 - The options and their prices
-- Anything marked for approval, and who approves; terms still to confirm with legal
+- **What must be settled before it goes out:** each approval, open question of the buyer's, term for legal and missing document, with who alone can settle it or what must be supplied
 - The next steps proposed to the buyer
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"sales-proposal","workflow":"sales","phase":4,"project":"<project>","event":"finished","artifact":"04-proposal.md","note":""}`.

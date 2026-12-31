@@ -49,7 +49,7 @@ Read `.singularskills/sales/<project>/01-qualify.md`, when it exists, for the qu
 
 7. **The buying committee:** each person mentioned, their role, what they care about, their stance, and **identified** or **engaged**. Name contacts only as the user supplied them, with their role; no personal details beyond what the deal needs. What a person asked not to pass on, or a judgement or complaint about a colleague, is marked **in confidence**, in as few words as the deal needs; roles, tasks and dates are not.
 
-8. **Promises:** a table with what was promised, which side and who, by when, its state (`open`, `kept`, `overdue` or `dropped`) and where it was said. A promise that nobody mentions again stays `open`, or `overdue` once its date has passed; it is never removed.
+8. **Promises:** a table with what was promised, which side and who, by when, its state (`open`, `kept`, `overdue` or `dropped`) and where it was said. A promise that nobody mentions again stays `open`, or `overdue` once its date has passed; it is never removed. A request the seller's side has already refused is shown as refused, with who said so, not as waiting.
 
 9. **Gaps for the next call:** each question the buyer asked that has no answer, since when, and who must answer; then the MEDDPICC elements still unknown, as open questions to ask, one at a time, following up on the buyer's words, as `references/qualification.md` describes.
 

@@ -29,6 +29,9 @@ const BUYER = [
 const ONE_DEAL =
 	"**One deal at a time.** Every fact about a customer that you use is about this buyer. The seller's own price list, policy, product material, guides and customer profile may be used, without the names or facts of the customers behind them. Leave out what comes from another deal's folder, from a file about another customer or from this conversation about another deal; when the user gave you such a file, say so in the part of your reply that is for the user. Name a reference customer only when the user says that it may be named.";
 
+const NEWEST =
+	"**The newest statement counts.** Before you use a number, a date, a person or a scope, look for it in every source you have, also in what is said in passing in a call or a mail. Where sources differ, the buyer's newest statement counts for their side, and the user's newest for the seller's. Use it without asking about it again, and say in your reply which older one it replaces.";
+
 const keep = (name: string): string =>
 	`first move it to \`${name}-<date>.md\` (today's date as \`YYYY-MM-DD\`; if that name is taken, add \`-2\`, \`-3\` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it.`;
 
@@ -203,5 +206,26 @@ describe("the two neighbours that meet a deal", () => {
 		expect(text).toContain("`.singularskills/legal/<project>/redlines-to-send.md`");
 		expect(text).toContain(keep("redlines-to-send"));
 		expect(text).toMatch(/redlines-to-send\.md`[^\n]*never[^\n]*compromise[^\n]*walk-away/);
+	});
+});
+
+describe("an outdated fact does not reach the buyer", () => {
+	test("the four skills that build on earlier facts take the newest statement", () => {
+		expect(skillsWith(NEWEST)).toEqual([
+			"sales-close-plan",
+			"sales-follow-up",
+			"sales-proposal",
+			"sales-solution",
+		]);
+	});
+	test("each price says where its quantity comes from", () => {
+		expect(body("sales-proposal")).toContain("the quantity behind each price");
+	});
+	test("what must be settled before the proposal goes out names who can settle it", () => {
+		expect(body("sales-proposal")).toContain("What must be settled before it goes out");
+	});
+	test("a request that was refused inside is not shown as waiting", () => {
+		for (const skill of ["sales-discovery", "sales-follow-up", "sales-proposal"])
+			expect(body(skill)).toContain("already refused");
 	});
 });

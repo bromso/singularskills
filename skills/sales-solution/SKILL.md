@@ -38,6 +38,8 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
 
 **It never misleads the buyer about where they stand.** What the seller's side has not settled is called not agreed yet: the seller will come back on it, with a date only if the user gave one, and not why. If the seller has already said yes to it, the text says that this yes is not final. A no is said plainly when the buyer has heard it or the user says that it is the answer; otherwise tell the user that the buyer is owed that no. What the product does not do is said plainly when the buyer asked for it or said that they need it.
 
+**The newest statement counts.** Before you use a number, a date, a person or a scope, look for it in every source you have, also in what is said in passing in a call or a mail. Where sources differ, the buyer's newest statement counts for their side, and the user's newest for the seller's. Use it without asking about it again, and say in your reply which older one it replaces.
+
 1. **Map pains to capabilities:** for each pain the buyer named, what in the product addresses it, and how well (fully, partly, not at all).
 
 2. **Build the value case** from the metrics the buyer gave: the saving or return, computed with a script written to `.singularskills/sales/<project>/` and included beside the result, with every input and its source, and a range where an input is uncertain. Scripts read the user's files where they keep them and write results under `.singularskills/`; contact details (emails, phone numbers) never go into any file there. Without the buyer's numbers, a figure is an **illustration** and says so; never present it as the buyer's result.
