@@ -286,7 +286,7 @@ Sixteen pull requests, each mergeable alone.
 | 3 | **Project management** | The first refreshed record: import, what changed, forecast, 10 first and 9 converted templates |
 | 4 | **Compliance frameworks** | `/compliance-assess` with one data file per framework instead of 29 skills. SOC 2, ISO 27001, GDPR and the EU AI Act written properly first; the rest moved **unchecked and marked so** (question 6). **Changed on 2026-12-29:** no file per framework; the command looks the current text up, and 12 short notes hold the facts checked at the source |
 | 5 | **Sales** | Buyer and seller sides kept apart, promises, clean documents with a basis file. **Narrowed 2026-12-31** after the [baseline](../plans/2026-12-31-sales-baseline.md): today's 12 skills are improved in place, with no `collect`, `create` or record of its own; see the [plan](../plans/2026-12-31-sales-skills.md) |
-| 6 | **Support** | One computed snapshot per period, computed values |
+| 6 | **Support** | One computed snapshot per period, computed values. **Narrowed 2026-12-31** after the [baseline](../plans/2026-12-31-support-baseline.md): today's 10 skills are corrected in place, with no `collect`, `create` or script for the figures; see the [plan](../plans/2026-12-31-support-skills.md) |
 | 7 | **Marketing** | Permission on quotes, slides and web pages as material, research findings cited |
 | 8 | **Security** | A findings register that knows new, fixed, overdue and returned |
 | 9 | **Domains without new commands** | Branding reads the client's files; ops gets one script; development cites code and can write a decision record; coaching quotes passages |
