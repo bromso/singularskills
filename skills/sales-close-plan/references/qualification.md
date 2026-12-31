@@ -48,4 +48,4 @@ Deals stall after the proposal when nobody agreed the steps to signature. A **mu
 
 ## Honest selling
 
-No false urgency, no fake scarcity, no misrepresenting the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated. Anything beyond policy is marked **for approval**, with who approves.
+No false urgency, no fake scarcity, no misrepresenting the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated. Anything beyond policy is marked **for approval**, with who approves, in the internal file or in the part for the user, never in text for the buyer.

@@ -18,7 +18,7 @@ The Solution phase shows why the deal is worth it to the buyer, computing value 
 
 ## Prerequisites
 
-Requires `.singularskills/sales/<deal>/02-discovery.md`. Use `--skip-checks` to bypass.
+None. Reads `.singularskills/sales/<deal>/02-discovery.md` when it exists; otherwise it works from the notes, mails or documents you give it and lists what is missing.
 
 ## What It Does
 
@@ -38,6 +38,8 @@ Creates `.singularskills/sales/<deal>/03-solution.md` containing:
 - Value case
 - Proof plan
 - Fit gaps
+
+This file stays inside. When you want something to send, it also writes `value-case-for-buyer.md`: the buyer's figures, the sum in plain words, and any limit of the product that changes the result.
 </Output>
 
 ## Next Phase

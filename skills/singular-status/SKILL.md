@@ -33,7 +33,7 @@ Show their projects by phase and date only. From their files read the frontmatte
 4. **Match projects to workflows.** A project belongs to a workflow when the log has lines for that `{workflow, project}`, or when its folder holds artifacts named in that workflow's phases for that folder. A domain folder usually matches its domain workflow; a project that appears in a cross-domain workflow's log is shown under that workflow too.
 
 5. **Give each phase a state:**
-   - **approved** — the log has a `phase-approved` line for `{workflow, project, phase}`;
+   - **approved** — the log has a `phase-approved` line for `{workflow, project, phase}`; when the phase has an `artifact` and that file is missing, show **approved, nothing written**;
    - **written** — the artifact exists and is non-empty (a folder artifact: has at least one file), but no approval is logged;
    - `compliance` phase 1: give `N files, not approved`, never *written*, and keep it in the list that awaits review: one file per framework, and this skill does not check whether all are there. The `workflow` skill does;
    - **missing** — neither. An approval-only phase (no `artifact`) is approved or missing.

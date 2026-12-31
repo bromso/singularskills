@@ -1,13 +1,13 @@
 ---
 title: "Phase 2: Discovery"
-description: Write up a held discovery call from notes or a transcript — only what the buyer said.
+description: Bring the deal's record up to date after every call or mail — only what the buyer said.
 command: "/sales-discovery <deal>"
 kind: phase
 ---
 
 ## Purpose
 
-The Discovery phase records what the buyer actually said. With no notes or transcript it writes nothing and points to `/sales-call-prep`, so later phases never rest on a call that has not happened.
+The Discovery phase keeps one record per deal. Run it after every call or mail: it records what the buyer actually said, what changed since last time, and what each side promised. With no notes, transcript or mail it writes nothing and points to `/sales-call-prep`, so later phases never rest on a call that has not happened.
 
 ## Usage
 
@@ -18,7 +18,7 @@ The Discovery phase records what the buyer actually said. With no notes or trans
 
 ## Prerequisites
 
-Requires `.singularskills/sales/<deal>/01-qualify.md`. Use `--skip-checks` to bypass.
+None. Reads `.singularskills/sales/<deal>/01-qualify.md` when it exists.
 
 ## What It Does
 
@@ -27,8 +27,11 @@ Requires `.singularskills/sales/<deal>/01-qualify.md`. Use `--skip-checks` to by
 <Step>Records the metrics the buyer gave</Step>
 <Step>Writes the decision criteria and process as stated</Step>
 <Step>Maps the buying committee</Step>
-<Step>Lists the gaps for the next call</Step>
-<Step>Adds later calls to the same file, keeping the previous version by date</Step>
+<Step>Compares each statement with the earlier picture, and keeps the old one under What changed</Step>
+<Step>Lists each promise on both sides as open, kept, overdue or dropped</Step>
+<Step>Marks what was said in confidence</Step>
+<Step>Lists the buyer's unanswered questions and the gaps for the next call</Step>
+<Step>Keeps the previous version by date</Step>
 </Steps>
 
 ## Output
@@ -36,6 +39,8 @@ Requires `.singularskills/sales/<deal>/01-qualify.md`. Use `--skip-checks` to by
 <Output>
 Creates `.singularskills/sales/<deal>/02-discovery.md` containing:
 
+- What changed
+- Promises
 - Calls
 - Pains
 - Metrics

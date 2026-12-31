@@ -4,16 +4,18 @@ description: A six-phase cycle for each deal, from qualifying it to learning why
 kind: overview
 ---
 
-The Sales domain works one deal at a time: qualify, discovery, solution, proposal, close plan and review. Each phase writes a numbered file to `.singularskills/sales/<deal>/` with the decisions made and the questions still open. Six utilities define the ideal customer profile, prepare a call, draft a follow-up, answer one objection, review the pipeline, and find why many deals were won or lost.
+The Sales domain works one deal at a time: qualify, discovery, solution, proposal, close plan and review. Each phase writes a numbered file to `.singularskills/sales/<deal>/` with the decisions made and the questions still open. The order is a guide, not a lock: ask for a proposal, a value case or a close plan at any time, from your notes, and the skill lists what is still missing. Six utilities define the ideal customer profile, prepare a call, draft a follow-up, answer one objection, review the pipeline, and find why many deals were won or lost.
 
-Every buyer fact is labelled **known** (with its source), **assumed** or **unknown**, and every person **identified** or **engaged**. Numbers are `computed` from the buyer's or your own figures, or labelled an `illustration`. No draft uses false urgency, fake scarcity or misrepresentation, and nothing beyond your stated policy is offered: it is marked **for approval**.
+Every buyer fact is labelled **known** (with its source), **assumed** or **unknown**, and every person **identified** or **engaged**. Numbers are `computed` from the buyer's or your own figures, or labelled an `illustration`. No draft uses false urgency, fake scarcity or misrepresentation, and nothing beyond your stated policy is offered: it is marked **for approval**, for you and not for the buyer.
+
+What the buyer reads always stands apart from what you alone should read: the proposal, the value case and the action plan have files of their own, and a mail or an agenda comes last in the reply, ready to copy.
 
 ## Sales Phases
 
 | Phase | Command | Purpose |
 |-------|---------|---------|
 | Qualify | `/sales-qualify` | Fit, MEDDPICC, people, the risk of no decision; pursue, nurture or drop |
-| Discovery | `/sales-discovery` | What the buyer said on a held call, in their words |
+| Discovery | `/sales-discovery` | The deal's record after every call or mail: what the buyer said, what changed, who promised what |
 | Solution | `/sales-solution` | The value case from the buyer's numbers, and the proof plan |
 | Proposal | `/sales-proposal` | Options priced from your policy |
 | Close plan | `/sales-close-plan` | The mutual action plan to go-live |
@@ -38,9 +40,11 @@ Every buyer fact is labelled **known** (with its source), **assumed** or **unkno
     01-qualify.md
     02-discovery.md
     03-solution.md
+    value-case-for-buyer.md     ← when you want one to send
     04-proposal.md
     proposal-for-buyer.md
     05-close.md
+    action-plan-for-buyer.md
     06-review.md
   playbook/               ← everything that spans deals
     icp/

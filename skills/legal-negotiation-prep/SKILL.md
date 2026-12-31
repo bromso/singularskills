@@ -70,7 +70,7 @@ Check that `.singularskills/legal/<project>/00-assess.md` exists. If it does not
    - Assess strength of BATNA relative to proposed deal
    - Identify whether BATNA strengthens or weakens negotiating position
 
-9. **Write the artifact** — append to `.singularskills/legal/<project>/02-review.md` under a `## Negotiation Prep` section. Create the file with a `# Review — <project>` heading if it does not exist; if a `## Negotiation Prep` section already exists, replace only that section. The section contains:
+9. **Write the artifact** — append to `.singularskills/legal/<project>/02-review.md` under a `## Negotiation Prep` section. Create the file with a `# Review — <project>` heading if it does not exist; if a `## Negotiation Prep` section already exists, replace only that section. Directly under the section's italic line stands "Internal. Do not send." The section contains:
 
    - **Contentious Clauses** — ranked list of clauses requiring negotiation
    - **Position Matrix** — ideal / compromise / walk-away for each clause
@@ -80,9 +80,11 @@ Check that `.singularskills/legal/<project>/00-assess.md` exists. If it does not
    - **Negotiation Priorities** — must-have / nice-to-have / tradeable classification
    - **BATNA Analysis** — alternatives and their impact on negotiating leverage
 
+10. **Redlines to send.** When the user wants redlines for the other side, write them to `.singularskills/legal/<project>/redlines-to-send.md`, or to the file the user names: for each clause the other side's exact text with the wording of the **ideal** position, or of what the user has already offered or agreed with the other side, every addition and deletion marked, and at most one neutral reason. It never holds a compromise or walk-away wording that the other side has not been given, not as an alternative, in brackets or in a comment, nor priorities, trade-offs or the alternatives to the deal. Without the other side's text, ask for it. If the file already exists, first move it to `redlines-to-send-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Otherwise offer it in your reply.
+
 ## Output
 
-The negotiation strategy appended to `.singularskills/legal/<project>/02-review.md`. Present a summary to the user highlighting:
+The negotiation strategy appended to `.singularskills/legal/<project>/02-review.md`, which stays inside, and the redlines to send when the user wants them. Present a summary to the user highlighting:
 - Number of contentious clauses identified and their ranking
 - Must-have items that are non-negotiable
 - Key trade-offs available (concede X to win Y)

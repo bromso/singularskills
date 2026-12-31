@@ -7,7 +7,7 @@ kind: phase
 
 ## Purpose
 
-The Close plan phase writes a mutual action plan worked back from the buyer's go-live date.
+The Close plan phase writes a mutual action plan worked back from the buyer's go-live date: one file to send to the buyer, and an internal one with your approvals, risks and give-get list.
 
 ## Usage
 
@@ -18,7 +18,7 @@ The Close plan phase writes a mutual action plan worked back from the buyer's go
 
 ## Prerequisites
 
-Requires `.singularskills/sales/<deal>/04-proposal.md`. Use `--skip-checks` to bypass.
+None. Reads `.singularskills/sales/<deal>/04-proposal.md` and `02-discovery.md` when they exist; a proposal written elsewhere, or your notes, will do.
 
 ## What It Does
 
@@ -33,13 +33,12 @@ Requires `.singularskills/sales/<deal>/04-proposal.md`. Use `--skip-checks` to b
 ## Output
 
 <Output>
-Creates `.singularskills/sales/<deal>/05-close.md` containing:
+Creates two files in `.singularskills/sales/<deal>/`:
 
-- Go-live date
-- Mutual action plan
-- Paper process
-- Risks
-- Give-get
+- `action-plan-for-buyer.md`: the go-live date, the steps with an owner on each side, and the paper process, ready to send. A date the buyer has not agreed is marked as proposed.
+- `05-close.md`: internal. The same plan, your own steps such as approvals, the risks and the give-get list.
+
+An earlier version of either is kept, with the day it was replaced in its name.
 </Output>
 
 ## Next Step
