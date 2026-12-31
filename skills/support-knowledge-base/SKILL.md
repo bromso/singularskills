@@ -40,13 +40,13 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 ## Process
 
-When the user asks only for certain articles, leave out steps 2, 3 and 5, write those articles, and add to or update only **Articles** in `03-knowledge.md`.
+When the user asks only for certain articles, leave out steps 2, 3 and 5, write those articles, and add to or update only **Articles** and **Draft articles** in `03-knowledge.md`.
 
 1. **Review what exists:** ask the user for the current help centre (a URL, an export or a list of article titles) and read what you are given. Note articles that are missing, outdated or answer the wrong question.
 
 2. **Design the structure:** sections that follow the taxonomy's top-level categories, or the categories in use when there is no taxonomy, in the customer's words, not the team's, with the getting-started and billing sections first if contacts cluster there.
 
-3. **Build the article backlog:** one row per article, with the question it answers, its category, **Contacts about it** (how many contacts the question stands for, not how many the article will remove), and whether it is new or a rewrite. Take the number from the user's export, or apply the category's share in the taxonomy's test sample to the computed volumes in `01-map.md`, labelled `computed (from a sample)`. Each ticket counts for one article. Name the period and the sample; otherwise write `not measured`. Rank by contacts, then by how often the answer changes.
+3. **Build the article backlog:** one row per article, with the question it answers, its category, **Contacts about it** (how many contacts the question stands for, not how many the article will remove), and whether it is new or a rewrite. Take the number from the user's export, or apply the category's share in the taxonomy's test sample to the computed volumes in `01-map.md`, labelled `computed (from a sample)`. Scripts read the export where the user keeps it and write only counts, times, shares, ticket numbers and `acct-` identifiers, never ticket text, names of customers or colleagues, emails, phone numbers or raw account IDs. `acct-` identifiers go only to `private/`. None of what is forbidden stands in the script itself either; the address of an automatic sender may. When a search needs a colleague's name, such as an owner who is away, give it as an argument when you run the script. Each ticket counts for one article. Name the period and the sample; otherwise write `not measured`. Rank by contacts, then by how often the answer changes.
 
 4. **Write the article template:** title as the customer's question, a one-sentence answer first, numbered steps, what to do if it did not work (with the contact route), and the date last checked.
 

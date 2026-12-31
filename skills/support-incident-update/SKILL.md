@@ -19,7 +19,7 @@ Draft the customer updates for the outage or degradation described in "$ARGUMENT
 
 When `$ARGUMENTS` or the request names a project, use that name as `<project>` whether or not its folder exists yet in `.singularskills/support/` (create it when you write). With no project named: with exactly one folder there, use it; with several, take the one the request is about. With no folder at all, the product's or company's name in the request is the project; when the request names none, give the notice in chat, ask for the name, and write no file and no log line until the user has given one.
 
-Read `.singularskills/support/<project>/04-macros.md` for the voice and the `## Policies` section and `.singularskills/support/<project>/06-service-levels.md` for any published promises, if they exist.
+Read `.singularskills/support/<project>/04-macros.md` for the voice and the `## Policies` section and `.singularskills/support/<project>/06-service-levels.md` for any line under **Published promises** that says where customers can read it, if they exist.
 
 Append this line to `.singularskills/log.jsonl` before you write the files (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-incident-update","workflow":"support","phase":null,"project":"<project>","event":"started","artifact":"incidents/<date>-<slug>.md","note":""}`, where `<date>` is today as `YYYY-MM-DD` and `<slug>` is two to four words naming the incident, never a customer.
 
@@ -29,13 +29,13 @@ Append this line to `.singularskills/log.jsonl` before you write the files (crea
 
 ## Process
 
-**Never wait for an answer or a project name before the first notice:** write it from what the user has said, in the same reply as your questions.
+**Never wait for an answer or a project name before the first notice:** write it from what the user has said, in the same reply as your questions. When `incidents/` already holds files for this incident, read them and update those: keep every notice already posted, change the facts, and draft the notice that is due now instead of the first.
 
 1. **Check it is not a security incident.** If what is happening involves unauthorised access, exposed data or a breach, stop and point the user to `/security-incident-communication`.
 
-2. **Gather the facts** from what the user has said: what customers see, which customers and regions are affected, when it started, what is known about the cause, whether there is a workaround, and who approves customer messages. Ask for the rest once, together, in the reply that holds the first notice. Write `<unknown>` under **Facts** for anything not answered, and never guess a cause or a time to fix. In a notice, an unknown that affects what customers should do or expect (who is affected, whether anything was lost, the cause, when it is fixed) is said plainly as not known yet; any other is left out and listed under **For you**.
+2. **Gather the facts** from what the user has said: what customers see, which customers and regions are affected, when it started, what is known about the cause, whether there is a workaround, and who approves customer messages. Ask for the rest once, together, in the reply that holds the first notice. Write `<unknown>` under **Facts** for anything not answered, and never guess a cause or a time to fix. In a notice, an unknown that affects what customers should do or expect (who is affected, whether anything was lost, the cause, when it is fixed) is said plainly as not known yet when the user has said that the team does not know it; any other is left out and asked about under **For you**, whether anything was lost first.
 
-3. **Set the cadence:** how often updates go out until resolution (suggest every 30 minutes for a full outage, every 60 for a degradation), and say it in every update. Every time carries its time zone; when the user has not given it, write `<time zone>` and ask for it.
+3. **Set the cadence:** how often updates go out until resolution, from the user or from what is published, and say it in every update. With neither, leave `<time of next update>` in the notices and suggest, under **For you**, every 30 minutes for a full outage or every 60 for a degradation. Every time carries its time zone; when the user has not given it, write `<time zone>` and ask for it.
 
 4. **Draft the first notice** for each channel: status page (headline and body), email, and in-app banner (one sentence). State what customers see, who is affected, any workaround, that the team is working on it, and the time of the next update. No cause unless the user confirmed it; no time to fix unless the user gave one.
 
@@ -43,14 +43,14 @@ Append this line to `.singularskills/log.jsonl` before you write the files (crea
 
 6. **Draft the resolution notice and the follow-up:** what happened in plain words as far as the user confirms it, when it was fixed, what the team will do to prevent it, and any compensation only if the `## Policies` section of `04-macros.md` allows it; otherwise none is mentioned. Apply `references/service-recovery.md`.
 
-7. **Write two files.** The notices, and nothing else, go to `.singularskills/support/<project>/incidents/<date>-<slug>-for-customers.md`, without frontmatter, with sections **First notice**, **Update template**, **Resolution notice** and **Follow-up**. The internal file `.singularskills/support/<project>/incidents/<date>-<slug>.md` holds **Facts** (what is known, with every `<unknown>`), **Cadence**, **To confirm** (what must be confirmed before each notice goes out, and by whom) and the name of the other file; its first line under the frontmatter is "Internal. Do not send."
+7. **Write two files.** The notices, and nothing else, go to `.singularskills/support/<project>/incidents/<date>-<slug>-for-customers.md`, without frontmatter, with sections **First notice**, **Update template**, **Resolution notice** and **Follow-up**. The internal file `.singularskills/support/<project>/incidents/<date>-<slug>.md` holds **Facts** (what is known, with every `<unknown>`, and customers by number or group, never by name), **Cadence**, **To confirm** (what must be confirmed before each notice goes out, and by whom) and the name of the other file; its first line under the frontmatter is "Internal. Do not send."
 
 ## Output
 
 The notices written to `.singularskills/support/<project>/incidents/<date>-<slug>-for-customers.md` and the facts to `.singularskills/support/<project>/incidents/<date>-<slug>.md`. Reply in two parts, in this order:
 
 1. **For you**, first and short: what you need to know, what to confirm or fill in before posting, who approves, and where the files are.
-2. **To post**, last: the first notice for the status page alone, with nothing after it.
+2. **To post**, last: the notice that is due now, for the status page alone, with nothing after it.
 
 After you have written the files, append the `started` line of Prerequisites to `.singularskills/log.jsonl` with `"event":"finished"`: `{"ts":"<ISO timestamp>","skill":"support-incident-update","workflow":"support","phase":null,"project":"<project>","event":"finished","artifact":"incidents/<date>-<slug>.md","note":""}`.
 

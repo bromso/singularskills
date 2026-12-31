@@ -54,7 +54,7 @@ This is the first phase, so no earlier file is needed.
 
 7. **Note the pain points:** moments with many contacts, slow answers, repeat contacts or visible frustration, and which of them look like product or documentation problems rather than support problems.
 
-8. **Customers' own words.** At most five quotes per report, each no longer than the finding needs, copied exactly, with a cut marked […]. Replace names, emails, phone numbers and account or order numbers with placeholders (`<customer>`, `<email>`, `<account-1>`), and leave out what would still show who wrote it. Never quote a ticket that holds card details, a password or a code, or anything about someone's health, and never put a quote beside an account identifier. List the quotes in your reply and ask the user to read each one before the report is shared or committed: replacing names does not make a quote anonymous.
+8. **Customers' own words.** At most five quotes per report, each no longer than the finding needs, copied exactly, with a cut marked […]. Replace names, emails, phone numbers and account or order numbers with placeholders (`<customer>`, `<email>`, `<account-1>`), and leave out what would still show who wrote it. Never quote a ticket that holds card details, a password or a code, or anything about someone's health, never retell that part, and never put a quote beside an account identifier. List the quotes in your reply and ask the user to read each one before the report is shared or committed: replacing names does not make a quote anonymous.
 
 9. **Write the artifact** to `.singularskills/support/<project>/01-map.md` with sections:
    - **Channels** — each channel, who uses and answers it, hours

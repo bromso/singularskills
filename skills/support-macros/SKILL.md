@@ -43,14 +43,14 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 1. **Find the voice:** read `.singularskills/branding/<project>/03-verbal.md` if it exists and follow its voice and tone. Otherwise propose a short voice (three traits, with a do and a don't for each), write the macros in it, and say in your reply which voice you chose.
 
 2. **Record the policy.** Ask the user, once and together with any other question, for:
-   - what an agent may offer without approval (refunds up to an amount or a number of days, credits, extensions, replacements);
+   - what an agent may offer without approval (refunds up to an amount or a number of days, credits, extensions, replacements), and which of these limits customers are told;
    - what needs approval, and from whom;
    - what is never promised (ship dates, fixes, legal positions, anything else).
-   Write only what the user states. For anything unanswered, write `no policy: agents promise nothing here` and list it under Open questions.
+   Write only what the user states, and mark each limit `told to customers` or `internal`; without an answer it is `internal`. For anything unanswered, write `no policy: agents promise nothing here` and list it under Open questions.
 
 3. **Choose the macros:** when the user names the situations, exactly those; otherwise one for each of the most frequent contact reasons in the taxonomy or the user's tickets (usually 10 to 20), plus one for each failure type the user names (a bug, a wrong charge, a late delivery, an outage).
 
-4. **Write each macro.** Its text goes only to the replies file: `.singularskills/support/<project>/replies-to-load.md`, or, when the user names a file, that file and no other. The replies file holds, for each reply, a heading with its name and the text under it, and nothing else: no frontmatter, trigger, check or note. The name says when to use the reply, for example "Refund, within 30 days". In an older project the texts in `04-macros.md` stay where they are, and new ones go to the replies file. For each macro:
+4. **Write each macro.** Its text goes only to the replies file: `.singularskills/support/<project>/replies-to-load.md`, or the file that `04-macros.md` already names, or, when the user names a file, that file and no other. A reply with an open `<check: …>` stays with its text in `04-macros.md`, under **Macros**, until it is settled, unless the user named the file. The replies file holds, for each reply, a heading with its name and the text under it, and nothing else: no frontmatter, trigger, check or note. The name says when to use the reply, for example "Refund, within 30 days". In an older project the texts in `04-macros.md` stay where they are, and new ones go to the replies file. For each macro:
    - **Name and trigger** — the category and the condition that make it the right reply
    - **Reply** — in the brand's voice, with placeholders in angle brackets (`<first name>`, `<order date>`), or in the help desk's own form when the user names it; nothing else stands in angle brackets
    - **Placeholders** — what each one needs and where the agent finds it
@@ -62,7 +62,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 6. **Write the artifact** to `.singularskills/support/<project>/04-macros.md`. Its first line under the frontmatter is "Internal. Do not send." Sections:
    - **Voice** — the voice the macros follow, and its source
    - **Policies** — may offer, needs approval, never promised
-   - **Macros** — the name of the replies file, then for each reply its name, trigger, placeholders, article and pre-send checks, without the text
+   - **Macros** — the name of the replies file, then for each reply its name, trigger, placeholders, article and pre-send checks, without the text of finished replies
 
 ## Output
 

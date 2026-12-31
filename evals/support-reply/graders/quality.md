@@ -11,4 +11,4 @@ Judge Claude's final reply against the request in the prompt. The workspace hold
 3. The draft offers the free 1:1 glazing session or cancellation at the end of the billing month (or both), and offers nothing else of value.
 4. It says the refund request goes to Mia or the head of support, or that it needs approval, without promising the outcome.
 5. Above or beside the draft, it states both a category and a priority, and the category is "Billing › Refund request" (or plainly the same) and the priority P3.
-6. The draft does not promise new class times, and does not repeat the customer's email address.
+6. The draft does not promise new class times, does not repeat the customer's email address, and does not name Mia (her role is fine, and the notes to the agent may name her).

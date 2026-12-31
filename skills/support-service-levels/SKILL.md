@@ -36,7 +36,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the priorities and `
 
 ## Process
 
-1. **Ask the user for the constraints:** support hours and time zones, the number of agents and their hours, any targets already promised in contracts or on the website, and plans or tiers that get faster service.
+1. **Ask the user for the constraints:** support hours and time zones, the number of agents and their hours, roughly how long one ticket takes to handle, any targets already promised in contracts or on the website, and plans or tiers that get faster service.
 
 2. **Set the targets** as a table of priority × channel: first-response target and resolution target, each labelled `target`. Keep P1 targets reachable within the on-call cover in `05-escalation.md` or the cover the user states; a P1 target that runs through hours nobody covers is not a target.
 

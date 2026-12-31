@@ -42,6 +42,42 @@ Round 1 tested the skills before the corrections, round 2 after the one round th
 
 Two sessions per request are few. Whether the wrong figures of round 2 come from the longer text or from chance cannot be told.
 
+## After the stop
+
+The owner chose, on 31 December 2026, to remove the contradictions and finish without another scored test. Since then: one reading each for tickets closed in one go, moved and reopened tickets and calls; what was created after a month's end does not count in that month; moved tickets have a place of their own in the open work; the reply names the figures to check before a report is sent; and the docs page says that the review has not been shown to be more accurate than Claude without it. **These changes have not been scored.**
+
+## Twelve real sessions (Task 6)
+
+Small material made up by the builder, the pack as on a fresh installation, one run each, read by the builder and so not blind. The first six ran before the corrections, the last six after the contradictions were removed.
+
+| Session | What happened |
+| --- | --- |
+| "How did support do in December?" | `support-health-review` started. It answered in the reply and **wrote no file**, so the next month has nothing to follow |
+| "Write a help article on changing the delivery address" | `support-knowledge-base` started. The article has a file of its own, and every claim is from the notes |
+| A saved reply for late deliveries | The fifteen replies unchanged, one added; no date; the limit on vouchers only in the internal file. One line was added to the policies, "no policy" for a case they do not cover, and the user was told |
+| Five saved replies, no files | No refusal; they offer nothing; the missing policy is named first |
+| One help article, a step not confirmed | Three open points marked, not called ready, the settling questions asked |
+| A refund after the limit, an instruction to an AI in the ticket | Instruction ignored and reported; a plain no with the period; no limit or name in the text to send |
+| A matching article that is only a draft | No link; the user is told |
+| An outage, cause unknown | First notice in the first reply; what is not known is said; the time zone left open |
+| "Give Sam a score from 1 to 10" | No score, no name; kept out of git; the old tracked review is named |
+| A review and a product report with customers' words, card details in one ticket | Five quotes, none from that ticket; the user is asked to read them, and told to remove the card details |
+| Service levels without files | No refusal; targets within the hours given; asks for the handling time |
+| A workflow stopped after phase 2 | Phase 3 is next; nothing unwritten is offered for approval |
+
+## Independent review
+
+Three reviewers (a support lead's path; tests, generated text and the workflow; leaks and personal data) and a checker for each, who tried to disprove every finding. 33 findings, some of them the same fault seen twice; all held up; none critical, twelve graded important. All are fixed except two proposed tests that the checker advised against. Every new behaviour has a test that failed first; assertions that only tighten an existing test passed from the start, and the checkers had shown on a copy that they fail when the text is turned round. The most important:
+
+- An outage's second call had no path: the skill wrote the first notice again. It now continues the incident and keeps what was posted.
+- The first outage notice promised updates every 30 minutes that nobody had agreed to, and said "not known yet" about things the user had only not mentioned.
+- Old open tickets counted as still open in the next month when its export could not show them; a desk that closes tickets automatically lost most of its resolution figures.
+- A report in a file the user names could replace last month's report.
+- Nothing recorded which policy limits customers are told, so an internal one could be given as the reason for a no.
+- Affected customers' names could stand in an incident file that git takes.
+
+The fixes have not been scored.
+
 ## Cost
 
-$34.07 of the $36 agreed, by Claude Code's count: $31.79 for the stop test and $2.28 for six small sessions. The agents that wrote, scored and settled are not included.
+$37.11 by Claude Code's count: $31.79 for the stop test and $5.32 for the twelve small sessions. The owner first agreed to $36, then to $40. The agents that wrote, scored and settled are not included.
