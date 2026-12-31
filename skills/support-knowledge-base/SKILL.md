@@ -1,6 +1,6 @@
 ---
 name: support-knowledge-base
-description: Plan the help centre — its structure, an article backlog ranked by the contacts each article would prevent, an article template and the rule for turning tickets into articles — with the top three articles drafted. Use when the user wants customers to answer their own questions instead of contacting support. Not for writing replies to tickets; see /support-macros.
+description: Plan the help centre — its structure, an article backlog ranked by how many contacts each question causes, an article template and the rule for turning tickets into articles — with the top three articles drafted. Use when the user wants customers to answer their own questions instead of contacting support. Not for writing replies to tickets; see /support-macros.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: support
@@ -38,7 +38,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 2. **Design the structure:** sections that follow the taxonomy's top-level categories, or the categories in use when there is no taxonomy, in the customer's words, not the team's, with the getting-started and billing sections first if contacts cluster there.
 
-3. **Build the article backlog:** one row per article, with the question it answers, its category, the contact volume it could deflect (the category's share in the taxonomy's test sample applied to the computed volumes in `01-map.md`, labelled `computed (from a sample)`; or `not measured`), and whether it is new or a rewrite. Rank by deflectable volume, then by how often the answer changes.
+3. **Build the article backlog:** one row per article, with the question it answers, its category, **Contacts about it** (how many contacts the question stands for, not how many the article will remove), and whether it is new or a rewrite. Take the number from the user's export, or apply the category's share in the taxonomy's test sample to the computed volumes in `01-map.md`, labelled `computed (from a sample)`. Each ticket counts for one article. Name the period and the sample; otherwise write `not measured`. Rank by contacts, then by how often the answer changes.
 
 4. **Write the article template:** title as the customer's question, a one-sentence answer first, numbered steps, what to do if it did not work (with the contact route), and the date last checked.
 
@@ -58,7 +58,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 The knowledge base plan written to `.singularskills/support/<project>/03-knowledge.md`. Present a summary to the user highlighting:
 - The help centre sections
-- The three highest-ranked articles and the volume each could deflect
+- The three highest-ranked articles and how many contacts each question stands for
 - Every `<check: …>` placeholder in the drafts
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"support-knowledge-base","workflow":"support","phase":3,"project":"<project>","event":"finished","artifact":"03-knowledge.md","note":""}`.

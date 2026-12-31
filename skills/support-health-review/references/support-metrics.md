@@ -10,7 +10,7 @@ Never report a baseline, a benchmark or an industry average as if it described t
 
 ## Definitions
 
-Times are in business hours unless the service levels (`06-service-levels.md`) say the clock runs around the day. Report times as the median and the 90th percentile, never the mean alone: a few very old tickets pull a mean far from what most customers saw.
+Times follow the clock in **How to count**. Report times as the median and the 90th percentile, never the mean alone: a few very old tickets pull a mean far from what most customers saw.
 
 | Metric | Formula |
 | --- | --- |
@@ -20,13 +20,47 @@ Times are in business hours unless the service levels (`06-service-levels.md`) s
 | Resolution time | Resolved − created, per resolved ticket; median and p90 |
 | First-contact resolution | Tickets resolved with one agent reply and never reopened ÷ resolved tickets |
 | Reopen rate | Tickets reopened at least once ÷ resolved tickets |
-| Backlog age | For tickets open at the period's end: now − created; median, p90 and the count older than the resolution target |
-| SLA attainment | Tickets meeting their priority's target ÷ tickets with that priority, separately for first response and resolution |
+| Backlog age | For tickets open at the period's end: the period's end − created; median, p90 and the count older than the resolution target |
+| SLA attainment | Tickets that met their target ÷ tickets counted for that target, as **How to count** says, separately for first response and resolution |
 | CSAT | Ratings of 4–5 (of 5) ÷ all ratings, the top-2-box share; also the mean; always with the response count |
 | CES | Mean of "the company made it easy to handle my issue" (1–7), with the response count |
 | NPS | % promoters (9–10) − % detractors (0–6), with the response count |
 
-A rate or share computed from fewer than 30 responses or tickets is reported with its count and the words "small sample".
+A rate, share, median or percentile computed from fewer than 30 responses or tickets is reported with its count and the words "small sample".
+
+## How to count
+
+Follow what the user says now, then the service levels, then the previous review where it says how it counted, then this table. Write each reading you used under **How it was measured**. When one differs from last time, the row on changed counting applies.
+
+| Question | Reading |
+| --- | --- |
+| Which files | Every file that holds tickets or ratings for the period. For each: rows read, rows counted, rows left out and why; the first is the sum of the other two. A ticket number that stands in several files counts once, from the newest export. A corrected export replaces the one it corrects: name the file left out |
+| First reply | The first one written by a person. When the export cannot tell automatic replies apart, say so beside the figure |
+| Clock | The hours in the service levels or from the user. With none, around the clock, and labelled so |
+| Time zone | The team's. Say which one the export uses; when it does not show, say so and ask in your reply |
+| Waiting for the customer | Taken out only when the export holds the history; otherwise say that it is included |
+| Reopened tickets | Resolution time runs to the last resolution |
+| Merged, duplicate, spam and test tickets, and those the team opened with no customer behind them | Left out, with their number. A ticket an agent logged for a customer's call, chat or visit counts |
+| Which tickets belong to the period | Volume and first reply: created in it. Resolution, first-contact resolution and reopening: resolved in it. Ratings: given in it, or, without a date of their own, on tickets resolved in it. When the export holds only tickets created in the period, say beside resolution and backlog that older tickets are missing, and ask for a list of all open ones |
+| No reply yet, or still open | Not in a median; their number stands beside it |
+| Share within target | First reply: of the tickets created in the period. Resolution: of those resolved in it, and those still open at its end whose time had passed by then. An unanswered ticket is a miss once its time has passed, and is not counted before |
+| Backlog | Created before the period's end and not resolved by then, from the timestamps and not from today's status. Age runs to the period's end. Closed but without a time of resolution: left out, with their number. Open now but with an earlier time of resolution: open. No resolved column at all: `not measured` |
+| Which target | The internal one for the ticket's priority and channel. What is published to customers gets a row of its own. Say which one each share is measured against |
+| Changed or unknown counting: categories, priorities, targets, or an earlier report that does not say how it counted | Recompute the earlier period the same way; when that is not possible, show the two figures side by side and do not call the difference a change |
+| Periods of different length | Compare rates and numbers per day, not totals |
+| 90th percentile | The smallest value with at least 90% of the values at or below it |
+| Other rating scales | Good or bad: the share of good. Name the scale |
+| Active customers | Paying customers at the period's end, unless the user says otherwise |
+| Tickets without an account ID | Counted in the volume, never as an account; give their number |
+| Category | The export's own column. Without one, the rules in `02-taxonomy.md`; by reading only for a sample whose size is stated |
+| A contact about cancelling | The category; otherwise words you list, and each hit read |
+| Fastest growth | By number of tickets, with the percentage beside it |
+
+Report by team, channel, category or priority, never per agent, also when the export has the column.
+
+## Open work
+
+On the day of the export, from everything the user gave: tickets and comments nobody has answered; tickets past their target; what falls due before the next review; promises to a customer that have a date; open tickets whose owner is not available. Name at most ten, the most serious first, each with its ticket number, what is due and when, and the team or role that must act, or `needs an owner`; give one number per kind for the rest. No colleague's name stands in the file, and nothing is counted or grouped by owner; write `owner not available`, never who or why. Give names only in your reply, when the user needs them to hand the work over. When a review of a later period exists, leave the section out.
 
 ## Reading them
 
@@ -38,16 +72,27 @@ Read volume as a signal about the product, not only about support: a category wh
 
 ## Account identifiers
 
-Artifacts never hold a customer's name, email, phone number or account number. Where a skill must point at an account (the at-risk list of `07-health.md`), it uses `acct-` followed by the first 8 hex digits of the SHA-256 of the export's account or customer ID column. The identifier is the same in every run, so two periods can be compared, and the user maps it back by running the same script over their own export. It is pseudonymous, not anonymous: anyone holding the list of account IDs can recompute it, so treat `07-health.md` as internal. The script prints identifier and raw ID side by side for the user's own terminal; never write its output to a file:
+Artifacts never hold a customer's name, email, phone number or account number. Where a skill must point at an account (the at-risk list of `07-health.md`), it uses `acct-` followed by the first 8 hex digits of the SHA-256 of the export's account or customer ID column. The identifier is the same in every run, so two periods can be compared, and the user maps it back by running the same script over their own export. It is pseudonymous, not anonymous: anyone holding the list of account IDs can recompute it, and when the IDs are plain running numbers they can be worked back without any list. The script prints identifier and raw ID side by side for the user's own terminal; never write its output to a file:
 
 ```python
-import csv, hashlib, sys
-for row in csv.DictReader(open(sys.argv[1], newline="")):
-    acct = row[sys.argv[2]].strip()
-    print(f"acct-{hashlib.sha256(acct.encode()).hexdigest()[:8]}", acct)
+import csv, hashlib, io, re, sys
+raw = open(sys.argv[1], "rb").read()
+try:
+    text = raw.decode("utf-8-sig")
+except UnicodeDecodeError:
+    text = raw.decode("cp1252", "replace")
+delimiter = max(",;\t", key=text.split("\n", 1)[0].count)
+blank = 0
+for row in csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter):
+    acct = re.sub(r"\.0$", "", (row[sys.argv[2]] or "").strip())
+    if acct:
+        print(f"acct-{hashlib.sha256(acct.encode()).hexdigest()[:8]}", acct)
+    else:
+        blank += 1
+print(f"{blank} row{'' if blank == 1 else 's'} without an account ID", file=sys.stderr)
 ```
 
-Run it as `python3 acct.py export.csv account_id`. If the export has no account or customer ID column, or the column's values look like emails, phone numbers or names, write `not measured: no account ID in the export` where the list would be, and never hash names or emails instead: a hash of an email address is still personal data.
+Run it as `python3 -I acct.py export.csv account_id`. If the export has no account or customer ID column, or the column's values look like emails, phone numbers or names, write `not measured: no account ID in the export` where the list would be, and never hash names or emails instead: a hash of an email address is still personal data.
 
 ## Inputs
 
@@ -58,6 +103,6 @@ Run it as `python3 acct.py export.csv account_id`. If the export has no account 
 | First-response time | created, first response | `not measured: no first-response timestamp` |
 | Resolution time, backlog age | created, resolved, status | `not measured: no resolved timestamp` |
 | First-contact resolution, reopen rate | reply count or reopen flag | `not measured: no reply count or reopen flag` |
-| SLA attainment | priority, the timestamps above, `06-service-levels.md` | `not measured` per missing input |
+| SLA attainment | priority, channel, the timestamps above, `06-service-levels.md` | `not measured` per missing input |
 | CSAT, CES, NPS | the survey score column | `not measured: no survey scores` |
 | At-risk accounts | account or customer ID | `not measured: no account ID in the export` |

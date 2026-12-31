@@ -34,13 +34,13 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 
 ## Process
 
-1. **Get the data:** ask the user, once and together with any other question, for a ticket export covering the period (a CSV or JSON file path), the period's start and end, and the number of active customers. Without an export, write the review as a list of what to measure and mark every metric `not measured`.
+1. **Get the data:** list every file the user gave or named that may hold tickets, ratings, targets, support hours or who is away. Ask, once and together with any other question, for what no file shows: a ticket export covering the period (a CSV or JSON file path), the period's start and end, the targets, the number of active customers, and who is away. With an export in hand, do not wait for answers: compute, label the reading you used, and put the questions in your reply.
 
-2. **Compute the metrics** in `references/support-metrics.md` that the export allows, with a script written to `.singularskills/support/<project>/` and included beside the results. Scripts read the export where the user keeps it and write only aggregates (counts, times, shares and `acct-` identifiers): no ticket text, names, emails, phone numbers or raw account IDs go into any file under `.singularskills/`. The metrics: volume by category and channel, contact rate, first-response and resolution time (median and p90), first-contact resolution, reopen rate, backlog age, and CSAT (top-2-box share first, then mean, with the response count). Label every number `computed` or `not measured`, following the inputs table in that file. Never report NPS alone.
+2. **Compute the metrics** in `references/support-metrics.md` that the exports allow, with a script written to `.singularskills/support/<project>/health.py` and included beside the results. When the previous review left one, read it, run it with `python3 -I` on the new export, and change only what the export requires; say what you changed. Scripts read the export where the user keeps it and write only counts, times, shares, ticket numbers and `acct-` identifiers, never ticket text, names, emails, phone numbers or raw account IDs. `acct-` identifiers go only to `private/`. None of what is forbidden stands in the script itself either; the address of an automatic sender may. Count as **How to count** in that file says. The metrics: volume by category and channel, contact rate, first-response and resolution time (median and p90), first-contact resolution, reopen rate, backlog age, and CSAT (top-2-box share first, then mean, with the response count), by team, channel, category or priority, never per agent. Label every number `computed` or `not measured`, following the inputs table. Never report NPS alone. When a figure has improved, look for the channel, category or priority where it got worse, and say so beside it.
 
-3. **Check SLA attainment** against `06-service-levels.md`: per priority, the share of tickets meeting the first-response and resolution targets, and the worst misses by category.
+3. **Check SLA attainment:** the share of tickets that met the internal target for their priority and channel, for first response and for resolution, and the worst misses by category. What is published to customers gets a row of its own. Say which target each share is measured against.
 
-4. **Find what drives volume:** the categories with the most contacts and the fastest growth, and which of them look like product or documentation problems.
+4. **Find what drives volume:** the categories with the most contacts and the fastest growth, how serious each is, and which of them look like product or documentation problems. One ticket about lost data can matter more than fifty about passwords.
 
 5. **Find the churn signals** for each account in the period: three or more contacts, an unresolved P1 or P2, a satisfaction rating of 1 or 2, or a contact whose category or text is about cancelling, downgrading or a competitor. An account with two or more signals is at risk.
 
@@ -50,15 +50,20 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 
 8. **Write the artifact** to `.singularskills/support/<project>/07-health.md`, or to the name that **Earlier periods** gives, with sections:
    - **Period** — the dates and the data used
+   - **Open work** — as `references/support-metrics.md` describes it
    - **Metrics** — each metric, `computed` with the script or `not measured`
-   - **SLA attainment** — per priority, with the worst misses
-   - **Volume drivers** — the categories behind most contacts
+   - **SLA attainment** — per priority and channel, with the worst misses
+   - **Volume drivers** — the categories behind most contacts, with how serious each is
    - **At-risk accounts** — identifiers, signals and evidence
    - **Trend** — the comparison with the previous period, or "first review"
+   - **How it was measured** — the period and the date of the export, each file with its rows read, counted and left out, and each reading used, so that the next review can count the same way
+
+9. **Write for the reader.** When the user names a file for the report, or says who reads it, write the report for that reader in that file, or in `report-<start>-to-<end>.md`, without frontmatter, file paths or skill names; `07-health.md` then holds the figures, **How it was measured**, **Open work** and the name of that file. A report for the product team goes to the file the user names, or to `problems-for-product-<start>-to-<end>.md`: per problem the volume, its change, how serious it is, how many accounts, one clear request, and up to three ticket numbers, never beside a quote; no account identifiers or targets.
 
 ## Output
 
 The health review written to `.singularskills/support/<project>/07-health.md`. Present a summary to the user highlighting:
+- The most serious open work, and what has no owner
 - CSAT top-2-box and SLA attainment for P1 and P2
 - The two categories driving the most volume
 - The number of at-risk accounts, and how many were at risk last period too
