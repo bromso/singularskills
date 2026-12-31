@@ -49,16 +49,24 @@ None — this is a utility skill.
    - Check that evidence references are accurate and current
    - Review tone — professional, confident, but honest about gaps
 
-6. **Write the artifact** to `.singularskills/compliance/<project>/questionnaire-responses.md` with sections:
+6. **Write the internal file** to `.singularskills/compliance/<project>/questionnaire-responses.md`. If it already exists, first move it to `questionnaire-responses-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Its first line is "Internal. Do not send; send `questionnaire-for-customer.md`." Its sections:
    - **Questionnaire Summary** — type, customer, date, total questions
    - **Responses** — per-section answers in the customer's requested format
    - **Items Requiring Verification** — flagged questions needing internal review
    - **Customer Concern Areas** — potential concerns with mitigation context
    - **Evidence References** — index of all evidence cited in responses
 
+7. **Write the customer's file** to `.singularskills/compliance/<project>/questionnaire-for-customer.md`, or to the file the user names: the answers in the customer's format and the names of the evidence, and nothing about verification, concerns or weak spots beyond the honest answer to the question. If it already exists, first move it to `questionnaire-for-customer-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it.
+   - A question that still needs checking says "We will confirm this separately". List it in your reply, with who must check it.
+   - A no stays a no. An answer that is true only in part says which part is in place and which is not, also when the form offers only yes or no.
+   - A planned control or a date is given only when the user confirms that it is decided.
+   - Evidence is named as the customer would receive it (title, issuer, date), never by a path or as an internal assessment.
+   - The closing paragraph on legal and audit advice stands only in the internal file.
+   - Read the file once more as the customer would, and remove anything internal that slipped in.
+
 ## Output
 
-The questionnaire responses written to `.singularskills/compliance/<project>/questionnaire-responses.md`. Present a summary to the user highlighting:
+The answers to send, `.singularskills/compliance/<project>/questionnaire-for-customer.md`, and the internal file, `.singularskills/compliance/<project>/questionnaire-responses.md`. Say which one to send and that the other stays inside. Present a summary to the user highlighting:
 - Total questions answered
 - Number of items flagged for verification
 - Potential customer concern areas

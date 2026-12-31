@@ -188,3 +188,20 @@ describe("one record per deal, call by call", () => {
 		expect(body("sales-follow-up")).toContain("/sales-discovery");
 	});
 });
+
+describe("the two neighbours that meet a deal", () => {
+	test("the questionnaire gives the customer a file of its own", () => {
+		const text = body("compliance-compliance-questionnaire");
+		expect(text).toContain("Internal. Do not send; send `questionnaire-for-customer.md`.");
+		expect(text).toContain("`.singularskills/compliance/<project>/questionnaire-for-customer.md`");
+		expect(text).toContain(keep("questionnaire-for-customer"));
+		expect(text).toContain("true only in part");
+	});
+	test("redlines to send hold no position but the ideal one", () => {
+		const text = body("legal-negotiation-prep");
+		expect(text).toContain('"Internal. Do not send."');
+		expect(text).toContain("`.singularskills/legal/<project>/redlines-to-send.md`");
+		expect(text).toContain(keep("redlines-to-send"));
+		expect(text).toMatch(/redlines-to-send\.md`[^\n]*never[^\n]*compromise[^\n]*walk-away/);
+	});
+});
