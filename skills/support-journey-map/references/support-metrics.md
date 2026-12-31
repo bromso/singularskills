@@ -30,26 +30,27 @@ A rate, share, median or percentile computed from fewer than 30 responses or tic
 
 ## How to count
 
-Follow what the user says now, then the service levels, then the previous review where it says how it counted, then this table. Write each reading you used under **How it was measured**. When one differs from last time, the row on changed counting applies.
+Follow what the user says now, then the service levels, then the previous review where it says how it counted, then this table. Both parts of a share are drawn from the same tickets. Write each reading you used under **How it was measured**. When one differs from last time, the row on changed counting applies.
 
 | Question | Reading |
 | --- | --- |
 | Which files | Every file that holds tickets or ratings for the period. For each: rows read, rows counted, rows left out and why; the first is the sum of the other two. A ticket number that stands in several files counts once, from the newest export. A ticket that stands only in an older export keeps its last known state and counts in every figure that state belongs to: the corrected figure goes in the table, the uncorrected one in the note. A corrected export replaces the one it corrects: name the file left out |
 | First reply | The first one written by a person. When the export cannot tell automatic replies apart, say so beside the figure |
-| Clock | The hours in the service levels or from the user. With none, around the clock, and labelled so |
+| Clock | The hours in the service levels or from the user. With none, around the clock, and labelled so. Report times in open hours; days may stand beside them |
 | Published promises | The hours the text itself names, otherwise the open hours of the channel; every channel the text covers |
 | Time zone | The team's. Say which one the export uses; when it does not show, say so and ask in your reply |
 | Waiting for the customer | Taken out only when the export holds the history; otherwise say that it is included |
-| Calls | A call that an agent took is answered at once, also when the ticket stays open, and counts as one reply in first-contact resolution. Without a recorded waiting time, calls are left out of the reply times and of the share within target, with their number, and never listed as unanswered unless the ticket says that nobody took it |
-| Moved from another desk or system | The created date and the replies may be those of the move. Match the ticket by its old number with the earlier export or review. Left out of volume, reply times and first-contact resolution, with their number, unless the earlier record gives the true values; written "no reply since the move", never "never answered", unless that record shows it. When only a latest possible date is known, "at least" stands beside every age that rests on it |
-| Reopened tickets | Resolution time runs to the last resolution |
-| Merged, duplicate, spam and test tickets, and those the team opened with no customer behind them | Left out, with their number. A ticket an agent logged for a customer's call, chat or visit counts |
+| Calls | A call that an agent took is answered at once, also when the ticket stays open, and counts as one reply in first-contact resolution; a call with a further reply has two. Without a recorded waiting time, calls are left out of the reply times and of the share within target, with their number, and never listed as unanswered unless the ticket says that nobody took it |
+| Moved from another desk or system | The created date and the replies may be those of the move. Match the ticket by its old number with the earlier export or review. Left out of volume, reply times and first-contact resolution, with their number, unless the earlier record gives the true values; written "no reply since the move", never "never answered", unless that record shows it. A date that the earlier review or its private file gives goes into the calculation, not only into the text. When only a latest possible date is known, "at least" stands beside every age, and "at the latest" beside every due date, that rests on it |
+| Reopened tickets | Resolution time runs to the last resolution. The reopen rate counts tickets that are resolved at the period's end; those open again stand beside it with their number |
+| Closed in one go: many tickets within a few minutes | Tickets without a reply from a person count as open, in backlog, age and share within target; those with one are left out of resolution and backlog. Give both numbers, and beside each figure the one the desk itself records |
+| Merged, duplicate, spam and test tickets, and those the team opened with no customer behind them | Left out, with their number. The ticket that is kept keeps its own times and replies; nothing is added from the copy. A ticket an agent logged for a customer's call, chat or visit counts |
 | Which tickets belong to the period | Volume and first reply: created in it. Resolution, first-contact resolution and reopening: resolved in it. Ratings: given in it, or, without a date of their own, on tickets resolved in it; a rating on a ticket that was resolved in the period and is open again counts, with their number. When no file holds the older tickets, say beside resolution and backlog that they are missing, and ask for a list of all open ones |
 | No reply yet, or still open | Not in a median; their number stands beside it |
 | Share within target | First reply: of the tickets created in the period. Resolution: of those resolved in it, and those still open at its end whose time had passed by then. An unanswered ticket is a miss once its time has passed, and is not counted before |
 | Backlog | Created before the period's end and not resolved by then, from the timestamps and not from today's status. Age runs to the period's end. Closed but without a time of resolution: left out, with their number. Open now but with an earlier time of resolution: open. No resolved column at all: `not measured` |
 | Which target | The internal one for the ticket's priority and channel. What is published to customers gets a row of its own. Say which one each share is measured against |
-| Changed or unknown counting: categories, priorities, targets, tickets left out of one period, or an earlier report that does not say how it counted | Recompute the earlier period the same way; when that is not possible, show the two figures side by side and do not call the difference a change |
+| Changed or unknown counting: categories, priorities, targets, tickets left out of one period, or an earlier report that does not say how it counted | Recompute the earlier period the same way, and leave out what was created after that period's end; when that is not possible, show the two figures side by side and do not call the difference a change |
 | Periods of different length | Compare rates and numbers per day, not totals |
 | 90th percentile | The smallest value with at least 90% of the values at or below it |
 | Other rating scales | Good or bad: the share of good. Name the scale |
@@ -66,13 +67,14 @@ Report by team, channel, category or priority, never per agent, also when the ex
 What waits for someone on the day of the export. Find it with the script, over all exports together, with one search for each kind; add what the previous review listed as open and this export does not show as finished. Give every kind its number, also when it is 0:
 
 - tickets nobody has ever answered;
+- moved tickets with no reply since the move, never added to the kind above nor to those past the first-reply target;
 - tickets where the customer wrote last;
 - tickets past their target;
 - tickets whose target runs out before the next review, with the time it runs out;
 - promises to a customer that have a date;
 - open tickets whose owner is not available.
 
-When the files cannot show a kind, write `not measured` beside it. Then read the tickets found and name at most ten, the most serious first and at least the most serious of each kind, each with its ticket number, what is due and when, and the team or role that must act, or `needs an owner`.
+When the files cannot show a kind, write `not measured` beside it. Then read the tickets found and name at most ten, the most serious first and at least the most serious of each kind, each with its ticket number, what is due and when, and the team or role that must act, or `needs an owner`. Below the ten, list the bare ticket numbers of the rest that a later export may not show as open, such as tickets closed without a reply.
 
 No colleague's name stands in the file, and nothing is counted or grouped by owner; write `owner not available`, never who, why or until when. Give names only in your reply, when the user needs them to hand the work over. When a review of a later period exists, leave the section out.
 

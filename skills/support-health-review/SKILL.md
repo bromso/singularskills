@@ -76,6 +76,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 ## Output
 
 The health review written to `.singularskills/support/<project>/07-health.md`. Present a summary to the user highlighting:
+- The figures to check before the report is sent: each that rests on a reading you chose or on a date known only roughly, and each that replaces a figure in an earlier report
 - The most serious open work, and what has no owner
 - CSAT top-2-box and SLA attainment for P1 and P2
 - The two categories driving the most volume

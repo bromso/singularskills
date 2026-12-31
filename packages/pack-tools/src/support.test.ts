@@ -240,6 +240,32 @@ describe("figures say how they were counted", () => {
 		expect(row("Which tickets belong to the period")).toContain("is open again counts");
 		expect(metrics).toContain("Give each figure for all tickets together first");
 	});
+	test("the rules on counting do not contradict each other", () => {
+		const row = (start: string) =>
+			metrics.split("\n").find((line) => line.startsWith(`| ${start}`)) ?? "";
+		expect(row("Closed in one go")).toContain("without a reply from a person count as open");
+		expect(row("Reopened tickets")).toContain("those open again stand beside it with their number");
+		expect(row("Clock")).toContain("Report times in open hours");
+		expect(row("Merged, duplicate")).toContain("nothing is added from the copy");
+		expect(row("Calls")).toContain("a call with a further reply has two");
+		expect(row("Moved from another desk or system")).toContain('"at the latest"');
+		expect(row("Moved from another desk or system")).toContain("goes into the calculation");
+		expect(row("Changed or unknown counting")).toContain(
+			"leave out what was created after that period's end",
+		);
+		expect(metrics).toContain("Both parts of a share are drawn from the same tickets.");
+		const open = /## Open work\n([\s\S]*?)\n## /.exec(metrics)?.[1] ?? "";
+		expect(open).toMatch(/^- moved tickets with no reply since the move, never added to/m);
+		expect(open).toContain("list the bare ticket numbers");
+	});
+	test("the user is told which figures to check, and the docs promise no more than was shown", () => {
+		const output = body("support-health-review").split("## Output")[1] ?? "";
+		expect(output).toContain("The figures to check before the report is sent");
+		expect(page("health-review")).toContain("Check the main figures before you send a report");
+		expect(page("health-review")).toContain(
+			"not been shown to be more accurate than Claude without it",
+		);
+	});
 	test("a change is called better or worse only when it stands without what happened once", () => {
 		expect(body("support-health-review")).toContain(
 			"Before you call a change better or worse, compute it again without what happened only once",
