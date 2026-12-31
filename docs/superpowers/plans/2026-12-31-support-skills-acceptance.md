@@ -76,8 +76,12 @@ Three reviewers (a support lead's path; tests, generated text and the workflow; 
 - Nothing recorded which policy limits customers are told, so an internal one could be given as the reason for a no.
 - Affected customers' names could stand in an incident file that git takes.
 
-The fixes have not been scored.
+The fixes have not been scored. One more small session tried the second call during an outage: it continued the incident, left the first notice as it was, drafted the resolution notice, and kept a named customer out of both files. **It missed one of the new rules:** the notice says "we do not know yet" whether failed payments were charged, which the user had not said. The reply names that sentence first among the things to settle before posting.
+
+## CI
+
+The full set ran locally on commit `828cc87d` and passed: build, Biome, skill lint, pack checks, evals (dry), rename check, plugin validation, all tests (962, 165 and 104) and the install smoke test. Only this record changed after that.
 
 ## Cost
 
-$37.11 by Claude Code's count: $31.79 for the stop test and $5.32 for the twelve small sessions. The owner first agreed to $36, then to $40. The agents that wrote, scored and settled are not included.
+$37.58 by Claude Code's count: $31.79 for the stop test, $5.32 for the twelve small sessions and $0.47 for the one after the review. The owner first agreed to $36, then to $40. The agents that wrote, scored and settled are not included.
