@@ -21,6 +21,14 @@ const skillsWith = (text: string): string[] =>
 const WHICH_DEAL =
 	"**Which deal.** Settle this before you append the `started` line. When the first word typed is not a deal's name (nothing was typed, or it begins the notes), take the deal from the request, the notes or this conversation; when they do not show it, ask, and list the folders in `.singularskills/sales/` except `playbook`. When `<project>` has no folder there but a similar name has, ask whether that one is meant. A name with no similar folder is a new deal: say so in your reply.";
 
+const BUYER = [
+	"**Text for the buyer never holds:** the discount limit, that something waits for approval or who approves it, or a discount or term discussed only on the seller's side; qualification, or doubts and guesses about the deal; what someone at the buyer said in confidence, or a judgement or complaint about a colleague (who decides, and who does what by when, may be said); another customer's facts; the names of internal files or skills, Decisions, Open questions or `<unknown>`.",
+	"**It never misleads the buyer about where they stand.** What the seller's side has not settled is called not agreed yet: the seller will come back on it, with a date only if the user gave one, and not why. If the seller has already said yes to it, the text says that this yes is not final. A no is said plainly when the buyer has heard it or the user says that it is the answer; otherwise tell the user that the buyer is owed that no. What the product does not do is said plainly when the buyer asked for it or said that they need it.",
+].join("\n\n");
+
+const ONE_DEAL =
+	"**One deal at a time.** Every fact about a customer that you use is about this buyer. The seller's own price list, policy, product material, guides and customer profile may be used, without the names or facts of the customers behind them. Leave out what comes from another deal's folder, from a file about another customer or from this conversation about another deal; when the user gave you such a file, say so in the part of your reply that is for the user. Name a reference customer only when the user says that it may be named.";
+
 const keep = (name: string): string =>
 	`first move it to \`${name}-<date>.md\` (today's date as \`YYYY-MM-DD\`; if that name is taken, add \`-2\`, \`-3\` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it.`;
 
@@ -70,7 +78,86 @@ describe("an older version is kept", () => {
 		["sales-proposal", "04-proposal"],
 		["sales-proposal", "proposal-for-buyer"],
 		["sales-close-plan", "05-close"],
+		["sales-solution", "value-case-for-buyer"],
+		["sales-close-plan", "action-plan-for-buyer"],
 	])("%s keeps %s.md under its date", (skill, name) => {
 		expect(body(skill)).toContain(keep(name));
 	});
+});
+
+describe("text for the buyer holds nothing internal", () => {
+	const forBuyer = [
+		"sales-call-prep",
+		"sales-close-plan",
+		"sales-follow-up",
+		"sales-objection",
+		"sales-proposal",
+		"sales-solution",
+	];
+	test("the six skills that write for the buyer carry the same rule", () => {
+		expect(skillsWith(BUYER)).toEqual(forBuyer);
+	});
+	test("the proposal tells the buyer which terms apply, and keeps the limit out of the price", () => {
+		expect(body("sales-proposal")).not.toContain("without mentioning the request");
+		expect(body("sales-proposal")).toContain(
+			"Never use the largest discount in the policy on your own",
+		);
+	});
+	test("an approval mark always says where it goes", () => {
+		const files = readdirSync(skillsRoot, { recursive: true, encoding: "utf8" })
+			.filter((file) => /^sales-.*\.md$/.test(file))
+			.map((file) => path.join(skillsRoot, file))
+			.concat(path.join(repoRoot, "references/sales/qualification.md"));
+		const loose = /marked \*\*for approval\*\*(, with who approves)?\./m;
+		expect(files.filter((file) => loose.test(readFileSync(file, "utf8")))).toEqual([]);
+	});
+	test.each([
+		["sales-solution", "value-case-for-buyer.md"],
+		["sales-close-plan", "action-plan-for-buyer.md"],
+	])("%s keeps its own file inside and writes %s", (skill, file) => {
+		expect(body(skill)).toContain("Internal. Do not send");
+		expect(body(skill)).toContain(`\`.singularskills/sales/<project>/${file}\``);
+	});
+	test("approvals on the seller's side stand apart from the plan the buyer sees", () => {
+		expect(body("sales-close-plan")).toContain("**Our own steps**");
+	});
+	test.each([
+		["sales-follow-up", "**To send**"],
+		["sales-objection", "**To say**"],
+		["sales-call-prep", "**Agenda to send**"],
+	])("%s answers with the user's part first and %s last", (skill, heading) => {
+		const output = body(skill).split("## Output")[1] ?? "";
+		expect(output.indexOf("**For you**")).toBeGreaterThan(-1);
+		expect(output.indexOf(heading)).toBeGreaterThan(output.indexOf("**For you**"));
+		expect(output).toContain("nothing after it");
+	});
+});
+
+describe("one deal at a time", () => {
+	test("the nine skills that work on a deal carry the same rule", () => {
+		expect(skillsWith(ONE_DEAL)).toEqual([
+			"sales-call-prep",
+			"sales-close-plan",
+			"sales-deal-review",
+			"sales-discovery",
+			"sales-follow-up",
+			"sales-objection",
+			"sales-proposal",
+			"sales-qualify",
+			"sales-solution",
+		]);
+	});
+	test.each(["sales-follow-up", "sales-objection", "sales-call-prep"])(
+		"%s does not take the only folder there for this buyer's",
+		(skill) => {
+			expect(body(skill)).not.toContain("with exactly one deal folder there");
+			expect(body(skill)).toContain("shows that it is this buyer's");
+		},
+	);
+	test.each(["sales-icp", "sales-pipeline-review", "sales-win-loss"])(
+		"%s never writes in a deal's folder",
+		(skill) => {
+			expect(body(skill)).toContain("never a deal's own folder");
+		},
+	);
 });

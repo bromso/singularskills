@@ -18,6 +18,8 @@ Draft the proposal for "$ARGUMENTS": the buyer's situation, what they get, what 
 
 **Which deal.** Settle this before you append the `started` line. When the first word typed is not a deal's name (nothing was typed, or it begins the notes), take the deal from the request, the notes or this conversation; when they do not show it, ask, and list the folders in `.singularskills/sales/` except `playbook`. When `<project>` has no folder there but a similar name has, ask whether that one is meant. A name with no similar folder is a new deal: say so in your reply.
 
+**One deal at a time.** Every fact about a customer that you use is about this buyer. The seller's own price list, policy, product material, guides and customer profile may be used, without the names or facts of the customers behind them. Leave out what comes from another deal's folder, from a file about another customer or from this conversation about another deal; when the user gave you such a file, say so in the part of your reply that is for the user. Name a reference customer only when the user says that it may be named.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 4 (Proposal) of the Deal Cycle workflow (`sales`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `sales` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
@@ -32,23 +34,27 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
 
 ## Process
 
+**Text for the buyer never holds:** the discount limit, that something waits for approval or who approves it, or a discount or term discussed only on the seller's side; qualification, or doubts and guesses about the deal; what someone at the buyer said in confidence, or a judgement or complaint about a colleague (who decides, and who does what by when, may be said); another customer's facts; the names of internal files or skills, Decisions, Open questions or `<unknown>`.
+
+**It never misleads the buyer about where they stand.** What the seller's side has not settled is called not agreed yet: the seller will come back on it, with a date only if the user gave one, and not why. If the seller has already said yes to it, the text says that this yes is not final. A no is said plainly when the buyer has heard it or the user says that it is the answer; otherwise tell the user that the buyer is owed that no. What the product does not do is said plainly when the buyer asked for it or said that they need it.
+
 1. **Get the pricing policy:** list prices, the discount the seller may give without approval, who approves more, and standard terms. Ask once if not given; read the seller's own marketing project in `.singularskills/marketing/*/` (marketing projects are named after the seller's product or company, not the buyer: with exactly one folder there, use it; with several, ask once which is the seller's) for pricing work when it exists. Never invent a price.
 
-2. **Open with the buyer's situation,** in their words, so the buyer recognises their problem.
+2. **Open with the buyer's situation,** in their words, so the buyer recognises their problem. Quote the buyer without naming who said it.
 
 3. **Scope and outcomes:** what is included, what is not, and the outcomes tied to the buyer's metrics, using the value case from `03-solution.md`, when there is one, with its label (computed or illustration).
 
-4. **Options:** two or three where useful (for example, a smaller start and the full scope), each priced from the policy. A discount or term the buyer asked for beyond the policy is not offered: the internal file marks it **for approval**, with who approves, and the buyer's file shows the price within policy without mentioning the request, the limit or the approval.
+4. **Options:** two or three where useful (for example, a smaller start and the full scope), each priced from the policy. A discount or term the buyer asked for beyond the policy is not offered: the internal file marks it **for approval**, with who approves; the buyer's file states the price and the terms that apply. When the buyer asked for or was told something else, one neutral sentence says that these terms apply instead. Use the list price, or the discount that the user names or that the buyer has been offered within policy. Never use the largest discount in the policy on your own; when the price does use it, say so in your reply.
 
 5. **Assumptions and terms:** what the price assumes, and terms to confirm with legal (`/legal-contract-review` for the contract itself).
 
 6. **Next steps** with dates, which become the start of the close plan.
 
-7. **Honest selling.** No false urgency, no fake scarcity, no misrepresentation of the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated; anything beyond it is marked **for approval** in the internal file, with who approves.
+7. **Honest selling.** No false urgency, no fake scarcity, no misrepresentation of the product or a competitor, and no commitment (discount, term, date, feature) beyond the policy the user stated; anything beyond it is marked **for approval**, with who approves, in the internal file or in the part for the user, never in text for the buyer.
 
 8. **Write the buyer's file** to `.singularskills/sales/<project>/proposal-for-buyer.md`: the situation, scope, outcomes, options with prices, assumptions, terms and next steps, ready to send, without frontmatter. If it already exists, first move it to `proposal-for-buyer-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it.
-   - It never holds the discount limit, a note about approval or who approves, a request that was turned down, internal qualification or doubts about the deal, the names of internal files or skills, Decisions, Open questions or `<unknown>`.
-   - Where a fact is missing, leave the sentence out and list the gap in the internal file. If the gap makes the proposal unfit to send (no price, no scope), say so in your reply.
+   - It follows the two rules on text for the buyer at the top of this process. When the user names the file, write the buyer's text there and only there, and give that name in the internal file.
+   - Where a fact is missing, leave the sentence out and list the gap in the internal file. If the buyer asked about it, say that the seller will come back on it. If the gap makes the proposal unfit to send (no price, no scope), say so in your reply.
 
 9. **Write the artifact** to `.singularskills/sales/<project>/04-proposal.md`, the internal file, with the options and their price against the policy, the assumptions, the next steps and the approvals. If it already exists, first move it to `04-proposal-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Its first line under the frontmatter is "Internal. Do not send; send `proposal-for-buyer.md`." Its sections:
    - **Options:** a table with each option, what it includes, its price, and its position against the policy;
