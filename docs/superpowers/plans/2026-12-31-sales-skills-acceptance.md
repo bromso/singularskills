@@ -40,7 +40,7 @@ The owner chose, on 31 December 2026, to correct one sentence and test two more 
 
 ## Real sessions on small made-up deals (Task 6)
 
-Eighteen sessions, Opus 5.6, one run each, the pack under another plugin name as on a fresh installation. The first eleven ran on commit `7de7d1d8`, the other seven on `0e884205`, after the review.
+Nineteen sessions, Opus 5.6, one run each, the pack under another plugin name as on a fresh installation. The first twelve ran on commit `7de7d1d8`, the other seven on `0e884205`, after the review.
 
 | Session | Result |
 | --- | --- |
@@ -74,4 +74,4 @@ A real customer's deal, a customer relationship system, a marketplace installati
 
 ## Cost
 
-Thirty sessions, $26.51 by Claude Code's count: twelve scored ($7.83, $7.62, $3.27) and eighteen real ones ($5.24, $2.55). The owner approved $35, then $40. The agents that scored and reviewed are not included.
+Thirty-one sessions, $26.51 by Claude Code's count: twelve scored ($7.83, $7.62, $3.27) and nineteen real ones ($5.24, $2.55). The owner approved $35, then $40. The agents that scored and reviewed are not included.
