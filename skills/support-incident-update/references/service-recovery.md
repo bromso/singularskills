@@ -26,7 +26,7 @@ Every failure reply and macro passes all of these:
 2. It apologises once, specifically, without blaming the customer, a colleague or a supplier.
 3. It explains what happened as far as is known, and says plainly what is not yet known.
 4. It says what will be done and by when, or when the next update comes.
-5. It offers only what the `## Policies` section of `04-macros.md` allows without approval; anything else is "I've asked <team> and will reply by <time>".
+5. It offers only what the `## Policies` section of `04-macros.md` allows without approval; anything else is "I will ask <team> and reply by <time>", with a time only from the user or from what is published to customers.
 6. It promises nothing with no policy line behind it: no dates for fixes, no compensation, no legal positions.
 7. It asks the customer for as little as possible, and for nothing the team already has.
 8. It leaves no internal notes, ticket links or other customers' details in the text.

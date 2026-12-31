@@ -17,7 +17,7 @@ Score the support conversation in "$ARGUMENTS" and say what would have made it b
 
 The conversation: pasted text, or a file path in `$ARGUMENTS`. When `$ARGUMENTS` or the request names a project, use that name as `<project>` whether or not its folder exists yet in `.singularskills/support/` (create it when you write). With no project named: with exactly one folder there, use it; with several, ask which; with none at all, ask for a project name.
 
-Read whichever of `.singularskills/support/<project>/02-taxonomy.md`, `04-macros.md` (voice and `## Policies`), `03-knowledge.md` and `05-escalation.md` exist; none is required.
+Read whichever of `.singularskills/support/<project>/02-taxonomy.md`, `04-macros.md` (voice and `## Policies`), `replies-to-load.md` or the replies file that `04-macros.md` names (the texts; in an older project they stand in `04-macros.md`), `03-knowledge.md` and `05-escalation.md` exist; none is required.
 
 Append this line to `.singularskills/log.jsonl` before you write the review (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-qa-review","workflow":"support","phase":null,"project":"<project>","event":"started","artifact":"qa/<date>-<slug>.md","note":""}`, where `<date>` is today as `YYYY-MM-DD` and `<slug>` is two to four words naming the topic, never the customer.
 

@@ -40,6 +40,11 @@ const WHAT_IS_THERE =
 const SCRIPTS =
 	"Scripts read the export where the user keeps it and write only counts, times, shares, ticket numbers and `acct-` identifiers, never ticket text, names, emails, phone numbers or raw account IDs. `acct-` identifiers go only to `private/`. None of what is forbidden stands in the script itself either; the address of an automatic sender may.";
 
+const CUSTOMER = [
+	"**Text for customers never holds:** an internal limit on what an agent may offer without approval (a term that customers are told, such as a refund period, may be stated); an internal target; a guess about the cause; another customer's details; the name of a colleague, unless the user says that customers may know it (say the role instead); the names of internal files or skills; or `<unknown>`. A `<check: …>` is never taken out to make a text look ready: the text stays internal until it is settled, or, in a file the user named, keeps the mark, and your reply says first that it is not ready.",
+	'**It promises only what has a source, and says no plainly.** An offer needs a policy line. When a policy line says no, the text says so, with the reason a customer may know, and never calls the matter open. A time or a date comes from the user or from what is published to customers; without one, leave a placeholder such as `<time of next reply>` and tell the user. Write "I will ask", not "I have asked", unless the user says that it was done. Link an article only when the user, the **Articles** table or the help centre shows that it is published; otherwise leave the link out and tell the user which article is missing.',
+].join("\n\n");
+
 const reference = (name: string): string =>
 	readFileSync(path.join(repoRoot, "references/support", name), "utf8");
 const metrics = reference("support-metrics.md");
@@ -201,5 +206,58 @@ describe("figures say how they were counted", () => {
 	test("no article is said to remove the contacts it is about", () => {
 		for (const [name, text] of domainTexts())
 			expect(text, name).not.toMatch(/deflect|would prevent/i);
+	});
+});
+
+describe("text for customers stands apart from what stays inside", () => {
+	test("four skills share one rule on what a customer never reads", () => {
+		expect(skillsWith(CUSTOMER)).toEqual([
+			"support-incident-update",
+			"support-knowledge-base",
+			"support-macros",
+			"support-reply",
+		]);
+	});
+	test.each([
+		"support-macros",
+		"support-knowledge-base",
+		"support-escalation",
+		"support-service-levels",
+		"support-incident-update",
+	])("%s marks its own file as internal", (skill) => {
+		expect(body(skill)).toContain('first line under the frontmatter is "Internal. Do not send."');
+	});
+	test.each([
+		["support-macros", "replies-to-load.md`"],
+		["support-reply", "replies-to-load.md`"],
+		["support-qa-review", "replies-to-load.md`"],
+		["support-knowledge-base", "articles/<slug>.md`"],
+		["support-incident-update", "<date>-<slug>-for-customers.md`"],
+	])("%s knows the file %s", (skill, file) => {
+		expect(body(skill)).toContain(file);
+	});
+	test.each([
+		["support-reply", "**To send**"],
+		["support-incident-update", "**To post**"],
+	])("%s puts the user's own notes first and the customer's text last", (skill, last) => {
+		const output = body(skill).split("## Output")[1] ?? "";
+		expect(output).toContain("**For you**");
+		expect(output.indexOf(last)).toBeGreaterThan(output.indexOf("**For you**"));
+		expect(output).toContain("nothing after it");
+	});
+	test("a reply takes a time only from the user or from a published promise", () => {
+		expect(body("support-reply")).toContain("06-service-levels.md");
+		expect(body("support-reply")).toContain("`proposed`");
+		expect(body("support-service-levels")).toContain("or `proposed`");
+		expect(reference("service-recovery.md")).not.toContain("I've asked");
+	});
+	test("the first outage notice waits for nothing", () => {
+		expect(body("support-incident-update")).toContain("Never wait for");
+		expect(body("support-incident-update")).toContain("`<time zone>`");
+	});
+	test("one article can be asked for without a plan for the help centre", () => {
+		expect(body("support-knowledge-base")).toContain(
+			"description: Plan the help centre or write single help articles",
+		);
 	});
 });

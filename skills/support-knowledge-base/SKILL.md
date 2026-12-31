@@ -1,6 +1,6 @@
 ---
 name: support-knowledge-base
-description: Plan the help centre — its structure, an article backlog ranked by how many contacts each question causes, an article template and the rule for turning tickets into articles — with the top three articles drafted. Use when the user wants customers to answer their own questions instead of contacting support. Not for writing replies to tickets; see /support-macros.
+description: Plan the help centre or write single help articles — its structure, an article backlog ranked by how many contacts each question causes, a template, the rule for turning tickets into articles, and the articles in full. Use when the user wants customers to answer their own questions instead of contacting support, or asks for one help article. Not for replies to tickets; see /support-macros.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: support
@@ -32,7 +32,13 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 **What is already there stays.** When a file you are about to write exists, whether it is the artifact, another file in this folder or one the user names, read it first, change only what the request or newer material changes, and keep the rest. Say in your reply what you changed, and never drop a category, a policy line or a target without saying so.
 
+**Text for customers never holds:** an internal limit on what an agent may offer without approval (a term that customers are told, such as a refund period, may be stated); an internal target; a guess about the cause; another customer's details; the name of a colleague, unless the user says that customers may know it (say the role instead); the names of internal files or skills; or `<unknown>`. A `<check: …>` is never taken out to make a text look ready: the text stays internal until it is settled, or, in a file the user named, keeps the mark, and your reply says first that it is not ready.
+
+**It promises only what has a source, and says no plainly.** An offer needs a policy line. When a policy line says no, the text says so, with the reason a customer may know, and never calls the matter open. A time or a date comes from the user or from what is published to customers; without one, leave a placeholder such as `<time of next reply>` and tell the user. Write "I will ask", not "I have asked", unless the user says that it was done. Link an article only when the user, the **Articles** table or the help centre shows that it is published; otherwise leave the link out and tell the user which article is missing.
+
 ## Process
+
+When the user asks only for certain articles, leave out steps 2, 3 and 5, write those articles, and add to or update only **Articles** in `03-knowledge.md`.
 
 1. **Review what exists:** ask the user for the current help centre (a URL, an export or a list of article titles) and read what you are given. Note articles that are missing, outdated or answer the wrong question.
 
@@ -44,22 +50,23 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 5. **Set the rule for new articles:** when a question appears in more than a set number of tickets in a period (ask the user for the number; suggest five a month), an agent proposes an article; who approves it; and who checks each article and how often.
 
-6. **Draft the top three articles** of the backlog in full, using the template. Keep every claim to what the user or their documents state; mark anything you could not confirm as `<check: …>`.
+6. **Write the articles** the user asked for, or the top three of the backlog, in full, using the template. Keep every claim to what the user or their documents state; mark anything you could not confirm as `<check: …>`. Write the date last checked only when someone has checked the article; otherwise leave it out. An article with nothing left to check goes to `.singularskills/support/<project>/articles/<slug>.md`, or to the file the user names, without frontmatter, marks or notes. One with an open step stays in `03-knowledge.md` with its `<check: …>`; when the user named a file for it, it goes there with the mark, and your reply says first that it is not ready and what would settle it.
 
-7. **Write the artifact** to `.singularskills/support/<project>/03-knowledge.md` with sections:
+7. **Write the artifact** to `.singularskills/support/<project>/03-knowledge.md`. Its first line under the frontmatter is "Internal. Do not send." Sections:
    - **Current state** — what exists and what is missing
    - **Structure** — sections and their order
    - **Article backlog** — the ranked table
    - **Article template**
    - **Maintenance** — the rule for new articles and reviews
-   - **Draft articles** — the top three in full
+   - **Articles** — a table: the article, its file, its state (`not ready`, `ready`, or `published` with its address, only when the user says so), and what must be settled by whom
+   - **Draft articles** — in full, those with a `<check: …>` left
 
 ## Output
 
-The knowledge base plan written to `.singularskills/support/<project>/03-knowledge.md`. Present a summary to the user highlighting:
-- The help centre sections
-- The three highest-ranked articles and how many contacts each question stands for
-- Every `<check: …>` placeholder in the drafts
+The plan written to `.singularskills/support/<project>/03-knowledge.md`, and each finished article to its own file. Present a summary to the user highlighting:
+- The help centre sections, when you planned them
+- The three highest-ranked articles and how many contacts each question stands for, when there is a backlog
+- First, every article that is not ready, with its `<check: …>` and what would settle it
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"support-knowledge-base","workflow":"support","phase":3,"project":"<project>","event":"finished","artifact":"03-knowledge.md","note":""}`.
 

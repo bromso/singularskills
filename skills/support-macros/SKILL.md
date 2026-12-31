@@ -32,6 +32,10 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 
 **What is already there stays.** When a file you are about to write exists, whether it is the artifact, another file in this folder or one the user names, read it first, change only what the request or newer material changes, and keep the rest. Say in your reply what you changed, and never drop a category, a policy line or a target without saying so.
 
+**Text for customers never holds:** an internal limit on what an agent may offer without approval (a term that customers are told, such as a refund period, may be stated); an internal target; a guess about the cause; another customer's details; the name of a colleague, unless the user says that customers may know it (say the role instead); the names of internal files or skills; or `<unknown>`. A `<check: …>` is never taken out to make a text look ready: the text stays internal until it is settled, or, in a file the user named, keeps the mark, and your reply says first that it is not ready.
+
+**It promises only what has a source, and says no plainly.** An offer needs a policy line. When a policy line says no, the text says so, with the reason a customer may know, and never calls the matter open. A time or a date comes from the user or from what is published to customers; without one, leave a placeholder such as `<time of next reply>` and tell the user. Write "I will ask", not "I have asked", unless the user says that it was done. Link an article only when the user, the **Articles** table or the help centre shows that it is published; otherwise leave the link out and tell the user which article is missing.
+
 ## Process
 
 1. **Find the voice:** read `.singularskills/branding/<project>/03-verbal.md` if it exists and follow its voice and tone. Otherwise propose a short voice (three traits, with a do and a don't for each), write the macros in it, and say in your reply which voice you chose.
@@ -44,23 +48,23 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 
 3. **Choose the macros:** when the user names the situations, exactly those; otherwise one for each of the most frequent contact reasons in the taxonomy or the user's tickets (usually 10 to 20), plus one for each failure type the user names (a bug, a wrong charge, a late delivery, an outage).
 
-4. **Write each macro** with:
-   - **Trigger** — the category and the condition that make it the right reply
-   - **Reply** — in the brand's voice, with placeholders in angle brackets (`<first name>`, `<order date>`)
+4. **Write each macro.** Its text goes only to the replies file: `.singularskills/support/<project>/replies-to-load.md`, or, when the user names a file, that file and no other. The replies file holds, for each reply, a heading with its name and the text under it, and nothing else: no frontmatter, trigger, check or note. The name says when to use the reply, for example "Refund, within 30 days". In an older project the texts in `04-macros.md` stay where they are, and new ones go to the replies file. For each macro:
+   - **Name and trigger** — the category and the condition that make it the right reply
+   - **Reply** — in the brand's voice, with placeholders in angle brackets (`<first name>`, `<order date>`), or in the help desk's own form when the user names it; nothing else stands in angle brackets
    - **Placeholders** — what each one needs and where the agent finds it
-   - **Article** — the knowledge-base article it links, from `03-knowledge.md`, if any
+   - **Article** — the knowledge-base article it links, when it is published; otherwise the article that is missing
    - **Before sending** — what the agent must check, naming the policy line the macro relies on
 
-5. **Apply service recovery:** every macro for a failure passes the checklist in `references/service-recovery.md`. A macro whose reply offers anything (money, time, a replacement) quotes the policy line that allows it; with no such line, the reply offers nothing and says who will decide.
+5. **Apply service recovery:** every macro for a failure passes the checklist in `references/service-recovery.md`. A macro whose reply offers anything (money, time, a replacement) quotes the policy line that allows it; with no such line, the reply offers nothing and says who will decide, by role; when a line says no, the reply says no and gives the reason.
 
-6. **Write the artifact** to `.singularskills/support/<project>/04-macros.md` with sections:
+6. **Write the artifact** to `.singularskills/support/<project>/04-macros.md`. Its first line under the frontmatter is "Internal. Do not send." Sections:
    - **Voice** — the voice the macros follow, and its source
    - **Policies** — may offer, needs approval, never promised
-   - **Macros** — each with its trigger, reply, placeholders, article and pre-send checks
+   - **Macros** — the name of the replies file, then for each reply its name, trigger, placeholders, article and pre-send checks, without the text
 
 ## Output
 
-The macros written to `.singularskills/support/<project>/04-macros.md`. Present a summary to the user highlighting:
+The replies written to `.singularskills/support/<project>/replies-to-load.md` or the file the user named, and the policy and checks to `.singularskills/support/<project>/04-macros.md`. Present a summary to the user highlighting:
 - The number of macros and the contact reasons they cover
 - The policy lines recorded, and every `no policy` gap
 - Any macro that needed a policy the user has not given

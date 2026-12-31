@@ -48,7 +48,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the
 
 5. **Keep the customer informed:** for each handoff, what the agent tells the customer at the handoff, how often they get an update while the ticket is away (in line with `references/service-recovery.md`: always say when the next update comes), and who owns the reply when the ticket comes back.
 
-6. **Write the artifact** to `.singularskills/support/<project>/05-escalation.md` with sections:
+6. **Write the artifact** to `.singularskills/support/<project>/05-escalation.md`. Its first line under the frontmatter is "Internal. Do not send." Sections:
    - **Tiers** — what each tier owns and may decide
    - **Triggers** — the priority × category table and the general triggers
    - **Handoffs** — each team, its route and what a ticket must carry

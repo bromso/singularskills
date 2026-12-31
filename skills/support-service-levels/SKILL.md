@@ -44,11 +44,11 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the priorities and `
 
 5. **Separate promise from target:** what is published to customers (usually looser, and only where the team meets it reliably) and what the team aims for internally. Never publish a target the staffing estimate says the team cannot meet.
 
-6. **Write the artifact** to `.singularskills/support/<project>/06-service-levels.md` with sections:
+6. **Write the artifact** to `.singularskills/support/<project>/06-service-levels.md`. Its first line under the frontmatter is "Internal. Do not send." When the user wants the published promises as text, they go alone in the file the user names. Sections:
    - **Targets** — the priority × channel table
    - **Clock** — hours, holidays, what pauses and what never pauses it
    - **Staffing** — the estimate, its script, and the gap against current hours
-   - **Published promises** — what customers are told
+   - **Published promises** — what customers are told, each line with where customers can read it, or `proposed`
    - **Internal targets** — what the team aims for
 
 ## Output
