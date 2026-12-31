@@ -10,22 +10,22 @@ phases:
   - phase: 2
     title: Discovery
     artifact: 02-discovery.md
-    requires: [01-qualify.md]
+    requires: []
     skills: [sales-discovery]
   - phase: 3
     title: Solution
     artifact: 03-solution.md
-    requires: [02-discovery.md]
+    requires: []
     skills: [sales-solution]
   - phase: 4
     title: Proposal
     artifact: 04-proposal.md
-    requires: [02-discovery.md, 03-solution.md]
+    requires: []
     skills: [sales-proposal]
   - phase: 5
     title: Close plan
     artifact: 05-close.md
-    requires: [04-proposal.md]
+    requires: []
     skills: [sales-close-plan]
   - phase: 6
     title: Review

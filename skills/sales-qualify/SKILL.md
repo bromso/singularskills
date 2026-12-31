@@ -16,6 +16,8 @@ Decide whether the deal in "$ARGUMENTS" deserves effort, and what is still unkno
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
+**Which deal.** Settle this before you append the `started` line. When the first word typed is not a deal's name (nothing was typed, or it begins the notes), take the deal from the request, the notes or this conversation; when they do not show it, ask, and list the folders in `.singularskills/sales/` except `playbook`. When `<project>` has no folder there but a similar name has, ask whether that one is meant. A name with no similar folder is a new deal: say so in your reply.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 1 (Qualify) of the Deal Cycle workflow (`sales`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `sales` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole Deal Cycle workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.
@@ -30,7 +32,7 @@ None — this is the first phase.
 
 1. **Find the ideal customer profile:** the newest file in any `.singularskills/sales/*/icp/` folder (usually `playbook/icp/`) when one exists; else the customer research in the seller's own marketing project in `.singularskills/marketing/*/` (marketing projects are named after the seller's product or company, not the buyer: with exactly one folder there, use it; with several, ask once which is the seller's); else ask the user, once, who their best customers are.
 
-2. **Gather what is known** from the user's notes, emails, CRM record or the conversation, and ask once, together, for anything missing: who the buyer is, how the deal started, who they have spoken to, and what the buyer has said they want.
+2. **Gather what is known.** Read `.singularskills/sales/<project>/02-discovery.md` in full when it exists; it is the newest account of the deal. Then gather what else is known from the user's notes, emails, CRM record or the conversation, and ask once, together, for anything missing: who the buyer is, how the deal started, who they have spoken to, and what the buyer has said they want.
 
 3. **Check fit** against the profile: each criterion met, not met or unknown.
 
@@ -42,7 +44,7 @@ None — this is the first phase.
 
 7. **Recommend** pursue, nurture or drop, with the reasons, and the unknowns that would change the recommendation.
 
-8. **Write the artifact** to `.singularskills/sales/<project>/01-qualify.md` with sections **Fit**, **MEDDPICC**, **People**, **No decision**, **Recommendation** and **Unknowns to close**. If it already exists (a re-qualification after discovery), keep the previous file as `01-qualify-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on) before you write, and mark what changed.
+8. **Write the artifact** to `.singularskills/sales/<project>/01-qualify.md` with sections **Fit**, **MEDDPICC**, **People**, **No decision**, **Recommendation** and **Unknowns to close**. If it already exists (a re-qualification after discovery), first move it to `01-qualify-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Mark what changed.
 
 ## Output
 
