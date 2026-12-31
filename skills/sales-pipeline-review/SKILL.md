@@ -26,7 +26,7 @@ Append this line to `.singularskills/log.jsonl` before you write the review (cre
    - **close dates in the past**
    - no activity for 30 days or more
    - stage against qualification: a late stage with an unknown economic buyer, decision process or paper process (from the deal's `02-discovery.md` and `01-qualify.md`, when they exist; where they differ, the one with the later `finished` date counts)
-   - a promise from the seller's side that is `overdue` in `02-discovery.md`
+   - a promise from the seller's side in `02-discovery.md` that is `overdue`, or `open` with a date before today
    - the forecast: amount by category, and how much of it sits on deals flagged above
    Scripts write only counts, amounts and deal or company names under `.singularskills/`; contact names, emails and phone numbers in the export never go into any file there.
 

@@ -26,11 +26,11 @@ What the skills write under `.singularskills/` in a project, for the conductor (
 | Event | Written by | When |
 | --- | --- | --- |
 | `started` | the member skill itself (the first paragraph of its Prerequisites) | It begins work on its artifact, once its gate has passed or been bypassed. |
-| `finished` | the member skill itself (its Output section) | It has written its artifact or its section. |
+| `finished` | the member skill itself (its Output section) | It has written its artifact or its section; `artifact` is `null` when nothing was written. |
 | `refused` | the member skill itself (the gate step in its Prerequisites) | Its gate refused and the user did not bypass it; written instead of `started`/`finished`, then the skill stops. `note` holds what the gate printed. |
 | `skipped` | the member skill itself (its Arguments paragraph) | The user bypassed its gate with `--skip-checks`; written before the artifact. `note` holds the reason or `none given`, or `reason not logged` in a private folder. |
 | `run-started` | `workflow` | The conductor starts running phases; `phase` is `null`, `note` names the first unapproved phase. |
-| `phase-approved` | `workflow` | The user approved a phase at the boundary; `phase` and `artifact` name it. |
+| `phase-approved` | `workflow` | The user approved a phase at the boundary; `phase` and `artifact` name it. `artifact` is `null` when the phase writes no file, or when the user went on without the file it should have written. |
 | `run-finished` | `workflow` | The run ended; `phase` is `null`, `note` is `complete`, `stopped before approving phase <n>` or `refused at phase <n>: <what the gate printed>`. |
 
 The conductor never writes `started`, `finished`, `refused` or `skipped`; the member skills do, whether the conductor invoked them or the user did. A member's lines carry its artifact folder as `workflow`, so in a cross-domain run the conductor reports the `refused` and `skipped` lines whose `project` matches and whose `workflow` is either the run's name or any member's folder.

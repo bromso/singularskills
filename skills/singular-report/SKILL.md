@@ -45,7 +45,7 @@ With any of them included, the report is **internal** (step 7).
 
    Give each phase a state: **approved** (logged approval), **written** (artifact present, no approval) or **missing**, as the `run-log.md` reference bundled with the `workflow` skill defines. A phase whose folder is private and left out is **approved** when an approval line you may use says so, else **private, not shown**; never call it missing.
 
-4. **Summarise per workflow and domain:** phases approved, written and missing; the key decisions (what was chosen, why, what was rejected); the open questions still standing; every skipped gate (frontmatter `gate: skipped` or a `skipped` log line), stated plainly.
+4. **Summarise per workflow and domain:** phases approved, written and missing (a phase approved without its file is **approved, nothing written**, and nothing to rely on); the key decisions (what was chosen, why, what was rejected); the open questions still standing; every skipped gate (frontmatter `gate: skipped` or a `skipped` log line), stated plainly.
 
 5. **Identify cross-domain connections**, using the decisions themselves:
    - Do the design decisions follow the research findings?

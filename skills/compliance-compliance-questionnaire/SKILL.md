@@ -60,6 +60,7 @@ None — this is a utility skill.
    - A question that still needs checking says "We will confirm this separately". List it in your reply, with who must check it.
    - A no stays a no. An answer that is true only in part says which part is in place and which is not, also when the form offers only yes or no.
    - A planned control or a date is given only when the user confirms that it is decided.
+   - An earlier questionnaire for another customer may show where the evidence is; nothing agreed with, true only for or naming that customer goes in. When you move its files, add that customer's name to the file name.
    - Evidence is named as the customer would receive it (title, issuer, date), never by a path or as an internal assessment.
    - The closing paragraph on legal and audit advice stands only in the internal file.
    - Read the file once more as the customer would, and remove anything internal that slipped in.
