@@ -18,17 +18,20 @@ The Health phase measures how support is performing against its service levels a
 
 ## Prerequisites
 
-Requires `.singularskills/support/<project>/02-taxonomy.md` and `06-service-levels.md`. Use `--skip-checks` to bypass.
+None required. A ticket export (CSV or JSON) for the period is what it needs; with several exports it uses them all. Reads `.singularskills/support/<project>/02-taxonomy.md` and `06-service-levels.md` when they exist.
+
+Run `/support-health-review` directly every month. `/workflow support` is for setting support up: once all its phases are approved, it has nothing left to run.
 
 ## What It Does
 
 <Steps>
 <Step>Computes the metrics in `support-metrics.md` from the export, each `computed` or `not measured`</Step>
-<Step>Checks SLA attainment per priority</Step>
+<Step>Lists open work: what is due, what waits for an answer, and what nobody can handle because its owner is away</Step>
+<Step>Checks SLA attainment per priority and channel, against the internal targets, and separately against what is published</Step>
 <Step>Finds the categories driving volume</Step>
-<Step>Lists at-risk accounts by a stable `acct-` identifier, never by personal data</Step>
+<Step>Lists accounts at risk in a private file, by a stable `acct-` identifier</Step>
 <Step>Compares with the previous review on a re-run</Step>
-<Step>Writes the review to `.singularskills/support/<project>/07-health.md`</Step>
+<Step>Writes the review to `.singularskills/support/<project>/07-health.md`, and a report for your manager or the product team when you ask for one</Step>
 </Steps>
 
 ## Output
@@ -36,13 +39,35 @@ Requires `.singularskills/support/<project>/02-taxonomy.md` and `06-service-leve
 <Output>
 Creates `.singularskills/support/<project>/07-health.md` containing:
 
+- Open work
 - Metrics
 - SLA attainment
 - Volume drivers
-- At-risk accounts
+- At-risk accounts: how many, and why
 - Trend
+- How it was measured
+
+The accounts themselves are in `private/at-risk-<start>-to-<end>.md`, which git ignores. The previous review is kept as `07-health-<start>-to-<end>.md`.
 </Output>
+
+## How the figures are counted
+
+A ticket export leaves many choices open: whether an automatic reply is a first reply, whether the clock stops at night, whether merged tickets count. The review follows what you say, then your service levels, then last month's review, and otherwise one fixed reading for each choice. It writes the readings it used under **How it was measured**, so that next month is counted the same way. Figures are never broken down per agent.
+
+Check the main figures before you send a report. Claude can still count wrongly, and two reviews of the same first month can differ where an export leaves a choice open. In our own tests, on two made-up companies, the review has not been shown to be more accurate than Claude without it. What it adds is a record of how each figure was counted, a list of open work, and the accounts at risk kept out of git. Your reply from Claude names the figures to check first.
+
+At most five customer quotes go into a report, with personal details replaced. Read each one before you share the report: replacing names does not make a quote anonymous.
+
+## From an identifier to an account
+
+`acct-` identifiers are made from the account IDs in your export. To see which account one stands for, ask for the list with company names in the same conversation, or save the short script in the skill's `references/support-metrics.md` as `acct.py` and run it on your own computer:
+
+```bash
+python3 -I acct.py export.csv account_id
+```
+
+It prints each identifier beside its account ID. Keep that list out of the repository.
 
 ## Next Step
 
-When the review finds accounts at risk, run `/marketing-churn-prevention` to design the interventions.
+When the review finds accounts at risk, run `/marketing-churn-prevention` to design the interventions. It does not open the support folder, so describe the reasons in general terms.

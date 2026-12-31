@@ -4,7 +4,7 @@ description: A seven-phase support operations cycle, from where customers contac
 kind: overview
 ---
 
-The Support domain sets up a customer support operation in seven phases: map, taxonomy, knowledge, responses, escalation, service levels and health. Each phase writes a numbered file to `.singularskills/support/<project>/` with the decisions made and the questions still open. Three utilities answer one ticket, review one conversation, and draft customer updates during an outage, reading whatever the phases have written.
+The Support domain sets up a customer support operation in seven phases: map, taxonomy, knowledge, responses, escalation, service levels and health. Each phase writes a numbered file to `.singularskills/support/<project>/` with the decisions made and the questions still open. Three utilities answer one ticket, review one conversation, and draft customer updates during an outage, reading whatever the phases have written. No phase refuses for lack of an earlier file: ask for a health review, saved replies or one help article straight away.
 
 Every number a support skill reports is labelled `computed` (from data you supplied, with the script shown), `not measured` or `target`. Ticket quotes in artifacts have names, emails, phone numbers and account numbers replaced by placeholders.
 
@@ -18,14 +18,14 @@ Every number a support skill reports is labelled `computed` (from data you suppl
 | Responses | `/support-macros` | Saved replies in the brand's voice, and the support policy |
 | Escalation | `/support-escalation` | Tiers, triggers and handoffs to other teams |
 | Service levels | `/support-service-levels` | Response and resolution targets and the staffing they need |
-| Health | `/support-health-review` | Metrics, SLA attainment and accounts at risk |
+| Health | `/support-health-review` | Metrics, open work, SLA attainment and accounts at risk |
 
 ## Utility Skills
 
 | Skill | Command | Purpose |
 |-------|---------|---------|
 | Reply | `/support-reply` | Draft a reply to one ticket, checked against policy |
-| QA Review | `/support-qa-review` | Score one conversation with quoted evidence |
+| QA Review | `/support-qa-review` | Review one conversation, with quoted evidence and no scores |
 | Incident Update | `/support-incident-update` | Customer updates during an outage |
 
 ## Artifact Flow
@@ -35,13 +35,18 @@ Every number a support skill reports is labelled `computed` (from data you suppl
   01-map.md              ← Channels, journey moments, contact reasons
   02-taxonomy.md         ← Categories, tags, priorities
   03-knowledge.md        ← Help centre plan and draft articles
-  04-macros.md           ← Voice, policies, saved replies
+  articles/              ← Finished help articles
+  04-macros.md           ← Voice, policies, when to use each reply
+  replies-to-load.md     ← The saved replies, ready for the help desk
   05-escalation.md       ← Tiers, triggers, handoffs
   06-service-levels.md   ← Targets, clock, staffing
-  07-health.md           ← Metrics, SLA attainment, at-risk accounts
-  qa/                    ← QA reviews
+  07-health.md           ← Metrics, open work, SLA attainment
+  private/               ← Accounts at risk (git ignores it)
+  qa/                    ← QA reviews (git ignores them)
   incidents/             ← Outage updates
 ```
+
+Text for customers has files of its own, with nothing internal in them. The numbered files open with "Internal. Do not send" where they hold policies, targets or checks.
 
 ## Data You Bring
 

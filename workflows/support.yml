@@ -10,30 +10,30 @@ phases:
   - phase: 2
     title: Taxonomy
     artifact: 02-taxonomy.md
-    requires: [01-map.md]
+    requires: []
     skills: [support-taxonomy]
   - phase: 3
     title: Knowledge
     artifact: 03-knowledge.md
-    requires: [02-taxonomy.md]
+    requires: []
     skills: [support-knowledge-base]
   - phase: 4
     title: Responses
     artifact: 04-macros.md
-    requires: [02-taxonomy.md, 03-knowledge.md]
+    requires: []
     skills: [support-macros]
   - phase: 5
     title: Escalation
     artifact: 05-escalation.md
-    requires: [02-taxonomy.md]
+    requires: []
     skills: [support-escalation]
   - phase: 6
     title: Service levels
     artifact: 06-service-levels.md
-    requires: [02-taxonomy.md, 05-escalation.md]
+    requires: []
     skills: [support-service-levels]
   - phase: 7
     title: Health
     artifact: 07-health.md
-    requires: [02-taxonomy.md, 06-service-levels.md]
+    requires: []
     skills: [support-health-review]

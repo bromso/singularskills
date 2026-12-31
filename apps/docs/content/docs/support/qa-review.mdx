@@ -1,13 +1,13 @@
 ---
 title: QA Review
-description: Score one support conversation against a QA rubric, with quoted evidence.
+description: Review how one support conversation was handled, with quoted evidence and no scores.
 command: "/support-qa-review <conversation>"
 kind: utility
 ---
 
 ## Purpose
 
-The QA Review skill scores how a support conversation was handled and names the two changes that would most improve it.
+The QA Review skill looks at how a support conversation was handled and names the two changes that would most improve it.
 
 ## Usage
 
@@ -23,14 +23,16 @@ None required. It reads the taxonomy, macros and policies, knowledge base and es
 ## What It Does
 
 <Steps>
-<Step>Scores accuracy, resolution, tone, effort, policy and escalation from 1 to 4</Step>
-<Step>Scores the outcome, process and treatment when the conversation handles a failure</Step>
-<Step>Quotes the evidence for each score, with personal data replaced</Step>
+<Step>Looks at accuracy, resolution, tone, effort, policy and escalation</Step>
+<Step>Looks at the outcome, process and treatment when the conversation handles a failure</Step>
+<Step>Quotes the evidence for each finding, with personal data replaced</Step>
 <Step>Names the two changes, each with a rewritten example</Step>
 </Steps>
 
 ## Output
 
 <Output>
-Creates `.singularskills/support/<project>/qa/<date>-<slug>.md` with the summary, scores, changes and strengths.
+Creates `.singularskills/support/<project>/qa/<date>-<slug>.md` with the summary, what the conversation shows, changes and strengths. Git ignores the `qa/` folder.
+
+The review gives no scores and compares no one: it is about the conversation, not the person.
 </Output>
