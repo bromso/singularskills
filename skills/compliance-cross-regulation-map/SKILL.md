@@ -35,6 +35,7 @@ None — this is a utility skill.
    - Show coverage visually — which controls satisfy the most regulations
 
 4. **Coverage analysis:**
+   - Coverage says which requirements a control would answer, not that it works. `Not shown` in an assessment is no evidence that a control is in place: do not count it as implemented
    - Identify controls with highest cross-regulation coverage (implement once, satisfy many)
    - Identify regulation-unique requirements — controls only required by one regulation
    - Calculate coverage percentage — what percentage of each regulation's requirements are met by shared controls

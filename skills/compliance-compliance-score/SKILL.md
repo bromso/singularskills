@@ -26,10 +26,12 @@ None — this is a utility skill.
    - Read `.singularskills/compliance/<project>/00-scope.md` for compliance priorities and weights (if available)
 
 2. **Per-regulation scoring:**
-   - For each regulation with an assessment: count controls by status — compliant, partially compliant, non-compliant, not applicable
-   - Calculate percentage compliance score per regulation
-   - Partially compliant controls count as 50% compliant
-   - Not applicable controls are excluded from the denominator
+   - **Status words.** The assessments use Met, Partial, Gap, Not shown and N/A. In older files: compliant, operating effectively, implemented, conforming, in place, in place with remediation, pass = Met; partial, designed effectively, partially implemented, minor nonconformity = Partial; non-compliant, gap, planned, not implemented, major nonconformity, not in place, fail = Gap; CSP managed = Met where the file names a current certification of the provider that covers it, else Partial. In an older file these words may rest on a policy or a claim alone: say so beside its result, and suggest assessing it again. A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.
+   - Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file (none, or one with frontmatter and no `## Open questions`), and the assessments whose official text was not opened, read only in part or not looked up: a line under their title says so.
+   - For each regulation with a finished assessment: count the requirements by status
+   - Score = (Met + 0.5 × Partial) ÷ (all rows except N/A), as a percentage
+   - `Not shown` counts as 0, and is given as a number of its own beside the score: "61%, with 14 of 93 not shown by the files"
+   - A duty marked *applies from* a later date is left out until that date, and listed with it
    - Document the scoring methodology transparently
 
 3. **Weighted overall score:**

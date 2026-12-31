@@ -284,7 +284,7 @@ Sixteen pull requests, each mergeable alone.
 | 1 | **Corrections** | Outdated legal facts, each checked at the primary source: EU AI Act dates, California's privacy thresholds with their effective dates, two standards. During a breach, `/security-incident-response` starts with live help placed before its gate and keeps a timeline in an ignored file; `/compliance-breach-notification` loses its gate. The proposal for the buyer becomes its own clean file, and the internal one stays as it is. |
 | 2 | **Shared engine** | §5's base, §6's privacy fixes, pointers allowed by the validator, the conductor test. Research unchanged. |
 | 3 | **Project management** | The first refreshed record: import, what changed, forecast, 10 first and 9 converted templates |
-| 4 | **Compliance frameworks** | `/compliance-assess` with one data file per framework instead of 29 skills. SOC 2, ISO 27001, GDPR and the EU AI Act written properly first; the rest moved **unchecked and marked so** (question 6) |
+| 4 | **Compliance frameworks** | `/compliance-assess` with one data file per framework instead of 29 skills. SOC 2, ISO 27001, GDPR and the EU AI Act written properly first; the rest moved **unchecked and marked so** (question 6). **Changed on 2026-12-29:** no file per framework; the command looks the current text up, and 12 short notes hold the facts checked at the source |
 | 5 | **Sales** | Buyer and seller sides kept apart, promises, clean documents with a basis file |
 | 6 | **Support** | One computed snapshot per period, computed values |
 | 7 | **Marketing** | Permission on quotes, slides and web pages as material, research findings cited |
@@ -352,7 +352,7 @@ below as they stand. *(owner)*
 | 3 | May the pack write documents that assess a named employee? The EU AI Act treats AI that evaluates workers as high-risk. | Not until a lawyer has checked. Performance reviews wait, growth plans use only the person's own goals and self-review, and support conversations are no longer scored. |
 | 4 | Today no customer text from support tickets is saved at all. May a few quotes per report be saved, with personal details replaced? The script cannot catch every name, so a person must read them before the report is shared. | Yes. Product teams act on customers' own words. |
 | 5 | Documents come out as text files. Contract changes, customer questionnaires and forecasts are normally exchanged in Word or Excel. Is text enough? | Text, plus a CSV file that opens in Excel for every table that will be worked on. Word later, if missed. |
-| 6 | About 25 compliance frameworks have not been checked against the official text, and some are known to have errors. May they stay available meanwhile? | Yes, with "not checked against the official text" in the first line, and never rated better than *thin*. |
+| 6 | About 25 compliance frameworks have not been checked against the official text, and some are known to have errors. May they stay available meanwhile? | Yes, with "not checked against the official text" in the first line, and never rated better than *thin*. **Changed by the owner on 2026-12-29:** the texts are removed after a test in which they added little; see the [acceptance record](../plans/2026-12-29-compliance-assess-acceptance.md). |
 
 One call the owner may want to change: tax, VAT and payroll are country-neutral
 and take every rate from the user, with import of Swedish SIE files.

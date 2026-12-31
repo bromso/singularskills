@@ -1,6 +1,6 @@
 ---
 name: legal-ccpa-compliance
-description: Analyze CCPA/CPRA obligations legally — applicability thresholds, consumer-rights procedures, notice at collection, the Do Not Sell or Share link, and service-provider contract terms. Use when the user needs to know whether CCPA applies and what their notices, request procedures and vendor contracts must say. Not for a scored control-gap assessment; see /compliance-ccpa.
+description: Analyze CCPA/CPRA obligations legally — applicability thresholds, consumer-rights procedures, notice at collection, the Do Not Sell or Share link, and service-provider contract terms. Use when the user needs to know whether CCPA applies and what their notices, request procedures and vendor contracts must say. Not for a control-gap assessment; see /compliance-ccpa.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: legal
@@ -12,7 +12,7 @@ metadata:
 
 Assess and implement CCPA/CPRA compliance for "$ARGUMENTS". Determine applicability, map consumer rights procedures, define notice requirements, and establish service provider agreements.
 
-See also `/compliance-ccpa` for a scored control-gap assessment of CCPA/CPRA request handling, opt-outs and vendor terms.
+See also `/compliance-ccpa` for an assessment of every CCPA duty from your own files.
 
 > **Note:** AI-generated legal content does not constitute legal advice. Consult a qualified attorney.
 

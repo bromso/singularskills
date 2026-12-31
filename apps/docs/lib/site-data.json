@@ -45,7 +45,7 @@
 		{
 			"slug": "compliance",
 			"name": "compliance",
-			"skills": 51,
+			"skills": 52,
 			"hasEvals": true
 		},
 		{
@@ -250,7 +250,7 @@
 		}
 	],
 	"totals": {
-		"skills": 342,
+		"skills": 343,
 		"plugins": 21,
 		"evalSuites": 21,
 		"agents": 7

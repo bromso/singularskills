@@ -53,12 +53,13 @@ For one `{workflow, project, phase}`:
 - **written** — no `phase-approved` line exists, but every member of the phase has written. "Written" is decided per member, not by the file existing, because a cross-domain run can point at a file another run wrote:
   - a single-writer artifact is written by the member when it exists and its frontmatter `skill` is that member;
   - a shared artifact is written by a member when it has that member's own `## <Skill title>` section, opening with the member's italic line;
-  - a folder artifact is written by a member when it holds a file whose frontmatter `skill` is that member.
+  - a folder artifact is written by a member when it holds a file whose frontmatter `skill` is that member;
+  - a member with `scripts/items.sh` writes one file per item (`compliance-assess`, one per framework), and `member.sh <member> missing <project> "<project root>"` says how far it is. It has written only when `missing` prints `complete`; anything else means partly written (not started, when the folder holds no file): name what it prints. An older file counts by its name, not by its `skill`; this holds also where files have no frontmatter. Its phase is not approved until then; an item the user leaves out moves to `**Not assessed now:**` with the reason.
 - **written-unlogged** — written before the run log existed: the artifact exists but has no frontmatter (a folder artifact: holds files, none with frontmatter), or a shared artifact has a member's section without its italic opener. It counts as written by that member; the conductor does not re-run the member, reports the phase as written-unlogged and offers it for approval.
 - **partly written** — some members have written, not all.
 - **missing** — none has.
 
-A phase with no `artifact` in its workflow file (approval-only, such as a cross-domain report phase) is either approved or missing; nothing later requires it. `singular-status` may collapse written, written-unlogged and partly written into "written".
+A phase with no `artifact` in its workflow file (approval-only, such as a cross-domain report phase) is either approved or missing; nothing later requires it. `singular-status` may collapse written, written-unlogged and partly written into "written", except for `compliance` phase 1, which it gives as `N files, not approved`.
 
 Gates (`scripts/gate.sh` in a member skill) check only that the `requires` artifacts exist; approval is the conductor's concern.
 

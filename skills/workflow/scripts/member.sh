@@ -4,6 +4,8 @@
 # Usage: member.sh <skill>                         print the skill's SKILL.md
 #        member.sh <skill> <file>                  print a file bundled with it (references/guide.md)
 #        member.sh <skill> gate <project> [root]   run its gate; exits as gate.sh does
+#        member.sh <skill> note <item>             run its items.sh, for a member that writes one
+#        member.sh <skill> missing <project> [root]  file per item; exits as items.sh does
 #
 # <skill> is `workflow` or a member of a bundled workflow, installed next to this skill. Exits 2
 # with a message for anything else. SKILL.md lets this script run without a question, and some
@@ -47,6 +49,11 @@ gate)
 		exit 0
 	fi
 	sh "$dir/scripts/gate.sh" "$3" "${4:-.}"
+	;;
+note | missing)
+	[ -f "$dir/scripts/items.sh" ] || die "$name has no scripts/items.sh"
+	shift
+	sh "$dir/scripts/items.sh" "$@"
 	;;
 /* | *..*) die "not a file of $name: $file" ;;
 *)

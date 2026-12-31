@@ -35,7 +35,11 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
    - Read `.singularskills/compliance/<project>/breach-readiness.md` if it exists; it replaces an older `01-assess/breach-notification.md`
 
 2. **Aggregate findings:**
-   - Extract all non-compliant and partially-compliant findings from each assessment
+   - **Status words.** The assessments use Met, Partial, Gap, Not shown and N/A. In older files: compliant, operating effectively, implemented, conforming, in place, in place with remediation, pass = Met; partial, designed effectively, partially implemented, minor nonconformity = Partial; non-compliant, gap, planned, not implemented, major nonconformity, not in place, fail = Gap; CSP managed = Met where the file names a current certification of the provider that covers it, else Partial. In an older file these words may rest on a policy or a claim alone: say so beside its result, and suggest assessing it again. A file with maturity levels or without status words gets no score: name it, and suggest `/compliance-assess <project> <framework>`.
+   - Name the frameworks on the `**Frameworks to assess:**` line of `00-scope.md` that have no finished file (none, or one with frontmatter and no `## Open questions`), and the assessments whose official text was not opened, read only in part or not looked up: a line under their title says so.
+   - Take every Gap and Partial row, and the findings, from each assessment
+   - `Not shown` enters the register as evidence to supply, not as a fault: say what record would show it and who can supply it. It gets no risk score until the evidence has been looked for
+   - Keep the date on a duty marked *applies from* a later date
    - Normalize finding descriptions for consistent comparison
    - Identify common root causes across findings
 
@@ -57,6 +61,8 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 
 6. **Write the artifact** — append to `.singularskills/compliance/<project>/02-remediate.md` under a `## Gap Analysis` section. Create the file with a `# Remediate — <project>` heading if it does not exist; if a `## Gap Analysis` section already exists, replace only that section. The section contains:
    - **Gap Register** — table with gap ID, description, affected regulations, risk score, effort score, urgency score, weighted priority
+   - **Evidence to Supply** — the `Not shown` requirements: what record would show each, who can supply it, affected regulations
+   - **Not Assessed Yet** — listed frameworks without a finished file, and assessments that rest on a text nobody opened
    - **Quick Wins** — gaps that can be closed rapidly with high impact
    - **Critical Gaps** — highest risk items requiring immediate attention
    - **Root Cause Analysis** — common themes across gaps
@@ -65,7 +71,7 @@ Read `.singularskills/compliance/<project>/00-scope.md`. If this file does not e
 ## Output
 
 The gap analysis appended to `.singularskills/compliance/<project>/02-remediate.md`. Present a summary to the user highlighting:
-- Total number of unique gaps identified
+- Total number of unique gaps identified, and separately the number of requirements that only lack evidence
 - Number of quick wins
 - Top 5 highest-priority gaps
 - Cross-regulation coverage opportunities

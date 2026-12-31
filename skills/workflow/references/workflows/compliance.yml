@@ -16,35 +16,7 @@ phases:
     artifact: 01-assess/
     requires: [00-scope.md]
     skills:
-      - compliance-ada-wcag
-      - compliance-bank-partnership
-      - compliance-ccpa
-      - compliance-csa-star
-      - compliance-dora
-      - compliance-eaa-en301549
-      - compliance-eu-ai-act
-      - compliance-fedramp
-      - compliance-financial-compliance
-      - compliance-gdpr
-      - compliance-hipaa
-      - compliance-hitrust
-      - compliance-intl-privacy
-      - compliance-iso22301
-      - compliance-iso27001
-      - compliance-iso27017
-      - compliance-iso27018
-      - compliance-iso27701
-      - compliance-iso42001
-      - compliance-kyc-aml
-      - compliance-lgpd
-      - compliance-nis2
-      - compliance-nist-ai-rmf
-      - compliance-payment-network
-      - compliance-pci-dss
-      - compliance-soc2
-      - compliance-uk-gdpr
-      - compliance-us-state-privacy
-      - compliance-vendor-tprm
+      - compliance-assess
   - phase: 2
     title: Remediate
     artifact: 02-remediate.md

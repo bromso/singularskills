@@ -14,6 +14,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const skillBody = (name: string): string =>
 	readFileSync(path.join(repoRoot, "skills", name, "SKILL.md"), "utf8");
 
+/** The checked facts that `compliance-assess` prints for a framework. */
+const NOTES = path.join(repoRoot, "skills/compliance-assess/references/frameworks");
+const note = (slug: string): string => readFileSync(path.join(NOTES, `${slug}.md`), "utf8");
+
 /** Every Markdown file a user can meet: the skills, their references and the docs site. */
 function shipped(): { file: string; text: string }[] {
 	return ["skills", "references", "apps/docs/content"].flatMap((root) =>
@@ -27,7 +31,7 @@ function shipped(): { file: string; text: string }[] {
 }
 
 describe("EU AI Act", () => {
-	const body = () => skillBody("compliance-eu-ai-act");
+	const body = () => note("eu-ai-act");
 	test("gives the dates of Regulation (EU) 2026/1744", () => {
 		for (const text of ["2026/1744", "2 Dec 2027", "2 Aug 2028", "2 Aug 2026", "2 Dec 2026"])
 			expect(body()).toContain(text);
@@ -47,36 +51,69 @@ describe("EU AI Act", () => {
 });
 
 describe("California", () => {
-	test.each(["compliance-ccpa", "legal-ccpa-compliance"])(
-		"%s has both dated thresholds",
-		(name) => {
-			expect(skillBody(name)).toContain("$26,625,000");
-			expect(skillBody(name)).toContain("$28,488,750 from 1 January 2027");
-			expect(skillBody(name)).not.toMatch(/\$25( million|M)/);
-			expect(skillBody(name)).not.toMatch(/households(,| or|\/)\s?(or )?devices/);
-		},
-	);
+	test.each([
+		["the note", () => note("ccpa")],
+		["legal-ccpa-compliance", () => skillBody("legal-ccpa-compliance")],
+	])("%s has both dated thresholds", (_, text) => {
+		expect(text()).toContain("$26,625,000");
+		expect(text()).toContain("$28,488,750 from 1 January 2027");
+		expect(text()).not.toMatch(/\$25( million|M)/);
+		expect(text()).not.toMatch(/households(,| or|\/)\s?(or )?devices/);
+	});
 });
 
 describe("standards", () => {
 	const DOMAINS = "A&A AIS BCR CCC CEK DCS DSP GRC HRS IAM IPY I&S LOG SEF STA TVM UEM".split(" ");
 	test("CSA STAR scores the 17 domains of CCM v4.1", () => {
-		const body = skillBody("compliance-csa-star");
-		const codes = [...body.matchAll(/^ {3}- \*\*[^*]*\(([A-Z&]{3})[;)]/gm)].map((m) => m[1]);
+		const body = note("csa-star");
+		const codes = [...body.matchAll(/^- \*\*[^*]*\(([A-Z&]{3})[;)]/gm)].map((m) => m[1]);
 		expect(codes.sort()).toEqual([...DOMAINS].sort());
 		expect(body).toContain("all 17 domains");
 	});
 	test("ISO 27701 follows the 2025 edition", () => {
-		const body = skillBody("compliance-iso27701");
+		const body = note("iso27701");
 		for (const text of ["27701:2025", "Clauses 4-10", "Table A.1", "Table A.2", "Table A.3"])
 			expect(body).toContain(text);
 		expect(body).not.toMatch(/Annex B|Clauses 5-8/);
 	});
 	test.each([
-		["compliance-iso27017", "27017:2026"],
-		["compliance-iso27018", "27018:2025"],
-	])("%s says that a newer edition exists", (name, edition) => {
-		expect(skillBody(name)).toContain(edition);
+		["iso27017", "ISO/IEC 27017:2026 has replaced the 2015 edition"],
+		["iso27018", "ISO/IEC 27018:2025 has replaced the 2019 edition"],
+	])("%s says that a newer edition exists", (slug, sentence) => {
+		expect(note(slug)).toContain(sentence);
+	});
+});
+
+describe("the notes of compliance-assess", () => {
+	const FACTS: Record<string, string[]> = {
+		ccpa: ["100,000", "45 calendar days", "15 business days", "$8,547", "1 April 2028"],
+		"csa-star": ["Level 3", "207 controls", "STAR for AI"],
+		dora: ["within 4 hours", "noon", "PSD2"],
+		"eu-ai-act": ["2 Aug 2030", "Art 73", "7%", "Art 27", "Art 5(1a)", "AI literacy"],
+		"financial-compliance": ["within four business days"],
+		gdpr: ["within 72 hours"],
+		hipaa: ["60 calendar days", "500 or more", "more than 500 residents", "business associates"],
+		iso27017: ["27017:2026"],
+		iso27018: ["27018:2025"],
+		iso27701: ["they come from a published summary", "31 October 2028", "27706:2025"],
+		nis2: [
+			"2024/2690",
+			"early warning",
+			"Trust service providers: 24 hours",
+			"one month",
+			"progress report",
+		],
+		"uk-gdpr": ["within 72 hours", "5A"],
+	};
+	test("there is one for each framework with checked facts, and no other", () => {
+		const files = Object.keys(FACTS).map((slug) => `${slug}.md`);
+		expect(readdirSync(NOTES).sort()).toEqual(files.sort());
+	});
+	test.each(Object.entries(FACTS))("%s keeps its facts and its date", (slug, facts) => {
+		const first = "Checked on 2026-12-28. Confirm at the source before relying on it.\n";
+		expect(note(slug).startsWith(first)).toBe(true);
+		for (const fact of facts) expect(note(slug)).toContain(fact);
+		expect(note(slug)).not.toContain("This skill follows");
 	});
 });
 

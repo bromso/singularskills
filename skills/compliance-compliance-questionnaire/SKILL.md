@@ -38,6 +38,7 @@ None — this is a utility skill.
 
 4. **Flag and annotate:**
    - Flag questions that require internal verification before submission
+   - Where an answer rests on an assessment: Met supports a yes, with the file it names. `Not shown` is never a yes: put the question under **Items Requiring Verification** with the record that would settle it
    - Identify answers that might concern the customer — provide mitigation context
    - Note questions where the organization is non-compliant — suggest compensating controls or roadmap items
    - Mark questions as N/A where genuinely not applicable (with justification)

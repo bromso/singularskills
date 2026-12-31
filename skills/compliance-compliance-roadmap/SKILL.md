@@ -73,7 +73,7 @@ The compliance roadmap appended to `.singularskills/compliance/<project>/00-scop
 - Phase 1 target regulations and timeline
 - Critical path dependencies
 - Total estimated resource needs
-- Recommended next step: begin Phase 1 assessments (e.g., `/compliance-soc2 <project>` or `/compliance-iso27001 <project>`)
+- Recommended next step: begin Phase 1 assessments with `/compliance-assess <project> <framework>`
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"compliance-compliance-roadmap","workflow":"compliance","phase":0,"project":"<project>","event":"finished","artifact":"00-scope.md","note":""}`.
 

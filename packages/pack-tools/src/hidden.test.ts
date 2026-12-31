@@ -176,6 +176,35 @@ test("the 18 old project-management names stay visible and lead to a document", 
 	}
 });
 
+test("the 29 old framework names stay visible and hand their framework to one command", () => {
+	const slugs =
+		"ada-wcag bank-partnership ccpa csa-star dora eaa-en301549 eu-ai-act fedramp financial-compliance gdpr hipaa hitrust intl-privacy iso22301 iso27001 iso27017 iso27018 iso27701 iso42001 kyc-aml lgpd nis2 nist-ai-rmf payment-network pci-dss soc2 uk-gdpr us-state-privacy vendor-tprm";
+	const leading = listSkills(path.join(repoRoot, "skills")).filter(
+		({ content }) => replacedBy(content) === "compliance-assess",
+	);
+	expect(leading.map(({ name }) => name.slice("compliance-".length)).join(" ")).toBe(slugs);
+	for (const { name, content } of leading) {
+		const slug = name.slice("compliance-".length);
+		expect(content, name).not.toContain("disable-model-invocation");
+		expect(content, name).not.toMatch(/\bscored\b/);
+		expect(content, name).toContain(
+			`Invoke the \`compliance-assess\` skill with the project first, then \`${slug}\`, then anything else typed, flags included; with no project typed, start with \`${slug}\`.`,
+		);
+		expect(existsSync(path.join(repoRoot, "skills", name, "scripts")), name).toBe(false);
+		expect(existsSync(path.join(repoRoot, "skills", name, "references")), name).toBe(false);
+	}
+	for (const [slug, laws] of Object.entries({
+		dora: ["DORA", "PSD2", "MiFID II"],
+		"financial-compliance": ["SEC", "SOX", "FINRA"],
+		"intl-privacy": ["PIPEDA", "Quebec Law 25", "PDPA", "APPI"],
+		"payment-network": ["Nacha", "Visa", "Mastercard", "money transmitter", "FinCEN"],
+	})) {
+		const pointer = skillText(`compliance-${slug}`).split("\n---\n")[1];
+		for (const law of laws) expect(pointer, slug).toContain(law);
+		expect(pointer, slug).toContain("those that apply");
+	}
+});
+
 describe("a pack with a hidden member and a pointer", () => {
 	test("the validator knows both and accepts their frontmatter and shape", () => {
 		const ctx = buildPackContext(root);
