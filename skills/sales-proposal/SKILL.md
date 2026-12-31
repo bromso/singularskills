@@ -65,7 +65,7 @@ When one is missing, use what the user gives instead: call notes, mails, the buy
    - **For approval:** anything beyond policy, who approves, and what the buyer asked for. A request the seller's side has already refused is shown as refused, with who said so, not as waiting.
    - **Terms to confirm with legal:** each term, and what is unclear. The buyer's file states only terms the policy or legal has settled.
 
-10. **Read the buyer's file once more as the buyer would,** and remove anything internal that slipped in. The prices and next steps are the same in both files.
+10. **Read the buyer's file once more as the buyer would,** and remove anything internal that slipped in. Take out every request to confirm something that is already settled: the file states it as a fact, and a doubt of yours goes in the reply to the user. What is really open stays, as an assumption or a question to the buyer. The prices and next steps are the same in both files.
 
 ## Output
 

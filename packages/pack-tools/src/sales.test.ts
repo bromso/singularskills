@@ -224,6 +224,11 @@ describe("an outdated fact does not reach the buyer", () => {
 	test("what must be settled before the proposal goes out names who can settle it", () => {
 		expect(body("sales-proposal")).toContain("What must be settled before it goes out");
 	});
+	test("the proposal does not ask the buyer to confirm what is settled", () => {
+		expect(body("sales-proposal")).toContain(
+			"Take out every request to confirm something that is already settled",
+		);
+	});
 	test("a request that was refused inside is not shown as waiting", () => {
 		for (const skill of ["sales-discovery", "sales-follow-up", "sales-proposal"])
 			expect(body(skill)).toContain("already refused");
