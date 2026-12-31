@@ -16,6 +16,8 @@ Map how customers reach support for "$ARGUMENTS": the channels they use, the mom
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
+**Which project.** Settle this before you append the `started` line. The project is the user's own product or company, never a customer. When the first word typed is not its name, take the project from the request or this conversation, or use the only folder in `.singularskills/support/`; when none of these gives it, ask. When `<project>` has no folder there but a similar name has, ask whether that one is meant.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 1 (Map) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole Support Operations Cycle workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.
@@ -24,7 +26,9 @@ Map how customers reach support for "$ARGUMENTS": the channels they use, the mom
 
 Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-journey-map","workflow":"support","phase":1,"project":"<project>","event":"started","artifact":"01-map.md","note":""}`.
 
-None — this is the first phase.
+This is the first phase, so no earlier file is needed.
+
+**What is already there stays.** When a file you are about to write exists, whether it is the artifact, another file in this folder or one the user names, read it first, change only what the request or newer material changes, and keep the rest. Say in your reply what you changed, and never drop a category, a policy line or a target without saying so.
 
 ## Process
 

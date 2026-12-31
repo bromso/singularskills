@@ -16,15 +16,21 @@ Review how support is performing for "$ARGUMENTS" over a period, against the ser
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
+**Which project.** Settle this before you append the `started` line. The project is the user's own product or company, never a customer. When the first word typed is not its name, take the project from the request or this conversation, or use the only folder in `.singularskills/support/`; when none of these gives it, ask. When `<project>` has no folder there but a similar name has, ask whether that one is meant.
+
 ## Prerequisites
 
-**Part of a workflow.** This skill is phase 7 (Health) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own, behind its gate.
+**Part of a workflow.** This skill is phase 7 (Health) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `security`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
-Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-health-review","workflow":"support","phase":7,"project":"<project>","event":"refused","artifact":"07-health.md","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"support-health-review","workflow":"support","phase":7,"project":"<project>","event":"started","artifact":"07-health.md","note":""}`.
+Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-health-review","workflow":"support","phase":7,"project":"<project>","event":"started","artifact":"07-health.md","note":""}`.
 
-Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and priorities and `.singularskills/support/<project>/06-service-levels.md` for the targets. If `.singularskills/support/<project>/07-health.md` already exists, read it before you write: it is the previous period.
+Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and priorities and `.singularskills/support/<project>/06-service-levels.md` for the targets, when they exist.
+
+**Earlier periods.** The previous review is the one among `07-health*.md`, or a report the user gives, whose period ends last before this one starts; of two for the same period, the one finished last counts. Before you write, look at the period of `07-health.md`: when it ends later, leave it, and write this review to `07-health-<start>-to-<end>.md`, with that name in the `finished` line. Otherwise move it to `07-health-<its start>-to-<its end>.md` (add `-2`, `-3` and so on when that name is taken). Only a review of this same period that you wrote earlier in this conversation is replaced without being moved.
+
+**When one is missing,** use what the user gives instead: an export, tickets, a policy, their own report or an answer. Ask once, together with any other question, for what is still needed: a ticket export for the period. When something useful can be written without the answer, write it and put the question in your reply. List what is missing under **Open questions** and never fill it with a guess. With nothing at all to build on, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
 ## Process
 
@@ -40,9 +46,9 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
 
 6. **Identify accounts without personal data:** list each at-risk account as `acct-` followed by the first 8 hex digits of the SHA-256 of its account or customer ID, computed with the script in `references/support-metrics.md`, which goes into the artifact so the user can map identifiers back over their own export; never write its output to a file. If the export has no account or customer ID column, or its values look like emails, phone numbers or names, write `not measured: no account ID in the export` in place of the list; never hash names or emails instead. Quote from tickets only what the evidence needs, with names, emails, phone numbers and account or order numbers replaced by placeholders.
 
-7. **Compare with the previous review** if `07-health.md` existed and its period ended before this one starts. If the previous review's period is the same as this one, later, or overlaps it, do not compare: keep the previous file as `07-health-<its start>-to-<its end>.md`, say so in the summary, and write "no earlier period to compare" under Trend. Otherwise: for each metric computed in both periods, the change; and the at-risk accounts present in both periods, which need attention first.
+7. **Compare with the previous review,** if there is one: for each metric computed in both periods, the change; and the at-risk accounts present in both periods, which need attention first. Never compare periods that are the same or overlap; write "no earlier period to compare" under Trend.
 
-8. **Write the artifact** to `.singularskills/support/<project>/07-health.md`, replacing the previous one, with sections:
+8. **Write the artifact** to `.singularskills/support/<project>/07-health.md`, or to the name that **Earlier periods** gives, with sections:
    - **Period** — the dates and the data used
    - **Metrics** — each metric, `computed` with the script or `not measured`
    - **SLA attainment** — per priority, with the worst misses
@@ -60,7 +66,7 @@ The health review written to `.singularskills/support/<project>/07-health.md`. P
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"support-health-review","workflow":"support","phase":7,"project":"<project>","event":"finished","artifact":"07-health.md","note":""}`.
 
-Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `passed` when the gate ran clean and `skipped` under `--skip-checks`):
+Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `none`, as this phase has no gate):
 
 ```yaml
 ---
@@ -71,7 +77,7 @@ project: <project>
 started: <ISO timestamp>
 finished: <ISO timestamp>
 agent: <the agent you run in, or "unknown">
-gate: <passed|skipped>
+gate: none
 ---
 ```
 

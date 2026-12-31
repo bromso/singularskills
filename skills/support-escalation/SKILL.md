@@ -16,15 +16,21 @@ Define who handles what for "$ARGUMENTS", when a ticket moves to someone else, w
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
+**Which project.** Settle this before you append the `started` line. The project is the user's own product or company, never a customer. When the first word typed is not its name, take the project from the request or this conversation, or use the only folder in `.singularskills/support/`; when none of these gives it, ask. When `<project>` has no folder there but a similar name has, ask whether that one is meant.
+
 ## Prerequisites
 
-**Part of a workflow.** This skill is phase 5 (Escalation) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own, behind its gate.
+**Part of a workflow.** This skill is phase 5 (Escalation) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `security`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
-Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-escalation","workflow":"support","phase":5,"project":"<project>","event":"refused","artifact":"05-escalation.md","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"support-escalation","workflow":"support","phase":5,"project":"<project>","event":"started","artifact":"05-escalation.md","note":""}`.
+Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-escalation","workflow":"support","phase":5,"project":"<project>","event":"started","artifact":"05-escalation.md","note":""}`.
 
-Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and the P1 to P4 priorities.
+Read `.singularskills/support/<project>/02-taxonomy.md`, when it exists, for the categories and the P1 to P4 priorities.
+
+**When one is missing,** use what the user gives instead: an export, tickets, a policy, their own report or an answer. Ask once, together with any other question, for what is still needed: the teams, and who is on call. When something useful can be written without the answer, write it and put the question in your reply. List what is missing under **Open questions** and never fill it with a guess. With nothing at all to build on, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
+
+**What is already there stays.** When a file you are about to write exists, whether it is the artifact, another file in this folder or one the user names, read it first, change only what the request or newer material changes, and keep the rest. Say in your reply what you changed, and never drop a category, a policy line or a target without saying so.
 
 ## Process
 
@@ -32,7 +38,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and t
 
 2. **Define the tiers:** what tier 1 resolves alone, what tier 2 (specialists or senior agents) takes, and what leaves support. For each tier, the categories it owns and what it may decide.
 
-3. **Set the escalation triggers** as a table of priority × category: when a ticket must move, to whom, and how fast. Include the triggers that apply to any category: the customer asks for a manager, the customer threatens to leave or take legal action, the same customer contacts support a third time about the same problem, or the agent has no answer after a set time.
+3. **Set the escalation triggers** as a table of priority × category, with the priorities in use when there is no taxonomy: when a ticket must move, to whom, and how fast. Include the triggers that apply to any category: the customer asks for a manager, the customer threatens to leave or take legal action, the same customer contacts support a third time about the same problem, or the agent has no answer after a set time.
 
 4. **Define each handoff** with what the ticket must carry:
    - **Engineering:** steps to reproduce, expected and actual behaviour, the account's plan and environment, how many customers are affected, and the ticket links — never the customer's personal details beyond what reproducing needs.
@@ -59,7 +65,7 @@ The escalation paths written to `.singularskills/support/<project>/05-escalation
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"support-escalation","workflow":"support","phase":5,"project":"<project>","event":"finished","artifact":"05-escalation.md","note":""}`.
 
-Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `passed` when the gate ran clean and `skipped` under `--skip-checks`):
+Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `none`, as this phase has no gate):
 
 ```yaml
 ---
@@ -70,7 +76,7 @@ project: <project>
 started: <ISO timestamp>
 finished: <ISO timestamp>
 agent: <the agent you run in, or "unknown">
-gate: <passed|skipped>
+gate: none
 ---
 ```
 

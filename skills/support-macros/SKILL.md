@@ -16,19 +16,25 @@ Write the saved replies (macros) for "$ARGUMENTS" and record the policy they app
 
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
+**Which project.** Settle this before you append the `started` line. The project is the user's own product or company, never a customer. When the first word typed is not its name, take the project from the request or this conversation, or use the only folder in `.singularskills/support/`; when none of these gives it, ask. When `<project>` has no folder there but a similar name has, ask whether that one is meant.
+
 ## Prerequisites
 
-**Part of a workflow.** This skill is phase 4 (Responses) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own, behind its gate.
+**Part of a workflow.** This skill is phase 4 (Responses) of the Support Operations Cycle workflow (`support`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `support` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `security`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
-Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-macros","workflow":"support","phase":4,"project":"<project>","event":"refused","artifact":"04-macros.md","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"support-macros","workflow":"support","phase":4,"project":"<project>","event":"started","artifact":"04-macros.md","note":""}`.
+Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"support-macros","workflow":"support","phase":4,"project":"<project>","event":"started","artifact":"04-macros.md","note":""}`.
 
-Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and priorities and `.singularskills/support/<project>/03-knowledge.md` for the articles macros link to.
+Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and priorities and `.singularskills/support/<project>/03-knowledge.md` for the articles macros link to, when they exist.
+
+**When one is missing,** use what the user gives instead: an export, tickets, a policy, their own report or an answer. Ask once, together with any other question, for what is still needed: the situations to write for, what agents may offer, and which help desk the replies go into. When something useful can be written without the answer, write it and put the question in your reply. List what is missing under **Open questions** and never fill it with a guess. With nothing at all to build on, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
+
+**What is already there stays.** When a file you are about to write exists, whether it is the artifact, another file in this folder or one the user names, read it first, change only what the request or newer material changes, and keep the rest. Say in your reply what you changed, and never drop a category, a policy line or a target without saying so.
 
 ## Process
 
-1. **Find the voice:** read `.singularskills/branding/<project>/03-verbal.md` if it exists and follow its voice and tone. Otherwise propose a short voice (three traits, with a do and a don't for each) and confirm it with the user before writing macros.
+1. **Find the voice:** read `.singularskills/branding/<project>/03-verbal.md` if it exists and follow its voice and tone. Otherwise propose a short voice (three traits, with a do and a don't for each), write the macros in it, and say in your reply which voice you chose.
 
 2. **Record the policy.** Ask the user, once and together with any other question, for:
    - what an agent may offer without approval (refunds up to an amount or a number of days, credits, extensions, replacements);
@@ -36,7 +42,7 @@ Read `.singularskills/support/<project>/02-taxonomy.md` for the categories and p
    - what is never promised (ship dates, fixes, legal positions, anything else).
    Write only what the user states. For anything unanswered, write `no policy: agents promise nothing here` and list it under Open questions.
 
-3. **Choose the macros:** one for each of the most frequent contact reasons in the taxonomy (usually 10 to 20), plus one for each failure type the user names (a bug, a wrong charge, a late delivery, an outage).
+3. **Choose the macros:** when the user names the situations, exactly those; otherwise one for each of the most frequent contact reasons in the taxonomy or the user's tickets (usually 10 to 20), plus one for each failure type the user names (a bug, a wrong charge, a late delivery, an outage).
 
 4. **Write each macro** with:
    - **Trigger** — the category and the condition that make it the right reply
@@ -61,7 +67,7 @@ The macros written to `.singularskills/support/<project>/04-macros.md`. Present 
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"support-macros","workflow":"support","phase":4,"project":"<project>","event":"finished","artifact":"04-macros.md","note":""}`.
 
-Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `passed` when the gate ran clean and `skipped` under `--skip-checks`):
+Open the artifact with this frontmatter (`agent` is the agent you run in, or `unknown`; `gate` is `none`, as this phase has no gate):
 
 ```yaml
 ---
@@ -72,7 +78,7 @@ project: <project>
 started: <ISO timestamp>
 finished: <ISO timestamp>
 agent: <the agent you run in, or "unknown">
-gate: <passed|skipped>
+gate: none
 ---
 ```
 
