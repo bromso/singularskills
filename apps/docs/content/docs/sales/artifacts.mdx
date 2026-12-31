@@ -9,14 +9,16 @@ kind: overview
 | Phase | File | What It Contains |
 |-------|------|-----------------|
 | Qualify | `01-qualify.md` | Fit, MEDDPICC with known, assumed or unknown labels, people identified or engaged, no-decision risk, recommendation |
-| Discovery | `02-discovery.md` | Calls, the buyer's pains as quotes, their metrics, decision criteria and process, buying committee, gaps |
-| Solution | `03-solution.md` | Pains to capabilities, the value case (computed or illustration), proof plan, fit gaps |
+| Discovery | `02-discovery.md` | What changed, promises on each side, calls, the buyer's pains as quotes, their metrics, decision criteria and process, buying committee, gaps |
+| Solution | `03-solution.md` | Internal: pains to capabilities, the value case (computed or illustration), proof plan, fit gaps |
+| Solution | `value-case-for-buyer.md` | The value case to send, written when you ask for it |
 | Proposal | `04-proposal.md` | Internal: options against the policy, assumptions, next steps and the For approval list |
 | Proposal | `proposal-for-buyer.md` | The proposal to send, with nothing internal in it |
-| Close plan | `05-close.md` | Go-live date, mutual action plan, paper process, risks, give-get |
+| Close plan | `05-close.md` | Internal: go-live date, mutual action plan, paper process, your own steps such as approvals, risks, give-get |
+| Close plan | `action-plan-for-buyer.md` | The action plan to send, with an owner on each side |
 | Review | `06-review.md` | Outcome, the seller's and buyer's accounts, causes rated by buyer evidence, lessons |
 
-Re-running Qualify or Discovery first keeps the previous file under its date. A later discovery call adds a dated section to the same file.
+Phases 1 to 5 keep the previous file under its date before they write a new one, and so do the files for the buyer. A correction in the same conversation replaces the file, unless you said that it was sent. Each later call or mail adds a dated section to `02-discovery.md`.
 
 ## Playbook Artifacts
 
@@ -26,8 +28,8 @@ Re-running Qualify or Discovery first keeps the previous file under its date. A 
 | Pipeline Review | `playbook/pipeline/<date>-<slug>.md` | Checks, deals needing attention, forecast, actions |
 | Win-Loss | `playbook/win-loss/<date>-<slug>.md` | Seller and buyer reasons, the gap, the price check, changes |
 
-`/sales-call-prep`, `/sales-follow-up` and `/sales-objection` write no file.
+`/sales-call-prep` and `/sales-objection` write no file. `/sales-follow-up` writes the mail to `mail-for-buyer-<date>.md` only when you ask for a file.
 
 ## People
 
-A deal's files may name the buyer's contacts and their roles as you supply them, and nothing private. Playbook files use deal or company names only, and quotes drop people's names.
+A deal's files may name the buyer's contacts and their roles as you supply them. `02-discovery.md` also marks what someone said in confidence, so that it stays out of text for the buyer. Everyone who can open the repository can read it: [keep the folder out of git](/docs/overview/storage#private-folders) if not everyone may. Playbook files use deal or company names only, and quotes drop people's names.
