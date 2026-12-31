@@ -1,6 +1,6 @@
 # Service recovery
 
-How to answer a customer when something has gone wrong: a bug, a late delivery, a wrong charge, an outage or a mistake by the support team. The support skills apply this file to every reply and macro that handles a failure, and the QA review scores against it.
+How to answer a customer when something has gone wrong: a bug, a late delivery, a wrong charge, an outage or a mistake by the support team. The support skills apply this file to every reply and macro that handles a failure, and the review of a conversation checks against it.
 
 ## The three kinds of fairness
 

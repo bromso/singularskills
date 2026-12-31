@@ -72,7 +72,7 @@ Read volume as a signal about the product, not only about support: a category wh
 
 ## Account identifiers
 
-Artifacts never hold a customer's name, email, phone number or account number. Where a skill must point at an account (the at-risk list of `07-health.md`), it uses `acct-` followed by the first 8 hex digits of the SHA-256 of the export's account or customer ID column. The identifier is the same in every run, so two periods can be compared, and the user maps it back by running the same script over their own export. It is pseudonymous, not anonymous: anyone holding the list of account IDs can recompute it, and when the IDs are plain running numbers they can be worked back without any list. The script prints identifier and raw ID side by side for the user's own terminal; never write its output to a file:
+Artifacts never hold a customer's name, email, phone number or account number. Where a skill must point at an account (the at-risk list in the project's `private/` folder, and nowhere else), it uses `acct-` followed by the first 8 hex digits of the SHA-256 of the export's account or customer ID column. The identifier is the same in every run, so two periods can be compared, and the user maps it back by running the same script over their own export. It is pseudonymous, not anonymous: anyone holding the list of account IDs can recompute it, and when the IDs are plain running numbers they can be worked back without any list. The script prints identifier and raw ID side by side for the user's own terminal; never write its output to a file:
 
 ```python
 import csv, hashlib, io, re, sys
