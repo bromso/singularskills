@@ -161,3 +161,30 @@ describe("one deal at a time", () => {
 		},
 	);
 });
+
+describe("one record per deal, call by call", () => {
+	test("discovery starts for any call or mail, not only the first discovery call", () => {
+		const description = /^description: (.*)$/m.exec(body("sales-discovery"))?.[1] ?? "";
+		expect(description).toMatch(/call or mail/);
+		expect(description).toMatch(/promised/);
+	});
+	test("the record holds what changed and each promise with its state", () => {
+		for (const text of [
+			"**What changed**",
+			"**Promises**",
+			"`open`, `kept`, `overdue` or `dropped`",
+			"**in confidence**",
+		])
+			expect(body("sales-discovery")).toContain(text);
+	});
+	test("nothing recorded earlier is lost when the record is rewritten", () => {
+		expect(body("sales-discovery")).toContain("Carry over from the previous file");
+		expect(body("sales-discovery")).toContain("earlier promises may be missing");
+	});
+	test.each(["sales-call-prep", "sales-pipeline-review"])("%s uses the promises", (skill) => {
+		expect(body(skill)).toMatch(/`02-discovery\.md`[^\n]*overdue|overdue[^\n]*`02-discovery\.md`/);
+	});
+	test("the follow-up points to the record", () => {
+		expect(body("sales-follow-up")).toContain("/sales-discovery");
+	});
+});

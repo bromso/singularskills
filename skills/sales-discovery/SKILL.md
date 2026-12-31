@@ -1,6 +1,6 @@
 ---
 name: sales-discovery
-description: Write up a discovery call from the seller's notes or transcript — the buyer's pains in their own words, the metrics they gave, their decision criteria and process, and the buying committee — leaving unknown whatever the buyer did not say. Use when a seller has held a discovery call and needs the buyer's picture written down. Not for researching buyers in general; see /marketing-customer-research.
+description: Write up a call or mail in a deal from the seller's notes, a transcript or the thread — the buyer's needs in their own words, their numbers, how they decide, who wants what, what each side promised and what changed. Use when a seller has had a call or a mail from a buyer and wants the deal's record brought up to date. Not for researching buyers in general; see /marketing-customer-research.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: sales
@@ -10,7 +10,7 @@ metadata:
 
 # Discovery
 
-Write down what the buyer in "$ARGUMENTS" actually said, and only that.
+Keep the record of the deal in "$ARGUMENTS": what the buyer actually said, call by call, what each side promised and what changed.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"sales-discovery","workflow":"sales","phase":2,"project":"<project>","event":"skipped","artifact":"02-discovery.md","note":"reason not logged"}`.
 
@@ -32,28 +32,38 @@ Read `.singularskills/sales/<project>/01-qualify.md`, when it exists, for the qu
 
 ## Process
 
-1. **Get the call record:** notes or a transcript of a discovery call that has happened, from the user. Ask once if none was given. **With neither, write nothing:** say that this phase records a call that has happened, and to plan the call with `/sales-call-prep`, append the `finished` line of Prerequisites to `.singularskills/log.jsonl` with `"note":"no call record; nothing written"`, so the run is not left open, then stop. The record is never written from guesses.
+1. **Get the record of the contact:** notes, a transcript or mails from a call or a thread that has happened, from the user. Ask once if none was given. Take several oldest first, each with a dated section of its own. **With nothing, write nothing:** say that this skill records a call or a mail that has happened, and to plan a call with `/sales-call-prep`, append the `finished` line of **Record the run** to `.singularskills/log.jsonl` with `"note":"no call record; nothing written"`, so the run is not left open, then stop. The record is never written from guesses.
 
-2. **If `02-discovery.md` already exists** (a later call), first move it to `02-discovery-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Then write the new file: the overall picture updated, with what changed marked, and a dated section for this call.
+2. **When `02-discovery.md` already exists,** read it in full. Before you write the new one, first move it to `02-discovery-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it.
+   - **Compare every statement with the earlier picture,** also what is said in passing: a date, a number, a person, a wish. The buyer's newest statement counts. The old one stays under **What changed**, with both dates and who said each.
+   - **Carry over from the previous file** every call's dated section, every line under **What changed**, every promise and every mark **in confidence**. Only the overall picture is rewritten.
+   - When the previous file has no **Promises** or **What changed** (an older version wrote it), read it and its dated copies once, enter the promises and next steps they hold with their dates, and say in your reply that earlier promises may be missing.
 
 3. **The buyer's pains,** in their words: quote them, with who said it. Do not paraphrase a pain into something the buyer did not say.
 
 4. **Metrics they gave:** numbers the buyer stated (hours, costs, volumes, targets), with who gave them; these feed the value case in phase 3.
 
-5. **Decision criteria and process,** as stated: what they will judge on, the steps, the people and the dates. Label each **known** (said on the call), **assumed** or **unknown**.
+5. **Decision criteria and process,** as stated: what they will judge on, the steps, the people and the dates. When two people at the buyer want different things, say who wants what.
 
-6. **The buying committee:** each person mentioned, their role, what they care about, their stance, and **identified** or **engaged**. Name contacts only as the user supplied them, with their role; no personal details beyond what the deal needs.
+6. **Label each fact.** What the notes record the buyer as saying is **known**, with the notes and their date as the source. What the seller or the CRM believes, without saying that the buyer said it, is **assumed**, with why. What nobody said is **unknown**. Where a transcript's speaker label does not fit what is said, say who it probably is and mark it **assumed**.
 
-7. **Gaps for the next call:** the MEDDPICC elements still unknown, as open questions to ask, one at a time, following up on the buyer's words, as `references/qualification.md` describes.
+7. **The buying committee:** each person mentioned, their role, what they care about, their stance, and **identified** or **engaged**. Name contacts only as the user supplied them, with their role; no personal details beyond what the deal needs. What a person asked not to pass on, or a judgement or complaint about a colleague, is marked **in confidence**, in as few words as the deal needs; roles, tasks and dates are not.
 
-8. **Write the artifact** to `.singularskills/sales/<project>/02-discovery.md` with sections **Calls** (date, attendees), **Pains**, **Metrics**, **Decision criteria and process**, **Buying committee** and **Gaps**.
+8. **Promises:** a table with what was promised, which side and who, by when, its state (`open`, `kept`, `overdue` or `dropped`) and where it was said. A promise that nobody mentions again stays `open`, or `overdue` once its date has passed; it is never removed.
+
+9. **Gaps for the next call:** each question the buyer asked that has no answer, since when, and who must answer; then the MEDDPICC elements still unknown, as open questions to ask, one at a time, following up on the buyer's words, as `references/qualification.md` describes.
+
+10. **Write the artifact** to `.singularskills/sales/<project>/02-discovery.md` with sections **What changed**, **Promises**, **Calls** (date, attendees, what was said), **Pains**, **Metrics**, **Decision criteria and process**, **Buying committee** and **Gaps**.
 
 ## Output
 
-The discovery record written to `.singularskills/sales/<project>/02-discovery.md`, or, with no call record, nothing written and the reason. Present a summary to the user highlighting:
-- The buyer's top pain, in their words
-- The metrics they gave
+The record written to `.singularskills/sales/<project>/02-discovery.md`, or, with nothing to record, nothing written and the reason. Present a summary to the user highlighting:
+- What changed since the last contact, and which of `03-solution.md`, `04-proposal.md` and `05-close.md` exist and rest on it
+- What is overdue, on each side, and the buyer's questions without an answer
+- The buyer's top pain, in their words, and the metrics they gave
 - The gaps to close on the next call
+
+When the record holds something in confidence, say once that everyone who can open the repository can read it, unless the team keeps the folder out of git.
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"sales-discovery","workflow":"sales","phase":2,"project":"<project>","event":"finished","artifact":"02-discovery.md","note":""}`.
 

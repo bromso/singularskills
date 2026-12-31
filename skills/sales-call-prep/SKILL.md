@@ -31,7 +31,7 @@ When `$ARGUMENTS` or the request names a deal, use that name as `<deal>` whether
 
 3. **The agenda:** a short opening to confirm time and goals, then the buyer talking first.
 
-4. **Questions** for the deal's unknowns, as `references/qualification.md` describes: open, one at a time, following up on the buyer's words, about their situation, problem, its impact and the cost of doing nothing, before any pitch. For a first discovery call, cover the MEDDPICC elements that are unknown.
+4. **Questions** for the deal's unknowns, as `references/qualification.md` describes: open, one at a time, following up on the buyer's words, about their situation, problem, its impact and the cost of doing nothing, before any pitch. Take from `02-discovery.md` what changed since the last call, each promise that is `open` or `overdue` on either side, and each question the buyer asked that has no answer. For a first discovery call, cover the MEDDPICC elements that are unknown.
 
 5. **The next step to ask for,** specific and dated.
 
@@ -41,7 +41,7 @@ When `$ARGUMENTS` or the request names a deal, use that name as `<deal>` whether
 
 In chat, in two parts:
 
-1. **For you**, first: the goal, attendees, questions, the next step to ask for, and anything else you have to tell the user. Leave out what is empty.
+1. **For you**, first: what changed, promises open or overdue and unanswered questions, then the goal, attendees, questions, the next step to ask for, and anything else you have to tell the user. Leave out what is empty.
 2. **Agenda to send**, last: the agenda alone, the only part that leaves the house, with nothing after it.
 
-This skill writes no file; after the call, `/sales-discovery` writes it up from the notes.
+This skill writes no file; after the call, `/sales-discovery` brings the deal's record up to date from the notes.

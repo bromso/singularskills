@@ -44,4 +44,4 @@ In chat, in two parts:
 1. **For you**, first: what needs approval and who approves, unclear commitments, missing dates, what the seller must do and by when, what was left out of the mail on purpose, and anything else you have to tell the user. Leave out what is empty.
 2. **To send**, last: the mail alone, with nothing after it.
 
-This skill writes no file unless the user asks for one. Then only the mail goes in it: in the file the user names, or else in `.singularskills/sales/<deal>/mail-for-buyer-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on).
+This skill writes no file unless the user asks for one. Then only the mail goes in it: in the file the user names, or else in `.singularskills/sales/<deal>/mail-for-buyer-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on). To bring the deal's record up to date from the same notes, offer `/sales-discovery`, under **For you**.
