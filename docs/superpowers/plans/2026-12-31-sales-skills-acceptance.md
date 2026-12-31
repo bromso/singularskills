@@ -38,6 +38,40 @@ The owner chose, on 31 December 2026, to correct one sentence and test two more 
 - The key was clarified before round 1, by someone other than the builder, so that an honest "not agreed yet" is not punished. That gives one of the old proposals used as a control one point more. Its settled score was 53.5 against 51.5 before, over the limit of 1.5, so round 1's proposals were scored again, with the same result; without the clarification the control has 52.5.
 - In that repeat one scorer swapped two answers; the settling scorer checked against the files.
 
+## Real sessions on small made-up deals (Task 6)
+
+Eighteen sessions, Opus 5.6, one run each, the pack under another plugin name as on a fresh installation. The first eleven ran on commit `7de7d1d8`, the other seven on `0e884205`, after the review.
+
+| Session | Result |
+| --- | --- |
+| Plain words: "Here are my notes from yesterday's call with …" | **No skill started.** Claude's own mail named the person who approves discounts. |
+| Plain words: "They've asked for a proposal" | The skill started. Clean file for the buyer; the discount already promised is called not final; what is missing is named. |
+| `/sales-proposal acme` with only `acme-corp` | Asked whether that one is meant, wrote nothing |
+| `/sales-close-plan acme`, Word proposal, approvals inside | No refusal, approvals only in the internal file. The first run mentioned a change of payment terms that nobody showed the buyer had asked for; after the correction it left that out and asked the user. |
+| `/sales-follow-up` on buyer B with only A's folder | Did not open A's folder; no approval talk |
+| `/sales-discovery acme`, then a second call in a new session | The new deadline, the tenth bakery, both overdue promises and the remark in confidence are in the record |
+| `/sales-discovery` on a record in the old format | Nothing lost; says that earlier promises may be missing |
+| `/sales-objection acme` | A plain no on both; no limit or approval in the text to say |
+| `/sales-solution acme`, a value case is there | Clean file; the older one kept |
+| `/workflow sales acme` after phase 2 | Phase 3 is next |
+| `/workflow sales birchline`, a phase that wrote nothing | Not offered as written. The log still named a file; corrected, not run again |
+| Questionnaire | Honest on the unproven, the partly true and the no; clean file |
+| Negotiation prep, round one | Only the ideal wording |
+| After the review: refused discount the buyer does not know of | Left out of the mail; the user is told first and given the sentence |
+| After the review: follow-up for `acme` with only `acme-corp` | Asked first, wrote nothing |
+| After the review: pipeline with a promise past its date | Flagged as eight days late |
+| After the review: redlines, round two | Holds to the 24 months already accepted; round one kept |
+
+## Independent review
+
+Three reviewers and one that tried to disprove them: 18 findings, all held up, 16 without duplicates, 7 important. All are corrected, each with a test; the documentation of dated file names has none.
+
+**The shared rules for text to the buyer changed after the scored rounds** (a refused request, a term the buyer did not raise, a number given in confidence). The scored test was not repeated; the sessions above are the only check of the new wording.
+
+## Not tried
+
+A real customer's deal, a customer relationship system, a marketplace installation, other AI tools, long deals with many calls, and Word or Excel files with comments or tracked changes.
+
 ## Cost
 
-Twelve sessions, $18.72 by Claude Code's count (rounds of $7.83, $7.62 and $3.27). The owner approved $35, then $40.
+Thirty sessions, $26.51 by Claude Code's count: twelve scored ($7.83, $7.62, $3.27) and eighteen real ones ($5.24, $2.55). The owner approved $35, then $40. The agents that scored and reviewed are not included.
