@@ -32,6 +32,10 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
+**The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle, and name the page behind any claim the user did not give you.
+
 ## Process
 
 1. **Read context:**
@@ -51,7 +55,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Craft optimized descriptions per directory (length, keyword, tone vary)
    - Screenshot and asset requirements
    - Category and tag selection strategy
-   - Review solicitation plan
+   - Review plan: ask every customer for a review, not only the happy ones; no reward for a review unless the platform's own rules allow it and the review says so, and never one that depends on what it says; none written by staff or by an AI. When the user names one platform or asks only for reviews, skip the list and write the request itself, with when and to whom it is sent.
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Directory Submissions` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Directory Submissions` section already exists, replace only that section. The section contains:
    - When the section exists, read it first and keep what this request does not change.
@@ -66,6 +70,8 @@ Directory strategy appended to `.singularskills/marketing/<project>/01-reach.md`
 - Top 5 directories to submit to first
 - Estimated timeline for submissions
 - Review generation recommendations
+
+Then the listing copy, or the review request.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-directory-submissions","workflow":"marketing","phase":1,"project":"<project>","event":"finished","artifact":"01-reach.md","note":""}`.
 

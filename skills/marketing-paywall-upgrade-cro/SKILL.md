@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the plans, their limits and where the prompt appears. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
 ## Process
 
 1. **Read context:**
@@ -46,19 +48,21 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Usage-based triggers: hitting limits naturally during valuable workflows
    - Feature-based triggers: showing premium features with upgrade prompt
    - Timing-based triggers: trial ending, usage milestone
+   - Leaving is as easy as joining, and the way out is never hidden
+   - Before a trial ends, say plainly when and how much will be charged and how to stop it
    - Social triggers: team features, collaboration needs
 
 4. **Pricing page optimization:**
    - Tier presentation: recommended tier highlighting
    - Feature comparison clarity
-   - Social proof on pricing page
+   - Proof the user has, on the pricing page
    - FAQ and objection handling
    - Annual vs. monthly toggle design
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/04-engage.md` under a `## Paywall & Upgrade CRO` section. Create the file with a `# Engage — <project>` heading if it does not exist; if a `## Paywall & Upgrade CRO` section already exists, replace only that section. The section contains:
    - **Current Paywall Assessment** — strengths and friction
    - **Upgrade Trigger Design** — when and where to prompt
-   - **Pricing Page Recommendations** — layout, copy, social proof
+   - **Pricing Page Recommendations** — layout, copy, proof the user has
    - **A/B Test Ideas** — highest-impact tests
 
 ## Output

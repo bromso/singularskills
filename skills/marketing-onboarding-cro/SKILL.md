@@ -55,6 +55,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Empty states: helpful, not empty
    - Tooltips, tours, or contextual help
    - Onboarding emails: complement in-app experience
+   - Text that customers will read (a teaser, an invitation, a win-back or onboarding mail) states only facts, offers and dates the user gave; an offer you suggest is marked `proposal` and stays out of the text.
    - Success celebrations: reinforce progress
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/04-engage.md` under a `## Onboarding CRO` section. Create the file with a `# Engage — <project>` heading if it does not exist; if a `## Onboarding CRO` section already exists, replace only that section. The section contains:

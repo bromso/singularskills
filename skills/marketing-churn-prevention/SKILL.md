@@ -32,6 +32,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
 
+**Customers' own words.** At most five quotes, each no longer than the finding needs, copied exactly from a file or text the user gave, with a cut marked […]; a phrase of a few words that several customers use is copied as exactly but does not count as one of the five; anything else is a summary, without quotation marks, and what stands on a public page is summed up with its address. Replace names, emails, phone numbers and account or order numbers with placeholders (`<customer>`, `<email>`), and leave out what would still show who wrote it. A quote here is for the team's own use: say so beside it. List the quotes in your reply and ask the user to read each one before the file is shared or committed.
+
 ## Process
 
 1. **Read context:**
@@ -54,6 +56,10 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Re-engagement campaigns: email, in-app, personal outreach
    - Cancellation flow optimization: save offers, feedback collection, easy pause option
    - Win-back campaigns: timing, messaging, incentives
+   - Text that customers will read (a teaser, an invitation, a win-back or onboarding mail) states only facts, offers and dates the user gave; an offer you suggest is marked `proposal` and stays out of the text.
+   - Leaving is as easy as joining, and the way out is never hidden
+   - Before a trial ends, say plainly when and how much will be charged and how to stop it
+   - Marketing mail goes only to people who agreed to it, and every such mail has a way out; when the user does not know, ask
    - Product improvements that address top churn reasons
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/04-engage.md` under a `## Churn Prevention` section. Create the file with a `# Engage — <project>` heading if it does not exist; if a `## Churn Prevention` section already exists, replace only that section. The section contains:

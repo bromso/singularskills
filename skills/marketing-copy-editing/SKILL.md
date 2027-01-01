@@ -19,6 +19,10 @@ Edit and refine marketing copy for "$ARGUMENTS". Improve clarity, persuasiveness
 
 None — this is a utility skill. Provide the copy to edit as "<project>" or as content in the conversation.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
+**The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle, and name the page behind any claim the user did not give you.
+
 ## Process
 
 1. **Read the copy:**
@@ -34,13 +38,13 @@ None — this is a utility skill. Provide the copy to edit as "<project>" or as 
    - Remove jargon and unnecessary complexity
    - Shorten sentences (aim for 15-20 words average)
    - Use active voice
-   - Eliminate weasel words and filler
+   - Cut filler, but keep a word that makes a claim true (can, most, up to)
    - Ensure logical flow between paragraphs
 
 4. **Edit for persuasion:**
    - Is the value proposition clear in the first sentence?
    - Are benefits emphasized over features?
-   - Is social proof present and specific?
+   - Is social proof present and specific? When proof is missing, say so; never add it
    - Is the CTA clear and compelling?
    - Does the copy address the reader's objections?
 
@@ -51,10 +55,8 @@ None — this is a utility skill. Provide the copy to edit as "<project>" or as 
    - Grammar and punctuation
 
 6. **Present the edit:**
-   - Show the edited copy with changes highlighted
-   - Explain the rationale for major changes
-   - Flag any areas where the editor needs more context
+   - List the main changes and why, and what you need to know, then give the edited text, clean.
 
 ## Output
 
-Present the edited copy directly to the user with key changes explained. If context files exist, also save to `.singularskills/marketing/<project>/copy-edits.md`. When the file exists, read it first and keep what this request does not change.
+Present the main changes and why first, then the edited text. If context files exist, also save to `.singularskills/marketing/<project>/copy-edits.md`. When the file exists, read it first and keep what this request does not change.

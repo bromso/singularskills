@@ -30,13 +30,15 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the offer, the competitors met and the objections heard. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
 ## Process
 
 1. **Read context:**
    - Read `.singularskills/marketing/<project>/00-strategy.md`, when it exists, for positioning, competitors, and personas
 
 2. **Build competitive battle cards:**
-   - One battle card per major competitor
+   - One battle card per major competitor; each fact about a competitor with source and date, `unknown` otherwise
    - Our strengths vs. their weaknesses
    - Their strengths and how to handle them
    - Landmines: questions to ask prospects that highlight our advantages
@@ -56,10 +58,11 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/03-convert.md` under a `## Sales Enablement` section. Create the file with a `# Convert — <project>` heading if it does not exist; if a `## Sales Enablement` section already exists, replace only that section. The section contains:
    - One `### <name>` part for each page, form, popup, ad set, sequence or batch, holding the points below. When the section already holds a text, with or without such a heading, keep it word for word, with its decisions and open questions; change it only when the request is about it, and say what you changed. A file the user names that already holds another text is not overwritten: write beside it under a new name and say so.
+   - The line after the italic one reads "Internal. Do not send."
    - **Battle Cards** — per competitor
    - **Objection Handling** — common objections with responses
    - **Collateral List** — recommended materials with priority
-   - **Key Proof Points** — stats, quotes, case studies to reference
+   - **Key Proof Points** — stats, quotes, case studies to reference, each with its source and whether a customer may see it
    - **Demo Talking Points** — key moments in the demo to highlight
 
 ## Output

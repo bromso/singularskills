@@ -235,3 +235,63 @@ describe("task 2", () => {
 		).toEqual([]);
 	});
 });
+
+describe("task 3", () => {
+	test("SOURCES in exactly the 18", () => {
+		expect(SOURCES_IN).toHaveLength(18);
+		expect(skillsWith(SOURCES)).toEqual(m(SOURCES_IN));
+	});
+	test("ALONE in exactly the first nine", () => {
+		expect(skillsWith(ALONE)).toEqual(m(SOURCES_IN.slice(0, 9)));
+	});
+	test("QUOTES in exactly the two", () => {
+		expect(skillsWith(QUOTES)).toEqual(m(["customer-research", "churn-prevention"]));
+	});
+	test("reviews, rewards, leaving, trials and cold mail", () => {
+		const has: [string, string[]][] = [
+			[
+				"ask every customer for a review, not only the happy ones; no reward for a review unless the platform's own rules allow it",
+				["directory-submissions"],
+			],
+			["do not ask for votes where they forbid it", ["launch-strategy"]],
+			[
+				"Someone who is paid, rewarded or works for the company says so",
+				["community-marketing", "launch-strategy", "referral-program"],
+			],
+			[
+				"an offer you suggest is marked `proposal` and stays out of the text",
+				["churn-prevention", "launch-strategy", "onboarding-cro", "referral-program"],
+			],
+			["Leaving is as easy as joining", ["churn-prevention", "paywall-upgrade-cro"]],
+			[
+				"Before a trial ends, say plainly when and how much will be charged",
+				["churn-prevention", "email-sequence", "paywall-upgrade-cro", "signup-flow-cro"],
+			],
+			[
+				"Marketing mail goes only to people who agreed to it",
+				["churn-prevention", "email-sequence"],
+			],
+			[
+				"agreeing to marketing mail is a choice of its own",
+				["form-cro", "free-tool-strategy", "lead-magnets", "popup-cro"],
+			],
+			["private persons only when the user says that they have agreed", ["cold-email"]],
+			["Internal. Do not send.", ["sales-enablement"]],
+		];
+		for (const [text, names] of has)
+			expect(
+				marketing.filter((n) => body(n).includes(text)),
+				text,
+			).toEqual(m(names));
+	});
+	test("no skill passes 1,700 words", () => {
+		expect(marketing.filter((n) => body(n).split(/\s+/).filter(Boolean).length > 1700)).toEqual([]);
+	});
+	test("no invented urgency and no law from memory", () => {
+		expect(
+			marketing.filter((n) =>
+				/create urgency|Useful-Urgent|urgency-led(?! only)|GDPR|CCPA|CAN-SPAM/.test(body(n)),
+			),
+		).toEqual([]);
+	});
+});

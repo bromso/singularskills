@@ -46,6 +46,9 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Reward type: credits, discounts, cash, extended features, swag
    - Qualification: what counts as a successful referral? (signup, activation, payment)
    - Limits: per-user caps, time limits, anti-fraud measures
+   - Someone who is paid, rewarded or works for the company says so
+   - An invited friend's address is used for the invitation and nothing else
+   - Text that customers will read (a teaser, an invitation, a win-back or onboarding mail) states only facts, offers and dates the user gave; an offer you suggest is marked `proposal` and stays out of the text.
 
 4. **Mechanics and UX:**
    - Sharing mechanism: unique link, email invite, social share, in-product invite

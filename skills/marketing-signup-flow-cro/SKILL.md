@@ -45,7 +45,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 3. **Signup page optimization:**
    - Value proposition clarity on signup page
-   - Social proof placement
+   - Placement of the proof the user has
    - Form field minimization
    - SSO/social login options
    - Mobile signup experience
@@ -58,6 +58,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **Trial-to-paid conversion:**
    - Trial length recommendation
+   - Before a trial ends, say plainly when and how much will be charged and how to stop it
    - In-trial email nudges — hand off to `/marketing-email-sequence`; keep the in-product prompts here.
    - Upgrade triggers: what behavior indicates readiness?
    - Pricing page from within the product

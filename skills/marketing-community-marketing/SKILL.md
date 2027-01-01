@@ -51,6 +51,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - User-generated content initiatives
    - Community events (AMAs, workshops, meetups)
    - Knowledge sharing and peer support
+   - Someone who is paid, rewarded or works for the company says so
+   - What a member made is reused only with permission
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Community Marketing` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Community Marketing` section already exists, replace only that section. The section contains:
    - **Community Landscape** — existing communities to engage with

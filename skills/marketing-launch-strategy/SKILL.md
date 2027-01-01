@@ -47,7 +47,11 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Waitlist or early access strategy
    - Teaser content and social buildup
    - Press and influencer outreach list
+   - Name a journalist or creator only from a page you opened, never an address you guessed
+   - Someone who is paid, rewarded or works for the company says so
    - Product Hunt or launch platform preparation
+   - Read the launch platform's rules first, and do not ask for votes where they forbid it (Product Hunt does)
+   - Text that customers will read (a teaser, an invitation, a win-back or onboarding mail) states only facts, offers and dates the user gave; an offer you suggest is marked `proposal` and stays out of the text.
    - Email list segmentation and pre-launch nurture
    - Internal readiness checklist
 

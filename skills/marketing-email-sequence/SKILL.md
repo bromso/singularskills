@@ -32,6 +32,10 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
+**The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle, and name the page behind any claim the user did not give you.
+
 ## Process
 
 1. **Read context:**
@@ -43,7 +47,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Welcome/onboarding sequence
    - Lead nurture sequence (post lead-magnet)
    - Trial-to-paid conversion sequence
-   - Win-back for churned or lapsed customers — hand off to `/marketing-churn-prevention`; this skill covers the other sequence types.
+   - Win-back for churned or lapsed customers — hand off to `/marketing-churn-prevention`
    - Post-purchase/retention sequence
    - Which type(s) are most needed for "<project>"?
 
@@ -55,10 +59,11 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Branch logic (if applicable): what happens based on engagement?
 
 4. **Write email copy:**
-   - Draft subject line variants for each email (2-3 per email)
-   - Write full email body copy for each email
+   - 2-3 subject lines and the full body for each email
    - Apply messaging framework from strategy
    - Include personalization variables
+   - Before a trial ends, say plainly when and how much will be charged and how to stop it
+   - Marketing mail goes only to people who agreed to it, and every such mail has a way out; when the user does not know, ask
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/03-convert.md` under a `## Email Sequence` section. Create the file with a `# Convert — <project>` heading if it does not exist; if a `## Email Sequence` section already exists, replace only that section. The section contains:
    - One `### <name>` part for each page, form, popup, ad set, sequence or batch, holding the points below. When the section already holds a text, with or without such a heading, keep it word for word, with its decisions and open questions; change it only when the request is about it, and say what you changed. A file the user names that already holds another text is not overwritten: write beside it under a new name and say so.
@@ -70,7 +75,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 ## Output
 
-Email sequence appended to `.singularskills/marketing/<project>/03-convert.md`. Present the full sequence with subject lines and email previews.
+Email sequence appended to `.singularskills/marketing/<project>/03-convert.md`. Present the overview, the other subject lines and your choice first, then the full sequence.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-email-sequence","workflow":"marketing","phase":3,"project":"<project>","event":"finished","artifact":"03-convert.md","note":""}`.
 

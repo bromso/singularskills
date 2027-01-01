@@ -54,6 +54,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - SEO: will people search for this tool?
    - Virality: does the output encourage sharing?
    - Data capture: what user data does it naturally collect?
+   - When the form is for something else (a guide, a trial, a tool), agreeing to marketing mail is a choice of its own; a newsletter form needs only a line that says what will be sent
    - Upsell path: how does it lead to the paid product?
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/02-act.md` under a `## Free Tool Strategy` section. Create the file with a `# Act — <project>` heading if it does not exist; if a `## Free Tool Strategy` section already exists, replace only that section. The section contains:

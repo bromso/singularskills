@@ -30,7 +30,7 @@
 - Nobody who builds reads `heldout/`, the scored answers, or the thin cases' keys before the answers are in.
 - No legal requirement and no platform rule is stated from memory: the page is opened before the sentence is written.
 - DATA and WHICH PROJECT stand after the **Arguments** paragraph, the other fixed paragraphs just before `## Process`.
-- No marketing skill passes 1,700 words. The 37 together go from 34,617 to about 48,500, although the gates are taken out: each skill grows by about 40%, and each use costs a little more.
+- No marketing skill passes 1,700 words. The 37 together go from 34,617 to about 49,800, although the gates are taken out: each skill grows by about 44%, and each use costs a little more.
 - Local CI in full before the one push. The owner merges.
 - Commits are conventional and end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 

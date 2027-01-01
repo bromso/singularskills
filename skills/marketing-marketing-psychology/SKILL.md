@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the page or the flow to work on. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+
 ## Process
 
 1. **Read context:**
@@ -41,14 +43,14 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Identify missed opportunities
 
 3. **Recommend applicable principles:**
-   - **Social proof:** testimonials, user counts, logos, case studies
-   - **Scarcity & urgency:** limited time, limited quantity, exclusive access
+   - **Social proof:** testimonials, user counts, logos, case studies, real and checkable
+   - **Scarcity & urgency:** limited time, limited quantity, exclusive access, real and checkable
    - **Reciprocity:** free value before asking (lead magnets, tools, content)
-   - **Authority:** credentials, press mentions, certifications, expert endorsements
+   - **Authority:** credentials, press mentions, certifications, expert endorsements, real and checkable
    - **Loss aversion:** frame benefits as losses avoided
    - **Anchoring:** price anchoring, feature anchoring, comparison anchoring
    - **Commitment & consistency:** micro-commitments, progressive disclosure
-   - **Default effect:** pre-selected options, recommended tiers
+   - **Default effect:** pre-selected options, recommended tiers; never a pre-ticked box for consent or for something that costs money
    - For each: specific implementation recommendation for "<project>"
 
 4. **Ethical guardrails:**
