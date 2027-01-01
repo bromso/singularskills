@@ -30,17 +30,19 @@ Read `.singularskills/ops/<project>/01-inventory.md`, when it exists, for the se
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: what users do that must work, and past request counts. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Pick the journeys:** the critical user journeys of the tier 1 and tier 2 services in `01-inventory.md`.
 
-2. **Define an SLI per journey** as **good events ÷ valid events**: availability, latency at a percentile and threshold, correctness or freshness, whichever users notice. Say exactly which events count as valid (excluding health checks and bots) and where the data comes from.
+2. **Define an SLI per journey** as **good events ÷ valid events**: availability, latency as the share answered within a threshold, correctness or freshness, whichever users notice. Say exactly which events count as valid (excluding health checks and bots) and where the data comes from.
 
-3. **Set the SLO:** the target and the window (a rolling 28 or 30 days unless the business needs calendar months), each labelled `target`. Set the target where users would start to notice failures; raise it above what the service already achieves only if the team can afford the work. With past data, compute current attainment and say so.
+3. **Set the SLO:** the target and the window (a rolling 28 or 30 days unless the business needs calendar months), each labelled `target`. Use the targets a contract or a tool already holds. Set the target where users would start to notice failures; raise it above what the service already achieves only if the team can afford the work. With past data, compute current attainment and say so.
 
-4. **Compute the error budget** with a script written to `.singularskills/ops/<project>/` and included beside the result: 1 − target, in time over the window and in failed requests per thousand. Scripts read the user's files where they keep them and write results under `.singularskills/`.
+4. **Compute the error budget** with a script written to `.singularskills/ops/<project>/` and included beside the result: 1 − target, in time over the window and in failed requests per thousand. Scripts read the user's files where they keep them and write results under `.singularskills/`. A script writes only its own result file, never one the user asked for, and holds no name or initials.
 
-5. **Write the error budget policy:** what each level of budget consumption triggers (for example normal releases under 50%, a reliability check from 50% to 100%, and a freeze on all changes except P0 and security fixes once the budget is spent), who decides exceptions, and how disputes are settled. Mark it a **draft** until the user records who agreed it (service owners, product owner, on-call).
+5. **Write the error budget policy:** what each level of budget consumption triggers (for example normal releases under 50%, a reliability check from 50% to 100%, and a freeze on all changes except fixes of the highest severity and security fixes once the budget is spent), who decides exceptions, and how disputes are settled. Mark it a **draft** until the user records who agreed it (service owners, product owner, on-call).
 
 6. **Write the artifact** to `.singularskills/ops/<project>/02-slos.md` with sections **SLIs**, **SLOs**, **Error budgets**, **Error budget policy** (with its status, draft or agreed, and who agreed) and **Current attainment** (`computed` or `not measured`). When the file exists, read it first and keep what this request does not change. An agreed policy keeps who agreed it and when; a change to it is a draft beside it until somebody agrees.
 

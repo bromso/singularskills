@@ -11,7 +11,7 @@ metadata:
 
 # Plan
 
-Create a detailed implementation plan for "$ARGUMENTS". Break the work into bite-sized tasks (2-5 minutes each) with exact file paths, test strategy, and commit points.
+Create a detailed implementation plan for "$ARGUMENTS". Break the work into small tasks that can each be reviewed alone, no more of them than the change needs, each one leaving the code working, with exact file paths, test strategy, and commit points.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"development-plan","workflow":"development","phase":1,"project":"<project>","event":"skipped","artifact":"01-plan.md","note":"<reason or \"none given\">"}`.
 
@@ -29,9 +29,12 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is the first phase of any development effort.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Understand the feature:**
+   - Read the ticket, spec or issue the user names first
    - Clarify what "<project>" means — ask the user if ambiguous
    - Identify acceptance criteria and constraints
    - Determine scope boundaries
@@ -43,8 +46,7 @@ None — this is the first phase of any development effort.
    - Note dependencies and potential conflicts
 
 3. **Break into tasks:**
-   - Each task should take 2-5 minutes to complete
-   - Each task produces a working, committable state
+   - Small tasks that can each be reviewed alone, no more of them than the change needs, each one leaving the code working
    - Order tasks so each builds on the previous
    - For each task specify: files to touch, steps, expected outcome
 
@@ -67,7 +69,6 @@ The implementation plan written to `.singularskills/development/<project>/01-pla
 - Number of tasks
 - Key architectural decisions
 - Test strategy
-- Estimated complexity
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"development-plan","workflow":"development","phase":1,"project":"<project>","event":"finished","artifact":"01-plan.md","note":""}`.
 

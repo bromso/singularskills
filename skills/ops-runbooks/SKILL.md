@@ -33,13 +33,17 @@ Read `.singularskills/ops/<project>/03-alerting.md`, when it exists, for the pag
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the alerts that page today, the most common incidents, the deploy tool, and which role to call. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer.
 
+**No secret is written down.** Never write the value of a password, key, token or webhook address, whole or in part, in a file, a reply or a command: give its type and where it stands or is kept. Look for them only with commands that print no value. In a line you quote, or an earlier text you keep, put `[key]` in its place and say so.
+
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
-1. **Choose the runbooks:** one per paging alert in `03-alerting.md`, plus the five most common incident types the user names.
+1. **Read the runbooks the team already has.** **Choose the runbooks:** one per paging alert in `03-alerting.md`, plus the five most common incident types the user names.
 
 2. **Write each as three sections, in order:**
    - **Is this real?** How to confirm users are affected: the dashboard, the query, the expected and the alarming values.
-   - **Mitigations.** Each step a copy-paste command in the tooling recorded under **Tooling**, with its **expected output**, its **impact** ("expect 30 seconds of 503s") and its **rollback**. Stabilise first: roll back the last deploy, fail over, shed load or disable a feature before diagnosing. Mark every step that **changes production**.
+   - **Mitigations.** Each step a copy-paste command in the tooling recorded under **Tooling**, with its **expected output**, its **impact** ("expect 30 seconds of 503s") and its **rollback**. Expected output, impact and duration come from the team or its files, otherwise `not known`. Stabilise first: roll back the last deploy, fail over, shed load or disable a feature before diagnosing. Mark every step that **changes production**.
    - **Escalate.** When to stop and call someone, and who (a role or team).
 
 3. **With the tooling unknown,** write the step in plain language and mark it **command to fill in**; never invent a command or a flag.

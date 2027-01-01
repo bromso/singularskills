@@ -1,6 +1,6 @@
 ---
 name: development-ship
-description: Finish a development branch once the tests pass — merge locally, push and open a pull request, keep it, or discard it. Use when the work is done and the user asks to merge, open the PR, wrap up or clean up the branch. Not for checking the code first; see /development-review.
+description: Finish a development branch — merge it locally, open a pull request, keep it or discard it. Use when the work is done and the user asks to merge, open the PR, wrap up or clean up the branch. Not for checking the code first; see /development-review.
 metadata:
   argument-hint: "[project]"
   stack-aware: true
@@ -8,7 +8,7 @@ metadata:
 
 # Ship
 
-Finish the work on "$ARGUMENTS". Verify tests pass, then choose how to ship: merge locally, create a PR, keep the branch, or discard.
+Finish the work on "$ARGUMENTS". Merge locally, create a pull request, keep the branch, or discard it, as the user chooses.
 
 ## Prerequisites
 
@@ -20,33 +20,21 @@ None — this is a utility skill that runs when development is complete.
 
 ## Process
 
-1. **Verify readiness:**
-   - Run the project's full test suite
-   - All tests must pass — if any fail, stop and report
-   - Check for uncommitted changes, and commit or stash them first. Commit only the files that belong to this change, by name, never with `git add -A`. Do not add an untracked file under `.singularskills/` on your own: it can hold prices, contract terms or security findings. Name those files to the user, ask which belong in git, and leave the rest untracked
+1. **What does the user want?** Merge, pull request, keep or discard. When the request says it, do that; otherwise show the four and end your turn. On the target itself there is nothing to merge: say so. Without a remote, leave out what needs one. With no branch checked out, offer to give the commits a branch name first, for **Keep** too.
+2. **For a merge or a pull request,** first:
+   - Find the target: the branch this one left, whatever it is called. Name it.
+   - Uncommitted changes: name them and ask which belong, unless the request says. Stash nothing. Commit only the files that belong to this change, by name, never with `git add -A`. Do not add an untracked file under `.singularskills/` on your own: it can hold prices, contract terms or security findings. Name those files to the user, ask which belong in git, and leave the rest untracked.
+   - Run the full test suite. Say which command you ran, its result, and whether a file that stays uncommitted was there while it ran. Without tests, say so. A test that fails here but not on the target stops a merge until the user, told which, says to go on; one that fails there too is named and stops nothing. A pull request can be opened as a draft that says which fail.
 
-2. **Present shipping options to the user:**
+**Merge locally:** merge into the target on this computer. Push nothing. When git refuses to switch because of an unfinished file, never force it: name the file and offer to merge in a temporary worktree of the target; a test that cannot run there for want of packages or settings is no failure, say that it was not run. On a conflict, `git merge --abort`, name the files and ask. Run the tests again if the target had moved; when one fails that failed on neither side before, and the user has not accepted it, undo with `git reset --keep ORIG_HEAD`. Once the merge stands, delete the branch with `git branch -d`, never `-D` here; when git refuses, leave the branch and say why. Say that nothing is pushed, and offer it. In a worktree, git refuses to switch to a branch that is open in another folder: name that folder, and merge there only after a yes, or offer a pull request.
 
-   **Option 1: Merge locally**
-   - Merge the branch into main/master
-   - Delete the feature branch
-   - Push to remote
+**Pull request:** push the branch and open it by the project's own template: what changed and why, which tests ran with what result, and what nobody has checked. Keep the branch.
 
-   **Option 2: Push and create PR**
-   - Push the branch to remote
-   - Create a pull request with summary and test plan
-   - Keep the branch for review
+**Keep:** change nothing. Name the branch and what is uncommitted.
 
-   **Option 3: Keep as-is**
-   - Don't merge or push — keep the branch for more work later
+**Discard:** list the commits that are nowhere else, and the uncommitted and new files of this work; give the last commit's hash, which brings the commits back for a while, and say that the files cannot be brought back. Only after a yes to that list: put back each listed file that git knows with `git restore --staged --worktree <file>`, delete each listed new file by name, switch to the target, then `git branch -D` this branch; never `git reset --hard` or `git clean`. Changes that belong to something else stay; when git refuses to switch because of them, keep the branch and name the file. A branch on the remote or an open pull request is named and left alone unless the user says so for it.
 
-   **Option 4: Discard**
-   - Delete the branch and all changes
-   - Requires explicit confirmation from the user
-
-3. **Execute the chosen option:**
-   - Follow the steps for the selected option
-   - Report the result (PR URL, merge commit, etc.)
+**Remove no worktree unasked,** except a temporary one you made: remove that once the merge stands or is undone. Before a yes to any other, show what `git status --short --ignored` lists there, and name the files in a `.singularskills/` folder that it shows as one line: git deletes what it ignores without a warning.
 
 ## References
 

@@ -30,9 +30,11 @@ Read `.singularskills/ops/<project>/03-alerting.md` for the pages and expected l
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: how many are in the rotation, in which time zones, and the hours to cover. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
-1. **The rotation:** who is in it (roles or teams), shift length, hours covered, primary and secondary, and how swaps work.
+1. **The rotation:** who is in it (roles or teams), shift length, hours covered, primary and secondary, and how swaps work. Read the rota in the paging tool when the user gives it; names and phone numbers stay there; the file says where.
 
 2. **The handoff checklist** at every shift change: what is muted and why, and until when; risky changes in flight; open incidents and their state; anything the next person should watch.
 
@@ -42,7 +44,7 @@ Read `.singularskills/ops/<project>/03-alerting.md` for the pages and expected l
 
 5. **Escalation:** from primary to secondary to the owning team's lead, with times; the security contact when it may be a breach (`/security-incident-response`); customer communication with `/support-incident-update`.
 
-6. **Load limits:** a target of no more than 2–3 actionable pages per 12-hour shift (`target`), what happens when a shift exceeds it (the alert gets reviewed), and recovery time after a heavy or overnight shift.
+6. **Load limits:** the load only when `03-alerting.md` marks it as measured; a target of no more than 2–3 actionable pages per 12-hour shift (`target`), what happens when a shift exceeds it (the alert gets reviewed), and recovery time after a heavy or overnight shift.
 
 7. **Write the artifact** to `.singularskills/ops/<project>/05-on-call.md` with sections **Rotation**, **Handoff checklist**, **Severities**, **Roles**, **Escalation** and **Load limits**. When the file exists, read it first and keep what this request does not change.
 

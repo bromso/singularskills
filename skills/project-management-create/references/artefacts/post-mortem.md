@@ -11,7 +11,7 @@ Learning from something that went wrong, or well, in how a project was run.
 
 ## When to use something else
 
-- For an outage, use `/ops-incident-review`; for a security incident, `/security-incident-response`.
+- For an outage, use `/ops-incident-review`; for a security incident, `/security-incident-response`, or `/security-lessons-learned` when it has been handled.
 - After an ordinary sprint, hold a retrospective.
 - When a dispute or a claim is likely, talk to a lawyer before causes are written down.
 

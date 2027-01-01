@@ -89,7 +89,7 @@ layout: packages/* (pack-tools, skill-validator), apps/docs, skills/*, workflows
 rules: Biome, tabs, width 100. Conventional commits. Never edit generated gates, reference copies or adapters; edit the source and regenerate. lint:skills, check:pack and the docs check stay green at every commit.
 ```
 
-Skills with `metadata.stack-aware: true` (14 today) open their Prerequisites with a generated **Stack** step that reads the section, uses its commands exactly, reads the named profile bundled under their own `references/stacks/` for the rest, and runs `singular-detect` when there is no section. Every stack-aware skill links every profile in `references/stacks/` (the validator's `stack-step` rule checks this), so adding a profile means adding its link line to those 14 skills and, when a match rule exists, to `singular-init` and `singular-detect`.
+Skills with `metadata.stack-aware: true` (18 today, four of them in operations: `ops-service-inventory`, `ops-alerting`, `ops-runbooks` and `ops-change-review`) open their Prerequisites with a generated **Stack** step that reads the section, uses its commands exactly, reads the named profile bundled under their own `references/stacks/` for the rest, and runs `singular-detect` when there is no section. Every stack-aware skill links every profile in `references/stacks/` (the validator's `stack-step` rule checks this), so adding a profile means adding its link line to those 18 skills and, when a match rule exists, to `singular-init` and `singular-detect`.
 
 ## Domains
 

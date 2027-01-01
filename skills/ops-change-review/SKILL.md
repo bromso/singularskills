@@ -22,11 +22,11 @@ The change: a description, a pull request summary or a deploy plan. When `$ARGUM
 
 ## Process
 
-1. **What it touches:** the services, data, schemas and dependencies, and the **blast radius**: which journeys and how many users would be hurt if it went wrong.
+1. **What it touches:** the services, data, schemas and dependencies, and the **blast radius**: which journeys and how many users would be hurt if it went wrong, `not measured` without a source.
 
-2. **The budget:** the error budget status of the affected SLOs from `06-review.md` or `02-slos.md`, and what the error budget policy allows now (a freeze means only P0 and security fixes ship).
+2. **The budget:** the error budget status of the affected SLOs from `06-review.md` or `02-slos.md`, and what the error budget policy allows now (a freeze means only fixes of the highest severity and security fixes ship).
 
-3. **The way back:** how to roll back, how long it takes, and whether a rollback is possible at all (a data migration may not be reversible). Write the rollback steps for the tooling under **Tooling**, marking steps that **change production**; with the tooling unknown, mark them **command to fill in**.
+3. **The way back:** how to roll back, how long it takes (`not known` without a source), and whether a rollback is possible at all (a data migration may not be reversible). Write the rollback steps for the tooling under **Tooling**, marking steps that **change production**; with the tooling unknown, mark them **command to fill in**.
 
 4. **Reduce the risk:** a feature flag, a staged rollout (one region or a small share of users first), a deploy outside peak hours, someone watching.
 

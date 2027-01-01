@@ -29,6 +29,8 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a utility skill that can run anytime.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Analyze existing code:**
@@ -39,6 +41,7 @@ None — this is a utility skill that can run anytime.
 2. **Assess current test coverage:**
    - Read existing tests for "<project>"
    - Identify what's tested and what's not
+   - A percentage only from a coverage tool, with its command
    - Note tests that are shallow (only happy path) or brittle (testing implementation, not behavior)
 
 3. **Write missing tests:**
@@ -46,6 +49,8 @@ None — this is a utility skill that can run anytime.
    - Each test should verify behavior, not implementation
    - Use descriptive test names that explain what's being verified
    - Follow the project's existing test patterns and framework
+   - A test that shows a bug is never bent to fit the code: mark it as an expected failure by the framework's own means, and list it under **Remaining Gaps**
+   - Made-up data, never real customers'
 
 4. **Run the full test suite:**
    - Verify all new tests pass

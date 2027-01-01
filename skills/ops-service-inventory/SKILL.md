@@ -31,6 +31,8 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is the first phase.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Read what exists:** the project's `AGENTS.md` or `CLAUDE.md` `Stack` section, any architecture or deploy docs the user names, and `.singularskills/development/<project>/` artifacts when they exist. Security files are private: use a security artifact only when the user names the file, and copy no vulnerability from it.
@@ -41,11 +43,11 @@ None — this is the first phase.
 
 4. **Map dependencies:** what each service calls (databases, queues, other services, third-party APIs) and what calls it; mark the dependencies that could take it down.
 
-5. **Set a criticality tier** per service: tier 1 (users cannot do the core job without it), tier 2 (degraded but usable), tier 3 (internal or deferrable).
+5. **Propose a criticality tier** per service; the owner confirms: tier 1 (users cannot do the core job without it), tier 2 (degraded but usable), tier 3 (internal or deferrable).
 
 6. **Record the current state,** each item **known** or **unknown**: what is monitored, which alerts exist and who receives them, whether there is an on-call rotation, how deploys and rollbacks happen.
 
-7. **Record the tooling** in a **Tooling** section, each tool **known** or **unknown**: the monitoring system and its query language (Prometheus and PromQL, Datadog, CloudWatch), the paging tool, the deploy and rollback tool, and infrastructure tooling (kubectl, terraform). Take them from the Stack section's text when it names them; otherwise ask once. Later phases write alert rules and runbook commands for these tools.
+7. **Record the tooling** in a **Tooling** section, each tool **known** or **unknown**: the monitoring system and its query language (for example Prometheus and PromQL), the paging tool, the deploy and rollback tool, and infrastructure tooling (for example kubectl). Take them from the Stack section's text when it names them; otherwise ask once. Later phases write alert rules and runbook commands for these tools.
 
 8. **Never touch live systems.** Do not run any command against a live system, and never say a command, alert or runbook was tested or verified; you write them for people to apply.
 

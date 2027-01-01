@@ -33,9 +33,15 @@ Read `.singularskills/ops/<project>/02-slos.md`, when it exists, for the SLOs an
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the target, and the monitoring tool. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer. Without an agreed target, show the result for a proposed one, marked `proposal`, and say that it can trigger no freeze.
 
+**No secret is written down.** Never write the value of a password, key, token or webhook address, whole or in part, in a file, a reply or a command: give its type and where it stands or is kept. Look for them only with commands that print no value. In a line you quote, or an earlier text you keep, put `[key]` in its place and say so.
+
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
-1. **Burn-rate alerts on each SLO.** Start from the multiwindow, multi-burn-rate thresholds: 14.4× over 1 hour and 5 minutes (**page**), 6× over 6 hours and 30 minutes (**page**), 1× over 3 days and 6 hours (**ticket**). Compute each alert's error-rate threshold for the SLO's **own** target (burn rate × (1 − target)); if that is 100% or more the alert can never fire, so say so and use a lower burn rate or a longer window for it and the budget consumed when it fires (burn rate × long window ÷ SLO window), with a script written to `.singularskills/ops/<project>/` and included beside the result. Scripts read the user's files where they keep them and write results under `.singularskills/`.
+1. **Burn-rate alerts on each SLO.** Start from the multiwindow, multi-burn-rate thresholds: 14.4× over 1 hour and 5 minutes (**page**), 6× over 6 hours and 30 minutes (**page**), 1× over 3 days and 6 hours (**ticket**). Compute each alert's error-rate threshold for the SLO's **own** target (burn rate × (1 − target)) and the budget consumed when it fires (burn rate × long window ÷ SLO window), with a script written to `.singularskills/ops/<project>/` and included beside the result. Scripts read the user's files where they keep them and write results under `.singularskills/`. A script writes only its own result file, never one the user asked for, and holds no name or initials.
+
+   **An alert that can never fire, or fires on one failure.** When burn rate × (1 − target) is 100% or more, use a burn rate below 1 ÷ (1 − target), say what error rate it then takes, and pick one the service could reach; a longer window alone does not help. When fewer valid requests than 1 ÷ (burn rate × (1 − target)) arrive in the long window at the quietest time, one failure sets it off: require a minimum number of failures, take a longer window, or make it a ticket.
 
 2. **Symptom alerts only where no SLO covers a user-facing failure** (a queue backing up, a certificate about to expire); no alerts on CPU, memory or disk alone.
 
@@ -49,7 +55,7 @@ Read `.singularskills/ops/<project>/02-slos.md`, when it exists, for the SLOs an
 
 7. **Never touch live systems.** Do not run any command against a live system, and never say a command, alert or runbook was tested or verified; you write them for people to apply.
 
-8. **Write the artifact** to `.singularskills/ops/<project>/03-alerting.md` with sections **Burn-rate alerts** (a table: SLO, burn rate, windows, severity, threshold, budget consumed, runbook), **Symptom alerts**, **Rules**, **Existing alerts** and **Pages per shift** (the expected load against the target of no more than 2–3 actionable pages per 12-hour shift). When the file exists, read it first and keep what this request does not change.
+8. **Write the artifact** to `.singularskills/ops/<project>/03-alerting.md` with sections **Burn-rate alerts** (a table: SLO, burn rate, windows, severity, threshold, budget consumed, runbook), **Symptom alerts**, **Rules**, **Existing alerts** and **Pages per shift** (from an export of past alerts or requests, otherwise `not measured`, against the target of no more than 2–3 actionable pages per 12-hour shift). When the file exists, read it first and keep what this request does not change.
 
 
 ## References
@@ -58,10 +64,7 @@ Read `.singularskills/ops/<project>/02-slos.md`, when it exists, for the SLOs an
 
 ## Output
 
-The alerting written to `.singularskills/ops/<project>/03-alerting.md`. Present a summary to the user highlighting:
-- The pages and the tickets
-- The runbooks phase 4 must write
-- Existing alerts to delete or demote
+The alerting written to `.singularskills/ops/<project>/03-alerting.md`.
 
 **Record the run.** After you have written the artifact, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"ops-alerting","workflow":"ops","phase":3,"project":"<project>","event":"finished","artifact":"03-alerting.md","note":""}`.
 

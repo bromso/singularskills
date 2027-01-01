@@ -4,7 +4,7 @@ How the ops skills decide how reliable a service must be, and when to wake someo
 
 ## Labels
 
-Every number is `computed` (from data the user supplied, with the script beside it), `not measured`, or `target` (a value someone chose). An SLO target is a `target`; attainment over a period is `computed` or `not measured`.
+Every number is `computed` (from data the user supplied, with the script beside it), `not measured`, or `target` (a value someone chose). An SLO target is a `target`; attainment over a period is `computed` or `not measured`. Three more words say what a number cannot carry alone: `estimate` (worked out from minutes alone), `incomplete` (data for part of the window) and `proposal` (a target nobody has agreed).
 
 ## SLIs and SLOs
 
@@ -31,7 +31,7 @@ A common shape:
 | --- | --- |
 | Under 50% | Normal releases |
 | 50–100% | Releases need a reliability check; prioritise reliability work |
-| Over 100% | Freeze all changes except P0 fixes and security fixes until back within the SLO |
+| Over 100% | Freeze all changes except fixes of the highest severity and security fixes until back within the SLO |
 
 The policy names who decides exceptions, and is a draft until the user records who agreed it.
 
@@ -67,4 +67,4 @@ Recompute for each SLO's own target and window; the table is a starting point, n
 - **Page** for things a person must act on now; **ticket** for things that can wait for working hours.
 - **Symptoms, not causes.** Page on what users experience (errors, latency, the SLO burning), not on CPU, memory or disk, unless no SLO covers a user-facing failure. Name each alert by what users see.
 - **Every page links to its runbook.**
-- **Actionable or gone.** Practice guides target 80% or more of alerts actionable, and delete or demote any alert not acted on in 90 days (incident.io, *On-call best practices*, https://incident.io/blog/on-call-best-practices-guide-2026; itoc360, *On-Call Best Practices in 2026*, https://www.itoc360.com/on-call-best-practices/; practice sources, not research). The same guides use a target of no more than 2–3 actionable pages per 12-hour shift. The Google SRE Book's own limit is about load, not pages: at most two incidents per 12-hour on-call shift (Google SRE Book, *Being On-Call*, https://sre.google/sre-book/being-on-call/).
+- **Actionable or gone.** A common starting point is that 80% or more of alerts are actionable, and no more than 2–3 actionable pages per 12-hour shift. Delete only an alert that fired several times over about 90 days and was never acted on; whoever owns it confirms. When the export has no field for what was done, the ratio is `not measured` and nothing is deleted on it: decide by what the alert is about, how often it fires and how soon it clears, mark the decision `proposal`, and keep one for something users notice until somebody can say what was done. Keep a rare alert for something serious, whatever its ratio. The Google SRE Book's own limit is about load, not pages: at most two incidents per 12-hour on-call shift (Google SRE Book, *Being On-Call*, https://sre.google/sre-book/being-on-call/).

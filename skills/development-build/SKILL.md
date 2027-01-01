@@ -31,11 +31,15 @@ Read `.singularskills/development/<project>/01-plan.md`, when it exists.
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the plan, or what to build. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer. For a small change the request is the plan: write its tasks at the top of `02-build.md`.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
+
+On the main branch, start a branch named after the feature and say so, unless the user or the project's rules want it there. Before the first task, run the tests and write down what already fails; the goal is that nothing else fails.
 
 For each task in the plan:
 
-1. **Write the failing test first:**
+1. **Write the failing test first** where behaviour changes, not for text, settings or a rename:
    - Write the test that verifies the task's expected behavior
    - Run the test suite — confirm the new test fails
    - If it passes without implementation, the test isn't testing anything — rewrite it
@@ -46,14 +50,14 @@ For each task in the plan:
    - Follow existing codebase patterns and conventions
 
 3. **Verify:**
-   - Run the full test suite — all tests must pass
-   - If other tests broke, fix them before moving on
+   - Run the full test suite — nothing fails that passed before
+   - If other tests broke, fix the code, not the test, unless the plan changes that behaviour
 
 4. **Commit:**
-   - Stage the relevant files
+   - Commit only the files this task changed; when one also holds unfinished changes of the user's, ask
    - Write a clear commit message following the project's convention
 
-5. **Log progress** — after each task, append to the execution log:
+5. **Log progress.** Save the log after each task. When a log for this plan exists, go on after the tasks it marks as done; a log for another plan is kept as `02-build-<old feature>.md`. Append:
    - Task name and status (completed/skipped/blocked)
    - Commit hash
    - Any issues encountered

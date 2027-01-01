@@ -32,11 +32,15 @@ If `.singularskills/ops/<project>/06-review.md` already exists, keep it as `06-r
 
 **When an earlier file is missing,** use what the user gives instead: a file, a page, an export or an answer. Do what was asked now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the targets, what was agreed to happen when they are missed, and counts of good and valid events. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer. Without an agreed target, show the result for a proposed one, marked `proposal`, and say that it can trigger no freeze.
 
+**Budget used** is the failed events ÷ the failed events that the whole window allows: its valid events × (1 − target). A failed event is a failed request, an answer that came too late or, when the target itself is counted in minutes, as in many contracts, a bad minute. For a target counted in requests, a partial outage counts by its failed requests, not as full minutes; with only minutes at hand, give the share for a full outage, marked `estimate`, which triggers no freeze. Apply the level of the policy that the figure has reached. When the data covers only part of the window, say where the whole window's volume comes from and write `incomplete` beside the figure: a level already reached applies, and a higher one may be reached too.
+
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Get the data:** the SLI data over the period (good and valid events, or the SLO tool's report), page and alert history, and the incidents. Without data, the review lists what to measure and every number is `not measured`.
 
-2. **Compute per SLO** with a script written to `.singularskills/ops/<project>/` and included beside the result: attainment over the window, error budget consumed, and the burn rate now. Scripts read the user's files where they keep them and write results under `.singularskills/`.
+2. **Compute per SLO** with a script written to `.singularskills/ops/<project>/` and included beside the result: attainment over the window, error budget consumed, and the burn rate now: the error rate of the last hours ÷ (1 − target), with the period named. Scripts read the user's files where they keep them and write results under `.singularskills/`. A script writes only its own result file, never one the user asked for, and holds no name or initials.
 
 3. **Apply the policy:** what `02-slos.md`'s error budget policy says for each SLO at its consumption (for example, a freeze at over 100%), stated plainly as the policy's action, not a new decision.
 
