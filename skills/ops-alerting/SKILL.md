@@ -55,7 +55,7 @@ Read `.singularskills/ops/<project>/02-slos.md`, when it exists, for the SLOs an
 
 7. **Never touch live systems.** Do not run any command against a live system, and never say a command, alert or runbook was tested or verified; you write them for people to apply.
 
-8. **Write the artifact** to `.singularskills/ops/<project>/03-alerting.md` with sections **Burn-rate alerts** (a table: SLO, burn rate, windows, severity, threshold, budget consumed, runbook), **Symptom alerts**, **Rules**, **Existing alerts** and **Pages per shift** (from an export of past alerts or requests, otherwise `not measured`, against the target of no more than 2–3 actionable pages per 12-hour shift). When the file exists, read it first and keep what this request does not change.
+8. **Write the artifact** to `.singularskills/ops/<project>/03-alerting.md` with sections **Burn-rate alerts** (a table: SLO, burn rate, windows, severity, threshold, budget consumed, runbook), **Symptom alerts**, **Rules**, **Existing alerts** and **Pages per shift** (from an export of past alerts or requests, otherwise `not measured`, beside a common rule of thumb, 2–3 actionable pages per 12-hour shift). When the file exists, read it first and keep what this request does not change.
 
 
 ## References

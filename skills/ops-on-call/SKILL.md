@@ -44,7 +44,7 @@ Read `.singularskills/ops/<project>/03-alerting.md` for the pages and expected l
 
 5. **Escalation:** from primary to secondary to the owning team's lead, with times; the security contact when it may be a breach (`/security-incident-response`); customer communication with `/support-incident-update`.
 
-6. **Load limits:** the load only when `03-alerting.md` marks it as measured; a target of no more than 2–3 actionable pages per 12-hour shift (`target`), what happens when a shift exceeds it (the alert gets reviewed), and recovery time after a heavy or overnight shift.
+6. **Load limits:** the load only when `03-alerting.md` marks it as measured; the limit the team sets, for example 2–3 actionable pages per 12-hour shift (a common rule of thumb, `proposal`), what happens when a shift exceeds it (the alert gets reviewed), and recovery time after a heavy or overnight shift.
 
 7. **Write the artifact** to `.singularskills/ops/<project>/05-on-call.md` with sections **Rotation**, **Handoff checklist**, **Severities**, **Roles**, **Escalation** and **Load limits**. When the file exists, read it first and keep what this request does not change.
 

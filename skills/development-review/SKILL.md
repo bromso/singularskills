@@ -51,6 +51,8 @@ Read `.singularskills/development/<project>/02-build.md` if it exists, to unders
    - Input validation at system boundaries (user input, external APIs)
    - No secrets, tokens, or credentials in code
    - No injection vulnerabilities (SQL, XSS, command injection)
+   - In each changed file, go through every route, query and file access, also outside the changed lines: who may call it, as its neighbours and the documentation say, and what somebody else would get
+   - Whether a found key works, or an open door has been used, is `not known` until somebody has checked
 
 4. **Check code quality:**
    - Naming clarity — do names describe what things do?

@@ -17,7 +17,7 @@ Your first reply gives these actions, before any question. Do not stop to ask fo
 2. **One person says "I have this"** and leads; write down the time.
 3. **What changed in the last hours?** Deploys, settings, flags, dependencies. Look in the repository's log when you have it.
 4. **Is there a matching runbook?** Follow it. When it is a draft nobody has tried, say so, and check each step against 5 first.
-5. **Otherwise stop the harm before you look for the cause:** undo that change, turn the feature off, move the traffic or limit it. For each step, say what it does to users, how to undo it, and that it **changes production**. Before a deploy is rolled back, check whether it changed the database: the old code may not work with the new data.
+5. **Otherwise stop the harm before you look for the cause:** undo that change, turn the feature off, move the traffic or limit it. For each step, say what it does to users, how to undo it, and that it **changes production**. Before a deploy is rolled back, check whether it changed the database: the old code may not work with the new data. Before a step that changes data, take a copy of it as it is now, and say when nobody knows whether a recent copy exists. Say how to see that it works again: the thing users could not do, done once from start to end.
 6. **No progress within the team's own limit** (without one, 15 minutes)? Call the next person, or whoever owns the system.
 7. **Tell those affected** with `/support-incident-update`.
 

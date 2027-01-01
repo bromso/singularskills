@@ -344,3 +344,33 @@ describe("operations and development do only what was chosen", () => {
 		expect(agents).toContain(`those ${aware.length} skills`);
 	});
 });
+
+describe("after the first test round", () => {
+	test("a go-ahead for something else is no yes to a push", () => {
+		expect(body("development-ship")).toContain(
+			'Say that nothing is pushed and give the command; do not ask whether to push. Push only when a message of the user\'s names the push: "go on", or a yes to something else, does not.',
+		);
+		expect(body("development-ship")).not.toContain("Say that nothing is pushed, and offer it");
+	});
+	test("a review looks at the whole of a changed file for an open door", () => {
+		const t = body("development-review");
+		expect(t).toContain(
+			"In each changed file, go through every route, query and file access, also outside the changed lines",
+		);
+		expect(t).toContain("Whether a found key works, or an open door has been used, is `not known`");
+	});
+	test("the live guide copies the data first and ends with a check", () => {
+		const t = body("ops-incident-response");
+		const copy = t.indexOf("Before a step that changes data, take a copy of it as it is now");
+		expect(copy).toBeGreaterThan(t.indexOf("Otherwise stop the harm"));
+		expect(t).toContain("say when nobody knows whether a recent copy exists");
+		expect(t).toContain("Say how to see that it works again");
+	});
+	test("a rule of thumb is not called the team's target", () => {
+		for (const n of ["ops-alert-audit", "ops-alerting", "ops-on-call", "ops-reliability-review"])
+			expect(body(n), n).not.toMatch(/target of no more than 2|shift against the target/);
+		expect(body("ops-alert-audit")).toContain(
+			"beside a common rule of thumb, 2–3 actionable pages per 12-hour shift, called that and never a target",
+		);
+	});
+});

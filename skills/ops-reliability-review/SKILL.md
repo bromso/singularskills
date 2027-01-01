@@ -44,7 +44,7 @@ If `.singularskills/ops/<project>/06-review.md` already exists, keep it as `06-r
 
 3. **Apply the policy:** what `02-slos.md`'s error budget policy says for each SLO at its consumption (for example, a freeze at over 100%), stated plainly as the policy's action, not a new decision.
 
-4. **Alert and on-call health:** alert volume, the actionable ratio, and pages per shift against the target, computed from the history.
+4. **Alert and on-call health:** alert volume, the actionable ratio, and pages per shift, against the limit in `05-on-call.md` when there is one, computed from the history.
 
 5. **Incidents and action items:** the incidents in the period, their impact, and whether each action item from their reviews is done, late or not started.
 
