@@ -104,10 +104,10 @@
 **Objective:** Limit the blast radius and prevent further damage.
 
 **Short-term containment:**
-- [ ] Isolate affected systems (network segmentation, firewall rules)
-- [ ] Disable compromised accounts and revoke tokens/sessions
+- [ ] Isolate affected systems without switching them off (network segmentation, firewall rules)
+- [ ] Preserve memory, logs and system state (memory dumps, snapshots)
+- [ ] Disable compromised accounts and revoke tokens/sessions, first of all when an account is how they got in
 - [ ] Block malicious IPs, domains, or hashes
-- [ ] Preserve system state before changes (snapshots, memory dumps)
 
 **Long-term containment:**
 - [ ] Apply temporary patches or workarounds
@@ -204,8 +204,7 @@ Subject: Security Incident Notification — {{ORGANIZATION}}
 Dear {{CUSTOMER}},
 
 We are writing to inform you of a security incident that may affect
-your data. We detected this issue on {{DATE}} and immediately began
-our response.
+your data. We detected this issue on {{DATE}}.
 
 What happened: {{Clear, non-technical description}}
 
@@ -217,9 +216,6 @@ What you can do: {{Recommended actions — password reset, monitoring, etc.}}
 
 For questions, contact our dedicated response team at:
 {{EMAIL}} | {{PHONE}}
-
-We sincerely apologize for any concern this may cause and are
-committed to protecting your information.
 
 {{SIGNATURE}}
 ```
@@ -257,13 +253,9 @@ If yes, jurisdictions affected: {{LIST}}
 {{DATE}}
 
 {{ORGANIZATION}} recently identified a security incident affecting
-{{SCOPE}}. Upon discovery, we immediately activated our incident
-response procedures and engaged {{third-party forensic firm / law
-enforcement / regulatory bodies as applicable}}.
+{{SCOPE}}. {{What has been done so far}}.
 
-We are committed to transparency and will provide updates as our
-investigation progresses. The security of our {{customers / users /
-partners}} remains our top priority.
+{{When the next update comes, if that is decided}}
 
 For inquiries: {{MEDIA_CONTACT_EMAIL}}
 ```
@@ -272,7 +264,7 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 
 ## 6. Evidence Preservation Checklist
 
-- [ ] **Do not reboot or power off affected systems** until evidence is captured
+- [ ] **Do not reboot or power off affected systems** until evidence is captured; powering off is the last resort, for a machine that cannot be disconnected
 - [ ] Capture volatile data first: running processes, network connections, memory
 - [ ] Take full disk images (forensic bit-for-bit copies)
 - [ ] Preserve all relevant logs (application, system, network, authentication)

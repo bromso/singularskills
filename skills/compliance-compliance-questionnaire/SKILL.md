@@ -20,6 +20,7 @@ None — this is a utility skill.
 ## Process
 
 1. **Read context files:**
+   - Ask once for the company's own policies, reports and earlier answers, if the user has not named them
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read any existing compliance artifacts in `.singularskills/compliance/<project>/` for context (if they exist)
 
@@ -51,7 +52,7 @@ None — this is a utility skill.
 
 6. **Write the internal file** to `.singularskills/compliance/<project>/questionnaire-responses.md`. If it already exists, first move it to `questionnaire-responses-<date>.md` (today's date as `YYYY-MM-DD`; if that name is taken, add `-2`, `-3` and so on), unless you wrote it earlier in this conversation and the user has not said that it was sent; then replace it. Its first line is "Internal. Do not send; send `questionnaire-for-customer.md`." Its sections:
    - **Questionnaire Summary** — type, customer, date, total questions
-   - **Responses** — per-section answers in the customer's requested format
+   - **Responses** — per-section answers in the customer's requested format, each with its source and what must be checked; details of a weakness stay in the source
    - **Items Requiring Verification** — flagged questions needing internal review
    - **Customer Concern Areas** — potential concerns with mitigation context
    - **Evidence References** — index of all evidence cited in responses
@@ -67,7 +68,7 @@ None — this is a utility skill.
 
 ## Output
 
-The answers to send, `.singularskills/compliance/<project>/questionnaire-for-customer.md`, and the internal file, `.singularskills/compliance/<project>/questionnaire-responses.md`. Say which one to send and that the other stays inside. Present a summary to the user highlighting:
+The answers to send, `.singularskills/compliance/<project>/questionnaire-for-customer.md`, and the internal file, `.singularskills/compliance/<project>/questionnaire-responses.md`. Say which one to send and that the other stays inside, what the internal file holds, and whether git takes it. Present a summary to the user highlighting:
 - Total questions answered
 - Number of items flagged for verification
 - Potential customer concern areas
