@@ -6,7 +6,9 @@ kind: phase
 
 ## Purpose
 
-The Protect phase implements security safeguards based on identified threats and risks. It covers the technical and procedural controls needed to protect assets, from secure coding standards to infrastructure-as-code security.
+The Protect phase looks for weaknesses in code, dependencies, secrets, APIs, containers and infrastructure files, and designs access control and encryption.
+
+The reviews name the commit or export, what was read and what was not. They change and install nothing, and send nothing to an outside service without your yes. What is open is listed in `private/`, which git ignores; the phase file holds the counts.
 
 ## Skills
 
@@ -16,9 +18,9 @@ The Protect phase implements security safeguards based on identified threats and
 {"/security-secure-coding <topic>"}
 </Command>
 
-Establishes secure coding standards and guidelines. Covers input validation, output encoding, authentication patterns, error handling, and language-specific security practices.
+Reviews your code for security weaknesses against the current OWASP Top 10, and notes the good practices already in place. Each finding has a file, a line and a suggested fix.
 
-<Output>**Output:** Secure coding guidelines with code examples → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts per severity → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ### Dependency Scan
 
@@ -26,9 +28,9 @@ Establishes secure coding standards and guidelines. Covers input validation, out
 {"/security-dependency-scan <topic>"}
 </Command>
 
-Plans dependency scanning and software composition analysis. Defines scanning tools, CI/CD integration, vulnerability thresholds, and remediation workflows for third-party dependencies.
+Goes through your packages and lock files. Known flaws come from an audit command or a report, with its date; without one they are marked `not checked`. Covers update rules and which flaws to fix first.
 
-<Output>**Output:** Dependency scanning strategy with tool configuration → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts and update rules → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ### Secrets Management
 
@@ -36,9 +38,9 @@ Plans dependency scanning and software composition analysis. Defines scanning to
 {"/security-secrets-management <topic>"}
 </Command>
 
-Designs secrets management architecture. Covers vault selection, rotation policies, access controls, injection patterns, and emergency credential revocation procedures.
+**If a key has just leaked,** say so: the first reply tells you to replace it and switch the old one off. Otherwise it finds where secrets lie, by type and place and never by value, and plans storage, rotation and access.
 
-<Output>**Output:** Secrets management architecture with rotation policies → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Exposed secrets by type and place → `.singularskills/security/<topic>/private/`; the plan → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ### Access Control
 
@@ -46,9 +48,9 @@ Designs secrets management architecture. Covers vault selection, rotation polici
 {"/security-access-control <topic>"}
 </Command>
 
-Designs access control architecture. Covers authentication mechanisms, authorization models (RBAC, ABAC), least privilege implementation, and access review processes.
+Designs who may reach what: roles, least privilege, a second factor and emergency access. Give it a list of accounts and it reviews that first, with one row per account that needs a decision.
 
-<Output>**Output:** Access control framework with authorization model → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Access model and counts → `.singularskills/security/<topic>/02-protect.md`; accounts that need a decision → `.singularskills/security/<topic>/private/`</Output>
 
 ### Encryption Strategy
 
@@ -66,9 +68,9 @@ Develops encryption strategy for data at rest and in transit. Covers algorithm s
 {"/security-api-security <topic>"}
 </Command>
 
-Defines API security standards. Covers authentication (OAuth 2.0, API keys), rate limiting, input validation, CORS policies, and API gateway configuration.
+Reviews your APIs: authentication, who may reach which object and function, rate limits, input validation, error messages, CORS and transport.
 
-<Output>**Output:** API security standards with implementation guidelines → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts per severity → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ### Container Security
 
@@ -76,9 +78,9 @@ Defines API security standards. Covers authentication (OAuth 2.0, API keys), rat
 {"/security-container-security <topic>"}
 </Command>
 
-Establishes container security practices. Covers image scanning, runtime protection, network policies, resource limits, and Kubernetes security configurations.
+Reviews images and how they run: base images, scanning, privileges, network policies, resource limits and Kubernetes settings.
 
-<Output>**Output:** Container security framework with hardening guidelines → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; hardening steps → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ### IaC Security
 
@@ -86,9 +88,9 @@ Establishes container security practices. Covers image scanning, runtime protect
 {"/security-iac-security <topic>"}
 </Command>
 
-Defines infrastructure-as-code security standards. Covers Terraform/CloudFormation security scanning, policy-as-code, drift detection, and secure defaults.
+Reviews infrastructure files such as Terraform and CloudFormation, and covers policy-as-code, drift detection and secure defaults.
 
-<Output>**Output:** IaC security standards with policy-as-code rules → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; rules and counts → `.singularskills/security/<topic>/02-protect.md`</Output>
 
 ## Next Phase
 

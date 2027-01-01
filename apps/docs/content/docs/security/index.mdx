@@ -4,7 +4,9 @@ description: A six-phase NIST CSF 2.0 framework with 39 skills across Govern, Id
 kind: overview
 ---
 
-The Security plugin follows the NIST Cybersecurity Framework (CSF) 2.0 in six phases: govern, identify, protect, detect, respond and recover. It starts with policy and risk appetite and ends with recovery and continuity plans. Each phase writes a numbered file to `.singularskills/security/<topic>/`. Five utility skills cover checklists, threat intel, compliance mapping, training and pentest plans.
+The security skills follow the NIST Cybersecurity Framework (CSF) 2.0 in six phases: govern, identify, protect, detect, respond and recover. You can start with any of them. Each phase writes a numbered file to `.singularskills/security/<topic>/`. Five utility skills cover checklists, threat intel, compliance mapping, training and pentest plans.
+
+**If something is happening now** (someone is in an account, files are being encrypted, data is out), run `/security-incident-response` and say so in your own words. The first actions come in the first reply, with no earlier file and no project name needed.
 
 ## The Six Phases
 
@@ -12,7 +14,7 @@ The Security plugin follows the NIST Cybersecurity Framework (CSF) 2.0 in six ph
 |-------|---------------|---------|
 | Govern | `/security-security-policy`, etc. | Establish security governance, risk appetite, roles, and culture |
 | Identify | `/security-asset-inventory`, etc. | Discover assets, model threats, assess vulnerabilities and risks |
-| Protect | `/security-secure-coding`, etc. | Implement safeguards — coding, secrets, access, encryption |
+| Protect | `/security-secure-coding`, etc. | Review code, secrets and infrastructure; design access and encryption |
 | Detect | `/security-monitoring-strategy`, etc. | Define monitoring, logging, anomaly detection, and testing |
 | Respond | `/security-incident-response`, etc. | Plan incident response, forensics, communication, and containment |
 | Recover | `/security-recovery-plan`, etc. | Recovery planning, backup validation, business continuity |
@@ -25,7 +27,7 @@ The methodology follows the NIST CSF 2.0 lifecycle:
 
 **Identify (Phase 1):** Understand the environment — inventory assets, model threats, assess vulnerabilities, evaluate risks, map attack surfaces, classify data, and identify compliance gaps.
 
-**Protect (Phase 2):** Implement safeguards — secure coding standards, dependency scanning, secrets management, access controls, encryption strategies, API security, container security, and infrastructure-as-code security.
+**Protect (Phase 2):** Look for weaknesses in code, dependencies, secrets, APIs, containers and infrastructure files, and design access controls and encryption.
 
 **Detect (Phase 3):** Define detection capabilities — monitoring strategies, logging architecture, anomaly detection rules, security testing procedures, and SIEM configuration.
 
@@ -35,7 +37,7 @@ The methodology follows the NIST CSF 2.0 lifecycle:
 
 ## Artifact Flow
 
-Each phase reads from previous phases and writes to `.singularskills/security/<topic>/`:
+Each skill reads the earlier files it needs when they exist, and writes to `.singularskills/security/<topic>/`:
 
 ```
 .singularskills/security/api-platform/
@@ -45,29 +47,47 @@ Each phase reads from previous phases and writes to `.singularskills/security/<t
   03-detect.md       ← Detect phase output
   04-respond.md      ← Respond phase output
   05-recover.md      ← Recover phase output
+  private/           ← Open weaknesses, named accounts, customer texts; ignored by git
+  incidents/         ← Everything written during an incident; ignored by git
 ```
 
 ## Utility Skills
 
-Five utility skills work across all phases without prerequisites:
+Five utility skills work across all phases:
 
 - `/security-security-checklist` — Generate security checklists for projects and releases
 - `/security-threat-intel` — Research threat intelligence for specific technologies or industries
-- `/security-compliance-map` — Map security controls to compliance frameworks
+- `/security-compliance-map` — Leads to `/compliance-cross-regulation-map`, which maps your controls to frameworks
 - `/security-security-training` — Create security awareness training materials
 - `/security-pentest-plan` — Plan penetration testing engagements
 
-## Quality Gates
+## Order
 
-The skills enforce phase ordering:
+You can start anywhere. A code review, a list of what to patch or a recovery plan needs no security policy first: the skill works from what you give it, says what it took for granted, and asks for what is missing in the same reply.
 
-- **Gates**: each later phase's skill runs its `scripts/gate.sh` first and stops if a required earlier artifact (such as the Govern artifact) is missing
-- You can bypass with `--skip-checks` when needed (logged as a `skipped` event in `.singularskills/log.jsonl`)
-- Utility skills have no prerequisites
+When earlier files exist, they are read. Running a skill again keeps what already stands in the file, apart from what you ask it to change.
+
+## What stays out of git
+
+Lists of open weaknesses, named accounts and texts for one customer go in `private/`. Everything written during an incident goes in `incidents/`. git ignores both folders. The phase file holds only how many there are, per severity, and which role has the list.
+
+**They exist in one folder on one computer.** If that folder is lost, so is last month's list. Keep a copy where only the right people can read it. See [Storage](/docs/security/storage).
+
+## What the skills do not make up
+
+- **Scores.** A severity stands as the scanner or the test report gives it. Likelihood and impact are a judgement, and the skill says what it rests on.
+- **Deadlines and targets.** Yours are used. Otherwise a suggestion is marked `proposal`.
+- **Facts from memory.** A CVE number, a patch, a law or a standard's clause that was not opened is marked `not checked`.
+- **Assurance.** A review names what was read and what was not. Where nothing was found, it says `nothing found in what was read`, never pass or safe.
+- **Decisions.** Only a person accepts a risk. Until then it says `not decided`.
+
+A password or key is never written down, not even in part: only its type and where it is.
+
+These are instructions to the agent, not a lock.
 
 ## Important Disclaimer
 
-All content generated by the Security plugin is AI-generated and intended for planning and documentation assistance purposes only. It does not replace professional security assessments, penetration testing, or compliance audits. Always have qualified security professionals review any security plans before implementation.
+All content generated by these skills is AI-generated and intended for planning and documentation assistance purposes only. It does not replace professional security assessments, penetration testing, or compliance audits. Always have qualified security professionals review any security plans before implementation.
 
 ## Skills in this domain
 

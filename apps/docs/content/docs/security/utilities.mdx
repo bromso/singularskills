@@ -6,7 +6,7 @@ kind: utility
 
 ## Purpose
 
-Utility skills work across all Security Lifecycle phases. They have no prerequisites and can be run anytime — for security checklists, threat research, compliance mapping, training development, or penetration test planning.
+Utility skills work across all Security Lifecycle phases. They can be run at any time, for checklists, threat research, compliance mapping, training or penetration tests.
 
 ## Skills
 
@@ -16,7 +16,7 @@ Utility skills work across all Security Lifecycle phases. They have no prerequis
 {"/security-security-checklist <topic>"}
 </Command>
 
-Generates security checklists tailored to specific projects, releases, or environments. Covers pre-deployment checks, security review gates, and launch readiness criteria.
+Generates security checklists tailored to specific projects, releases, or environments. Items are marked done, said by the user, not done, partial or not applicable, and counted. What is not done, and what blocks the launch, is listed in `private/`.
 
 <Output>**Output:** Security checklist with categorized verification items → `.singularskills/security/<topic>/security-checklist.md`</Output>
 
@@ -26,7 +26,7 @@ Generates security checklists tailored to specific projects, releases, or enviro
 {"/security-threat-intel <topic>"}
 </Command>
 
-Researches threat intelligence for specific technologies, industries, or threat actors. Provides structured analysis of relevant threats, TTPs, and recommended countermeasures.
+Researches threat intelligence for specific technologies, industries, or threat actors. Every item has a page and its date. Your project, customers and systems are never named in a search.
 
 <Output>**Output:** Threat intelligence report with TTP analysis → `.singularskills/security/<topic>/threat-intel.md`</Output>
 
@@ -36,9 +36,9 @@ Researches threat intelligence for specific technologies, industries, or threat 
 {"/security-compliance-map <topic>"}
 </Command>
 
-Maps security controls to compliance framework requirements. Supports SOC 2, ISO 27001, PCI DSS, HIPAA, NIST 800-53, and other frameworks with control cross-references.
+Leads to `/compliance-cross-regulation-map`, which maps your controls to several frameworks. For one framework, use [`/compliance-assess`](/docs/compliance/assess).
 
-<Output>**Output:** Compliance mapping with control cross-references → `.singularskills/security/<topic>/compliance-map.md`</Output>
+<Output>**Output:** Written by `/compliance-cross-regulation-map` in the compliance folder</Output>
 
 ### Security Training
 
@@ -46,7 +46,7 @@ Maps security controls to compliance framework requirements. Supports SOC 2, ISO
 {"/security-security-training <topic>"}
 </Command>
 
-Creates security awareness training materials for development teams and staff. Covers secure development practices, phishing awareness, data handling, and role-specific training modules.
+Creates security awareness training materials for development teams and staff. Covers modules for each audience, in what form and how often. Results are reported as totals, never per person.
 
 <Output>**Output:** Training materials with modules and assessment criteria → `.singularskills/security/<topic>/security-training.md`</Output>
 
@@ -56,6 +56,6 @@ Creates security awareness training materials for development teams and staff. C
 {"/security-pentest-plan <topic>"}
 </Command>
 
-Plans penetration testing engagements. Covers scope definition, rules of engagement, testing methodology, tool selection, reporting requirements, and remediation timelines.
+Plans a penetration test: scope, rules, method, reporting and retest. When a test is finished, it can also write a summary for one customer, in `private/`, without internal details.
 
 <Output>**Output:** Penetration test plan with scope and methodology → `.singularskills/security/<topic>/pentest-plan.md`</Output>

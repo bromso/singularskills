@@ -499,7 +499,7 @@ describe("what the independent review found", () => {
 		expect(page("support/examples.mdx")).toContain("owner not available");
 		expect(page("support/health-review.mdx")).not.toContain("personal data kept out of git");
 		expect(page("support/storage.mdx")).toContain("keep them outside the repository");
-		expect(page("overview/storage.mdx")).toContain("Sales and support have no gates");
+		expect(page("overview/storage.mdx")).toContain("Sales, security and support have no gates");
 		expect(page("overview/what-is-singularskills.mdx")).toContain("In most domains, gates enforce");
 	});
 	test("the eval fails a draft that names the head of support", () => {

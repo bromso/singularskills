@@ -16,7 +16,7 @@ The Recover phase ensures the organization can restore operations after a securi
 {"/security-recovery-plan <topic>"}
 </Command>
 
-Creates detailed recovery plans for critical systems. Covers recovery time objectives (RTO), recovery point objectives (RPO), restoration procedures, and validation checklists.
+Writes recovery plans for critical systems: recovery time (RTO) and recovery point (RPO) targets, the order of restoring, and the steps. The targets are the business's, and beside each stands the time measured in the last restore test, if there is one.
 
 <Output>**Output:** Recovery plan with RTO/RPO targets and procedures → `.singularskills/security/<topic>/05-recover.md`</Output>
 
@@ -26,7 +26,7 @@ Creates detailed recovery plans for critical systems. Covers recovery time objec
 {"/security-backup-validation <topic>"}
 </Command>
 
-Designs backup validation and testing procedures. Covers backup integrity checks, restoration drills, schedule verification, and cross-region recovery testing.
+Plans what is backed up, where copies lie and how restores are tested. Systems without a backup, or never restored, are listed in `private/`.
 
 <Output>**Output:** Backup validation plan with testing schedule → `.singularskills/security/<topic>/05-recover.md`</Output>
 
@@ -36,7 +36,7 @@ Designs backup validation and testing procedures. Covers backup integrity checks
 {"/security-business-continuity <topic>"}
 </Command>
 
-Develops business continuity plans for security scenarios. Covers critical process identification, alternate operating procedures, communication plans, and failover strategies.
+Develops business continuity plans for security scenarios. Covers critical processes, how to work without them, communication and failover.
 
 <Output>**Output:** Business continuity plan with failover procedures → `.singularskills/security/<topic>/05-recover.md`</Output>
 
@@ -46,9 +46,9 @@ Develops business continuity plans for security scenarios. Covers critical proce
 {"/security-resilience-improvement <topic>"}
 </Command>
 
-Establishes continuous resilience improvement cycles. Covers chaos engineering practices, game day exercises, resilience metrics, and improvement roadmaps based on incident learnings.
+Looks for patterns across incidents, exercises and restore tests, and turns them into a list of improvements in order.
 
-<Output>**Output:** Resilience improvement plan with chaos engineering schedule → `.singularskills/security/<topic>/05-recover.md`</Output>
+<Output>**Output:** Improvement plan in order of priority → `.singularskills/security/<topic>/05-recover.md`</Output>
 
 ## After Recover
 

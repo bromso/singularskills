@@ -6,7 +6,7 @@ kind: overview
 
 ## Scenario: Securing a Microservices API Platform
 
-You're the lead engineer at a fintech company building a microservices API platform that processes payment transactions. The platform runs on Kubernetes, exposes REST APIs to partners, handles PCI-scoped cardholder data, and serves customers in the US and EU. You need a comprehensive security posture before the production launch.
+You're the lead engineer at a fintech company building a microservices API platform that processes payment transactions. The platform runs on Kubernetes, exposes REST APIs to partners, handles PCI-scoped cardholder data, and serves customers in the US and EU. You want to know where you stand before the production launch. The figures and findings below are made up to show the form.
 
 ### Phase 0: Govern
 
@@ -19,34 +19,33 @@ You're the lead engineer at a fintech company building a microservices API platf
 Establish security governance, define risk tolerance, and assign security responsibilities.
 
 **Sample output snippet:**
-> **Security Policy Framework:**
-> - **Data Handling:** All cardholder data encrypted at rest (AES-256) and in transit (TLS 1.3). No PAN storage in logs.
-> - **Access Management:** MFA required for all infrastructure access. Service accounts use short-lived tokens.
-> - **Incident Reporting:** All suspected breaches reported within 1 hour. PCI incidents escalated to CISO immediately.
+> **Security Policy:**
+> - **Data handling:** Cardholder data is encrypted at rest and in transit. No card numbers in logs.
+> - **Access:** A second factor for all access to infrastructure.
+> - **Reporting:** Everyone reports a suspected breach to the security lead at once.
+> - **Review:** Once a year, and after major changes — `proposal`
 >
-> **Risk Appetite:** Low tolerance for data breach risk. Medium tolerance for availability risk (99.9% SLA). Zero tolerance for compliance violations.
+> **Risk Appetite:** Loss of cardholder data is never accepted without a written decision by the CEO. Downtime: `not decided`.
 
 ### Phase 1: Identify
 
 ```
 /security-asset-inventory api-platform
 /security-threat-model api-platform
-/security-attack-surface api-platform
+/security-vulnerability-assessment api-platform
 /security-data-classification api-platform
 ```
 
-Inventory assets, model threats, map the attack surface, and classify data.
+Inventory assets, model threats, list known vulnerabilities, and classify data.
 
 **Sample output snippet:**
-> **Asset Inventory:**
-> - 12 microservices (3 PCI-scoped), 4 databases (2 with cardholder data), 3 external APIs
-> - Infrastructure: 3 Kubernetes clusters, 2 AWS accounts, 1 CDN
-> - Third-party: Stripe (payments), Auth0 (identity), Datadog (monitoring)
->
 > **Threat Model (STRIDE):**
-> - **Spoofing:** API key compromise via leaked credentials — High likelihood, Critical impact
-> - **Tampering:** Transaction amount modification in transit — Low likelihood, Critical impact
-> - **Information Disclosure:** PAN leakage via application logs — Medium likelihood, Critical impact
+> - **Spoofing:** A partner's API key is used by someone else — likelihood 4, impact 5. Rests on: in the design, keys never expire.
+> - **Information disclosure:** Card numbers in application logs — likelihood 3, impact 5. Rests on: the design has no filter for the logs.
+>
+> **Vulnerabilities:** 2 critical, 5 high, 9 medium. First list. Held by the security lead: `vulnerability-assessment-cluster-2027-01-04.md`
+>
+> **Data Classification:** Cardholder data: restricted. Duties under PCI DSS: `not checked`; the standard was not opened.
 
 ### Phase 2: Protect
 
@@ -58,20 +57,15 @@ Inventory assets, model threats, map the attack surface, and classify data.
 /security-encryption-strategy api-platform
 ```
 
-Implement security controls across the codebase and infrastructure.
+Review the code, the secrets, the APIs and the containers, and plan encryption.
 
 **Sample output snippet:**
-> **Secrets Management:**
-> - HashiCorp Vault for secrets storage with auto-rotation every 90 days
-> - Kubernetes External Secrets Operator for pod injection
-> - Emergency revocation runbook: rotate all secrets within 30 minutes
-> - No secrets in environment variables, config files, or container images
+> **Secure Coding:** Commit `4f1c2ab`. Read: `services/payments` and `services/partners`. Not read: `services/reporting`.
+> - 1 high, 3 medium. Nothing found in what was read for injection.
 >
-> **API Security:**
-> - OAuth 2.0 with PKCE for partner authentication. API keys as secondary factor.
-> - Rate limiting: 1000 req/min per partner, 100 req/min for unauthenticated
-> - Input validation with JSON Schema. Request size limit: 1MB.
-> - CORS restricted to registered partner domains only.
+> **Secrets Management:** 2 exposed, both to be replaced and switched off first. Which they are, and where, stands in `private/`.
+> - Storage: the cloud provider's own vault, which the team already has.
+> - Rotation: twice a year — `proposal`
 
 ### Phase 3: Detect
 
@@ -81,18 +75,16 @@ Implement security controls across the codebase and infrastructure.
 /security-siem-setup api-platform
 ```
 
-Set up monitoring, logging, and detection capabilities.
+Plan monitoring, logging and detection.
 
 **Sample output snippet:**
 > **Monitoring Strategy:**
-> - Real-time alerts: Authentication failures (>5/min), privilege escalation, PCI zone access anomalies
-> - Dashboard tiers: Executive (risk posture), Engineering (service health), Security (threat indicators)
-> - On-call rotation: 2 security engineers, 15-minute response SLA for critical alerts
+> - First alerts: many failed sign-ins on one account, a new administrator, reads of card data outside the payment service.
+> - Response times per level: `proposal`, to be agreed with the people on call.
 >
 > **Logging Architecture:**
-> - Centralized logging via Datadog. Retention: 90 days hot, 1 year cold (PCI requirement).
-> - Structured JSON logging with correlation IDs across all services.
-> - PII redaction at ingestion. No PANs, CVVs, or full SSNs in any log stream.
+> - JSON logs with one id per request across all services.
+> - Retention: `not checked`; PCI DSS sets a period, and the standard was not opened.
 
 ### Phase 4: Respond
 
@@ -106,11 +98,10 @@ Prepare incident response plans and communication templates.
 
 **Sample output snippet:**
 > **Incident Response Plan:**
-> - **SEV-1 (Data Breach):** CISO notified within 15 min. War room within 30 min. PCI forensic investigator on retainer.
-> - **SEV-2 (Service Compromise):** Security lead notified within 30 min. Affected service isolated within 1 hour.
-> - **SEV-3 (Vulnerability Found):** Triaged within 24 hours. Critical CVEs patched within 48 hours.
+> - **P1:** Confirmed breach. The security lead is called, then the CEO. Times: `proposal`.
+> - **Playbooks:** a taken account, a leaked key, ransomware, a supplier's breach.
 >
-> **Containment:** Network segmentation allows per-service isolation. Kill switch for partner API access. Database connection pool can be drained per-service.
+> **Containment:** One service can be cut off from the others. Partner access can be switched off per partner; this has never been tried.
 
 ### Phase 5: Recover
 
@@ -124,23 +115,25 @@ Plan recovery and business continuity.
 
 **Sample output snippet:**
 > **Recovery Plan:**
-> - RTO: 4 hours for payment processing, 8 hours for reporting services
-> - RPO: 0 (synchronous replication for transaction data), 1 hour for analytics
-> - Multi-region failover: Active-passive with automated DNS failover
-> - Recovery validation: Monthly tabletop exercises, quarterly full failover drills
 >
-> **Business Continuity:** Manual payment processing procedure available. Partner communication within 30 minutes of incident declaration. Status page auto-updated from incident management system.
+> | System | Target | Measured in the last restore test |
+> |---|---|---|
+> | Payments | 4 hours (the business's own) | 6 hours, 12 November |
+> | Reporting | `not decided` | never tested |
+>
+> **Backup Validation:** 4 systems backed up, 1 never restored. The list is in `private/`.
 
 ## What You End Up With
 
 ```
 .singularskills/security/api-platform/
   00-govern.md       ← Security policies, risk appetite, roles
-  01-identify.md     ← Asset inventory, threat model, attack surface, data classification
+  01-identify.md     ← Asset inventory, threat model, counts of vulnerabilities, data classification
   02-protect.md      ← Secure coding, secrets, API security, containers, encryption
   03-detect.md       ← Monitoring, logging, SIEM configuration
   04-respond.md      ← Incident response, communication, containment
   05-recover.md      ← Recovery plan, backups, business continuity
+  private/           ← The lists of what is open; git ignores this folder
 ```
 
-A complete security foundation — from governance to recovery — ready for PCI DSS compliance review and production launch.
+You have a shared plan from governance to recovery, and a dated list of what is open that only the right people can read. It isn't a penetration test or an audit, and it doesn't show that you meet PCI DSS. For that, run `/compliance-assess`: a requirement without a record is marked `not shown`.

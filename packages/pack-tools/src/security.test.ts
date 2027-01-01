@@ -325,3 +325,42 @@ describe("nothing invented", () => {
 		expect(body("security-compliance-map")).not.toContain("## Process");
 	});
 });
+
+describe("the docs", () => {
+	const dir = "apps/docs/content/docs";
+	const pages = () =>
+		readdirSync(path.join(repoRoot, dir, "security"))
+			.filter((f) => f.endsWith(".mdx"))
+			.map((f): [string, string] => [f, read(`${dir}/security/${f}`)]);
+	test("no assurance, invented figure or promise the skills do not keep", () => {
+		const gone =
+			/ready for PCI DSS|Quality Gates|scripts\/gate\.sh|every 90 days|within 15 min|99\.9%|1000 req|quarterly full failover|chaos engineering|game day|fuzzing|800-53|phishing awareness, data|maturity|root cause analysis methods|Security plugin|severity matrix|Establishes secure coding standards/i;
+		expect(
+			pages()
+				.filter(([, t]) => gone.test(t))
+				.map(([f, t]) => `${f}: ${t.match(gone)?.[0]}`),
+		).toEqual([]);
+		for (const [f, t] of pages()) expect(t, f).not.toContain("--skip-checks");
+	});
+	test("the overview and the storage page say what git does not hold, and what that costs", () => {
+		for (const f of ["index", "storage"]) {
+			const t = read(`${dir}/security/${f}.mdx`);
+			for (const s of ["`private/`", "`incidents/`", "git ignores", "copy"])
+				expect(t, f).toContain(s);
+		}
+		const t = read(`${dir}/security/storage.mdx`);
+		for (const s of ["git clean -fdx", "worktree", "history"]) expect(t).toContain(s);
+		expect(read(`${dir}/security/index.mdx`)).toContain("## Order");
+	});
+	test("the examples show what is proposed and what is not checked", () => {
+		const t = read(`${dir}/security/examples.mdx`);
+		for (const s of ["`proposal`", "`not checked`", "`not shown`", "private/"])
+			expect(t).toContain(s);
+	});
+	test("a live breach leads to the emergency guide from the support pages", () => {
+		for (const f of ["incident-update", "index"])
+			expect(read(`${dir}/support/${f}.mdx`), f).toMatch(
+				/`\/security-incident-response`[^.\n]*first/,
+			);
+	});
+});

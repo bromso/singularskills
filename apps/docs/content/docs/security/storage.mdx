@@ -16,10 +16,10 @@ All Security artifacts are stored in your project's `.singularskills/security/` 
   03-detect.md                 ← Monitoring, logging, anomaly detection
   04-respond.md                ← Incident response, forensics, communication
   05-recover.md                ← Recovery plans, backups, business continuity
-  incidents/                   ← Timelines of live incidents; ignored by git
+  private/                     ← Open weaknesses, named accounts, customer texts; ignored by git
+  incidents/                   ← Everything written during an incident; ignored by git
   security-checklist.md        ← Project security checklists
   threat-intel.md              ← Threat intelligence research
-  compliance-map.md            ← Control-to-framework mappings
   security-training.md         ← Training materials
   pentest-plan.md              ← Penetration test plans
 ```
@@ -28,10 +28,25 @@ All Security artifacts are stored in your project's `.singularskills/security/` 
 
 Security phase artifacts use a numbered prefix pattern (`00-` through `05-`) corresponding to each phase of the NIST CSF 2.0 lifecycle. Utility files use descriptive names without numbered prefixes and serve as reusable reference documents across security engagements.
 
+## What git does not hold
+
+Two folders hold a `.gitignore` of their own, so git ignores everything in them:
+
+| Folder | What is in it |
+|--------|---------------|
+| `private/` | Lists of open weaknesses and accounts that need a decision, one dated file per skill and scope; the filled-in customer texts, such as a penetration test summary; who has completed a training |
+| `incidents/` | The timeline of an incident, its review, and the notices written for customers, the press and authorities |
+
+The numbered files stay shared. They hold counts per severity and the role that has the list, never a system or an account beside a weakness. Threat models, risk lists and supplier ratings are shared too, apart from weaknesses known to be open in a running system.
+
+**Keep a copy.** These files exist in one folder on one computer. They are lost when that folder is deleted, when a git worktree is removed, and when someone runs `git clean -fdx`. Copy them to a place that only the right people can read, such as a restricted folder in your document store. Without last month's list, the next one can't say what is new, fixed or overdue, and the skill asks you for it.
+
+**Older projects.** Earlier versions of these skills wrote open weaknesses in the numbered files. What you have committed stays in git's history, also after the list has moved. The skill tells you what git still holds and changes nothing there until you agree.
+
 ## Accessing Artifacts
 
 This folder is [private](/docs/overview/storage#private-folders): skills from other domains open nothing in it, because it can hold open findings. Name a file yourself when another skill needs it.
 
 1. List available topics: check directories under `.singularskills/security/`
 2. Read a specific phase artifact: `.singularskills/security/<topic>/02-protect.md`
-3. The `compliance-map.md` contains control mappings that can be reused across compliance efforts
+3. Read the newest list of open weaknesses: `.singularskills/security/<topic>/private/`, one file per skill, scope and day

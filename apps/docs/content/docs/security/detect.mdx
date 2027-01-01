@@ -6,7 +6,7 @@ kind: phase
 
 ## Purpose
 
-The Detect phase establishes the capabilities needed to identify security events and anomalies. It covers monitoring strategies, centralized logging, anomaly detection rules, security testing procedures, and SIEM configuration.
+The Detect phase plans how security events and anomalies are found. The skills write the plan; your team sets it up. It covers monitoring strategies, centralized logging, anomaly detection rules, security testing procedures, and SIEM configuration.
 
 ## Skills
 
@@ -26,7 +26,7 @@ Designs a comprehensive security monitoring strategy. Covers monitoring scope, t
 {"/security-logging-architecture <topic>"}
 </Command>
 
-Designs centralized logging architecture. Covers log collection, aggregation, retention policies, structured logging standards, and audit trail requirements.
+Designs centralized logging architecture. Covers log collection, aggregation, structured logging and audit trails. Retention periods are yours or marked `proposal`; one set by law comes from the law's own page or is marked `not checked`.
 
 <Output>**Output:** Logging architecture with retention policies and standards → `.singularskills/security/<topic>/03-detect.md`</Output>
 
@@ -36,7 +36,7 @@ Designs centralized logging architecture. Covers log collection, aggregation, re
 {"/security-anomaly-detection <topic>"}
 </Command>
 
-Defines anomaly detection rules and baselines. Covers behavioral analysis, threshold tuning, false positive management, and correlation rules for identifying suspicious activity.
+Defines anomaly detection rules and baselines. Covers baselines, thresholds, correlation rules and false alarms. Automatic blocking starts in alert-only mode, and never touches the emergency account.
 
 <Output>**Output:** Anomaly detection rules with baseline definitions → `.singularskills/security/<topic>/03-detect.md`</Output>
 
@@ -46,7 +46,7 @@ Defines anomaly detection rules and baselines. Covers behavioral analysis, thres
 {"/security-security-testing <topic>"}
 </Command>
 
-Plans security testing procedures. Covers SAST, DAST, IAST integration, fuzzing strategies, security regression tests, and CI/CD pipeline integration.
+Plans security testing procedures. Covers static and dynamic tests, dependency checks, penetration tests and where each runs in the pipeline.
 
 <Output>**Output:** Security testing plan with CI/CD integration points → `.singularskills/security/<topic>/03-detect.md`</Output>
 
@@ -56,9 +56,9 @@ Plans security testing procedures. Covers SAST, DAST, IAST integration, fuzzing 
 {"/security-siem-setup <topic>"}
 </Command>
 
-Configures SIEM (Security Information and Event Management) architecture. Covers data source integration, correlation rules, detection playbooks, and compliance reporting dashboards.
+Plans a SIEM (security information and event management) system: log sources, correlation rules, dashboards and storage.
 
-<Output>**Output:** SIEM configuration plan with detection playbooks → `.singularskills/security/<topic>/03-detect.md`</Output>
+<Output>**Output:** SIEM plan with detection rules → `.singularskills/security/<topic>/03-detect.md`</Output>
 
 ## Next Phase
 
