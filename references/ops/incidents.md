@@ -17,7 +17,7 @@ How the ops skills handle an incident while it happens, give the responder somet
 A runbook is a checklist, not a manual, linked from the alert it serves. Three sections, in this order:
 
 1. **Is this real?** How to confirm users are affected: the dashboard, the query, the expected and the alarming values.
-2. **Mitigations.** Each step is a copy-paste command for the service's own tooling, with the **expected output**, the **impact** ("expect 30 seconds of 503s"), and the **rollback**. Any step that **changes production** is marked so. When the tooling is unknown, the step says what to do in plain language and is marked **command to fill in**; a command is never invented.
+2. **Mitigations.** Each step is a copy-paste command for the service's own tooling, with the **expected output**, the **impact** ("expect 30 seconds of 503s"), and the **rollback**. Any step that **changes production** is marked so. When the tooling is unknown, the step says what to do in plain language and is marked **command to fill in**; a command is never invented. A step that rolls back a deploy first says how to see whether that deploy changed the database, and what to do instead when it did.
 3. **Escalate.** When to stop and call someone, and who.
 
 Architecture background goes last. A runbook nobody has run is a draft: say when it was last exercised, never claim it was tested.

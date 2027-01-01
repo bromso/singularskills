@@ -83,9 +83,9 @@ const KEEP_IN = [
 	"ops-slos",
 ];
 const WHAT_IS_REVIEWED =
-	"**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead.";
+	"**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending; for text in the chat, what it is about, or the name of the report already there on the same text. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead; what that file already holds stays.";
 const EARLIER_REPORTS =
-	"**The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path or address>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it. In a file the user named, say only whether git takes that file.";
+	"**The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path, address, or text in the chat>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it until `git rm --cached <path>` is run, and that its history keeps the old version. In a file the user named, say only whether git takes that file.";
 
 describe("nothing refused, nothing lost", () => {
 	test("there are 28 skills", () => expect(four).toHaveLength(28));
@@ -102,7 +102,8 @@ describe("nothing refused, nothing lost", () => {
 		expect(four.filter((n) => existsSync(path.join(skillsRoot, n, "scripts/gate.sh")))).toEqual([]);
 	});
 	test("no refusal", () => {
-		const refuses = /has not been completed for|No plan exists for|No brand guidelines found/;
+		const refuses =
+			/has not been completed for|No plan exists for|No brand guidelines found|stop and tell the user to run/;
 		expect(four.filter((n) => refuses.test(body(n)))).toEqual([]);
 	});
 	test("WHICH PROJECT in exactly its 17", () => {
@@ -135,7 +136,9 @@ describe("nothing refused, nothing lost", () => {
 		expect(COACHING.filter((n) => body(n).includes("--skip-checks"))).toEqual([]);
 	});
 	test("the conductor gives a rebrand its own name", () => {
-		expect(body("workflow")).toContain("**A new identity for a brand that already has a folder**");
+		expect(body("workflow")).toMatch(
+			/\*\*A new identity for a brand that already has a folder\*\*[^\n]*before phase 1, settle a project name of its own/,
+		);
 	});
 	test("the trail names coaching", () => {
 		expect(read("references/memory/trail.md")).toContain("`coaching/<project>/`");
@@ -175,12 +178,12 @@ const SAY: [string, string[], string][] = [
 			"branding-verbal",
 			"branding-visual",
 		],
-		"**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).",
+		"**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**; what that file already holds stays. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).",
 	],
 	[
 		"CLIENT FILES",
 		["branding-discover", "branding-visual"],
-		"**The client's own files come first:** interviews, surveys, the brand book, style sheets, pages, logos and fonts. Read them where they lie and ask nobody to move them. Say what you read, and what you could not read and why. Ask only what they leave open. Search the web for competitors and the market only, and never with a name or a plan that is not public.",
+		"**The client's own files come first:** interviews, surveys, the brand book, style sheets, pages, logos and fonts. Read them where they lie and ask nobody to move them. Say what you read, and what you could not read and why. Ask only what they leave open. Search the web for competitors and the market only, and never with a name or a plan that is not public. Without a web tool, or when it is refused, fetch no page another way, such as with a script: say what was not looked up.",
 	],
 	[
 		"STATUS",
@@ -190,7 +193,7 @@ const SAY: [string, string[], string][] = [
 	[
 		"INTERVIEWED",
 		["branding-discover", "branding-strategy", "branding-verbal", "branding-visual"],
-		"**People who were interviewed.** In a small company a role is a name. Give no name, role, team or detail that shows who said something, unless the user says that the person agreed. This holds for file names, lists, **Decisions** and **Open questions** too: cite `interviews, 2 of 4`, never which one. Quote word for word, at most five, and nothing said in confidence, not even reworded. A direction somebody gives in an interview is a `proposal` until the user says who decided it. What the user tells you here is not an interview. Ask the user to read each quote before the file is shared.",
+		"**People who were interviewed or answered a survey.** In a small company a role is a name. Give no name, role, team or detail that shows who said something, unless the user says that the person agreed. This holds for file names, lists, **Decisions** and **Open questions** too: cite `interviews, 2 of 4`, never which one. From a survey, give no count or quote for a department, a role or another group with fewer than five answers. Quote word for word, at most five, and nothing said in confidence, not even reworded. A direction somebody gives in an interview is a `proposal` until the user says who decided it. What the user tells you here is not an interview. Ask the user to read each quote before the file is shared.",
 	],
 	[
 		"FEEDBACK",
@@ -225,7 +228,9 @@ describe("branding and coaching say what they know", () => {
 	});
 	test("contrast is computed or said not to be", () => {
 		for (const n of ["branding-visual", "branding-guidelines"])
-			expect(body(n), n).toContain("`not computed`");
+			expect(body(n), n).toMatch(
+				/Compute each contrast ratio \(WCAG\) with a script[^\n]*without a way to run it, `not computed`/,
+			);
 	});
 });
 
@@ -244,6 +249,7 @@ const DO: [string, string[], string][] = [
 			"ops-alerting",
 			"ops-incident-review",
 			"ops-runbooks",
+			"ops-service-inventory",
 		],
 		"**No secret is written down.** Never write the value of a password, key, token or webhook address, whole or in part, in a file, a reply or a command: give its type and where it stands or is kept. Look for them only with commands that print no value. In a line you quote, or an earlier text you keep, put `[key]` in its place and say so.",
 	],
@@ -263,7 +269,7 @@ const DO: [string, string[], string][] = [
 			"ops-service-inventory",
 			"ops-slos",
 		],
-		"**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).",
+		"**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**; what that file already holds stays. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).",
 	],
 	[
 		"BUDGET",
@@ -299,18 +305,20 @@ describe("operations and development do only what was chosen", () => {
 	test("a local merge pushes nothing, and nothing is stashed", () => {
 		const text = body("development-ship");
 		const merge = text.slice(text.indexOf("**Merge locally"), text.indexOf("**Pull request"));
-		expect(merge).toContain("Push nothing");
+		expect(merge).toContain("Push nothing. When git refuses");
+		expect(text).toContain("Stash nothing.");
 		expect(text).toContain("never `git reset --hard`");
 		expect(text).not.toContain("or stash them");
 	});
 	test("a review finds the target and the new files", () => {
 		const text = body("development-review");
-		expect(text).toContain("git merge-base");
+		expect(text).toContain("Run `git merge-base <target> HEAD`");
 		expect(text).toContain("git ls-files --others --exclude-standard ':/'");
 		expect(text).not.toContain("against main");
 	});
 	test("debug commits only when asked", () => {
-		expect(body("development-debug")).toContain("Commit only when");
+		expect(body("development-debug")).toContain("Commit only when the user asked for it");
+		expect(body("development-debug")).toContain("only asks why, stop at the cause");
 		expect(body("development-debug")).toContain("never with `git restore`");
 	});
 	test("no old line says the opposite", () => {
@@ -368,9 +376,122 @@ describe("after the first test round", () => {
 	});
 	test("a rule of thumb is not called the team's target", () => {
 		for (const n of ["ops-alert-audit", "ops-alerting", "ops-on-call", "ops-reliability-review"])
-			expect(body(n), n).not.toMatch(/target of no more than 2|shift against the target/);
+			expect(body(n), n).not.toMatch(
+				/target of no more than 2|shift against the target|shift over the target/,
+			);
 		expect(body("ops-alert-audit")).toContain(
 			"beside a common rule of thumb, 2–3 actionable pages per 12-hour shift, called that and never a target",
+		);
+	});
+});
+
+/** What the owner approved, or what protects earlier work: skill → its exact sentences. */
+const LIMITS: [string, string[]][] = [
+	[
+		"ops-incident-response",
+		[
+			"**Run no command against a live system without a clear yes for that command.**",
+			"Roll back, restore and restart nothing first",
+			"A command never holds a password or key.",
+			"Where someone's life or safety depends on the system (care, alarms, process control), whoever runs that work moves to the manual routine first.",
+			"only of what the step changes, kept beside the data and never in the repository",
+			"stop payments first, run no payment again, and note who may have been charged",
+			"Ask the owner before you change somebody else's system.",
+		],
+	],
+	[
+		"development-ship",
+		[
+			"Only after a yes to that list: put back",
+			"`git branch -d`, never `-D` here",
+			"never `git reset --hard` or `git clean`",
+			"**Remove no worktree unasked,**",
+			"Name no security hole that is still open in the title, the text or a commit message",
+			"When a file also holds changes that belong to something else, name them and take back only this work's lines.",
+			"switch to the target (with `--detach` when it is open in another folder)",
+			"`git fetch`, and say when its copy of the target has commits this computer lacks",
+			"never force it",
+		],
+	],
+	[
+		"development-review",
+		[
+			"goes in your reply, not in the file",
+			"say which of its issues are fixed before you replace it",
+			"nor in an earlier commit of the branch",
+			"A key that has been committed must be replaced; removing the line is not enough.",
+		],
+	],
+	[
+		"development-build",
+		[
+			"On the main branch, start a branch",
+			"a log for another plan is kept as `02-build-<old feature>.md`",
+		],
+	],
+	["development-plan", ["give this feature a project name of its own"]],
+	[
+		"ops-reliability-review",
+		["keep it as `06-review-<date>.md`", "for the team, never per person"],
+	],
+	["ops-alert-audit", ["time to acknowledge, for the team, never per person"]],
+	["ops-slos", ["An agreed policy keeps who agreed it and when"]],
+	[
+		"ops-runbooks",
+		[
+			"Each runbook keeps the date it was last exercised.",
+			"says how to see whether that deploy changed the database, and what to do instead when it did",
+		],
+	],
+	["branding-discover", ["change nothing in them"]],
+	["branding-audit", ["Measure against the brand book the user names, else `05-guidelines.md`"]],
+	["branding-verbal", ["`not written yet: voice, tone, pillars, language`"]],
+	[
+		"branding-guidelines",
+		[
+			"unless the file's `finished` time is later than that line: what it marks `proposal` is then still a proposal",
+		],
+	],
+];
+
+describe("after the review", () => {
+	test.each(LIMITS)("%s keeps its limits", (name, sentences) => {
+		for (const sentence of sentences) expect(body(name)).toContain(sentence);
+	});
+	test("no test is run against a live database", () => {
+		for (const n of ["build", "test", "review", "ship"])
+			expect(body(`development-${n}`), n).toContain(
+				"If the tests use a database or service that may be live, run nothing and ask.",
+			);
+	});
+	test("a rebrand leaves the old brand's folder alone, also outside a workflow", () => {
+		expect(
+			skillsWith(
+				"When the request replaces the brand with a new identity, and not when it updates it, the project is `<project>-rebrand` outside a workflow, also when the old name is typed: read the old folder as the current brand and change nothing in it.",
+			),
+		).toEqual(["branding-guidelines", "branding-strategy", "branding-verbal", "branding-visual"]);
+	});
+	test("the conductor sees a member that stopped halfway", () => {
+		const t = body("workflow");
+		expect(t).toContain("**Started and not finished.**");
+		expect(t).toContain("also keep the members' `started` and `finished` lines");
+		expect(read("skills/workflow/references/run-log.md")).toContain(
+			"or a member's last line is `started`",
+		);
+	});
+	test("the project report never opens a coaching report, and never calls its phase missing", () => {
+		const t = body("singular-report");
+		expect(t).toContain("skip `coaching/`, whether or not it holds a `.gitignore`");
+		expect(t).toContain("add `kept by its author`");
+	});
+	test("no approval is quoted in the log", () => {
+		expect(body("workflow")).toMatch(/"event":"phase-approved"[^\n]*"note":""\}/);
+		expect(body("workflow")).not.toContain("the user's words, briefly");
+	});
+	test("the reference tells a runbook to look at the database", () => {
+		const t = read("references/ops/incidents.md");
+		expect(t.slice(t.indexOf("## Runbooks"), t.indexOf("## The blameless review"))).toContain(
+			"changed the database",
 		);
 	});
 });
@@ -378,7 +499,7 @@ describe("after the first test round", () => {
 describe("the docs of these domains", () => {
 	const docs = "apps/docs/content/docs";
 	const pages = ["branding", "coaching", "development", "ops"].flatMap((d) =>
-		readdirSync(path.join(repoRoot, docs, d))
+		(readdirSync(path.join(repoRoot, docs, d), { recursive: true }) as string[])
 			.filter((f) => f.endsWith(".mdx"))
 			.map((f) => `${docs}/${d}/${f}`),
 	);
@@ -404,6 +525,16 @@ describe("the docs of these domains", () => {
 			expect(read(p), p).not.toMatch(/should place their assets|Place brand assets/);
 	});
 
+	test("no page promises that development reads another domain's file by itself", () => {
+		const all = (readdirSync(path.join(repoRoot, docs), { recursive: true }) as string[]).filter(
+			(f) => f.endsWith(".mdx"),
+		);
+		expect(
+			all.filter((f) => /read by Development|\*\*Development\*\* reads/.test(read(`${docs}/${f}`))),
+		).toEqual([]);
+		expect(all.filter((f) => read(`${docs}/${f}`).includes("component-contract.md"))).toEqual([]);
+	});
+
 	test("the coaching pages say where a report is, and how it is lost", () => {
 		const t = flat(`${docs}/coaching/storage.mdx`);
 		for (const s of [
@@ -414,7 +545,9 @@ describe("the docs of these domains", () => {
 			"git goes on taking it",
 		])
 			expect(t).toContain(s);
-		expect(flat(`${docs}/overview/storage.mdx`)).toContain("Coaching reports are never in git");
+		expect(flat(`${docs}/overview/storage.mdx`)).toContain(
+			"Coaching reports are kept out of git by a `.gitignore` in each folder",
+		);
 		expect(flat(`${docs}/overview/report.mdx`)).not.toContain("coaching recommendations");
 	});
 

@@ -9,7 +9,7 @@ metadata:
 
 Review "$ARGUMENTS" through the lens of a business strategist. Provide mentorship feedback on market positioning, competitive differentiation, value proposition, and growth strategy.
 
-**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead.
+**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending; for text in the chat, what it is about, or the name of the report already there on the same text. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead; what that file already holds stays.
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ None — this is a utility skill that can run anytime.
 
 4. **Write the coaching report** to `.singularskills/coaching/<project>/strategy-review.md` following the feedback format.
 
-   **The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path or address>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it. In a file the user named, say only whether git takes that file.
+   **The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path, address, or text in the chat>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it until `git rm --cached <path>` is run, and that its history keeps the old version. In a file the user named, say only whether git takes that file.
 
 ## Output
 

@@ -29,7 +29,7 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a utility skill that can run anytime.
 
-**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**; what that file already holds stays. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
 
 ## Process
 
@@ -52,7 +52,7 @@ None — this is a utility skill that can run anytime.
    - A test that shows a bug is never bent to fit the code: mark it as an expected failure by the framework's own means, and list it under **Remaining Gaps**
    - Made-up data, never real customers'
 
-4. **Run the full test suite:**
+4. **Run the full test suite.** If the tests use a database or service that may be live, run nothing and ask.
    - Verify all new tests pass
    - Verify no existing tests broke
    - Note any flaky or slow tests discovered
