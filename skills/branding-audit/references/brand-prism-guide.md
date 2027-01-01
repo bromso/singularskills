@@ -37,10 +37,10 @@ How customers see themselves when using the brand. The internal mirror.
 ## Scoring
 
 Each facet is scored 1-5:
-- **5:** Fully compliant — all elements align perfectly
+- **5:** No deviation found in what was read
 - **4:** Mostly compliant — minor inconsistencies
 - **3:** Partially compliant — noticeable deviations
 - **2:** Weakly compliant — significant misalignment
 - **1:** Non-compliant — contradicts brand guidelines
 
-**Overall score:** Average of all 6 facets (max 30, percentage out of 100%)
+**Overall score:** the sum of the facets judged, of 5 each, and its percentage.

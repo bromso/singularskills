@@ -10,10 +10,10 @@ Decision time increases with the number and complexity of choices. Reduce option
 Users spend most of their time on other sites. They expect your site to work like ones they already know.
 
 ## Miller's Law
-The average person can hold about 7 (± 2) items in working memory. Chunk information into digestible groups.
+Working memory holds few items. Chunk information into digestible groups.
 
 ## Doherty Threshold
-Productivity soars when response time is under 400ms. Provide instant feedback for user actions.
+Fast responses keep people working. Provide instant feedback for user actions.
 
 ## Gestalt Principles
 - **Proximity:** Elements close together are perceived as related
@@ -25,13 +25,12 @@ Productivity soars when response time is under 400ms. Provide instant feedback f
 ## Visual Hierarchy
 - Size: larger = more important
 - Color: contrast draws attention
-- Position: top-left (in LTR) gets attention first
 - Whitespace: isolation creates emphasis
 - Typography: weight and size signal importance
 
 ## Readability & Legibility
 - **Legibility:** Can individual characters be distinguished? (typeface, size, contrast)
-- **Readability:** Can text be easily read and understood? (line length 45-75 chars, line height 1.4-1.6, sufficient contrast)
+- **Readability:** Can text be easily read and understood? (line length, line height, sufficient contrast)
 - **Scannability:** Can users find information quickly? (headings, lists, bold keywords)
 
 ## Information Architecture

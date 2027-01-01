@@ -22,18 +22,22 @@ See also `/development-review` for a pre-merge approve/request-changes verdict o
 
 None — this is a utility skill that can run anytime.
 
+**No secret is written down.** Never write the value of a password, key, token or webhook address, whole or in part, in a file, a reply or a command: give its type and where it stands or is kept. Look for them only with commands that print no value. In a line you quote, or an earlier text you keep, put `[key]` in its place and say so.
+
 ## Process
 
 1. **Read the target:**
    - Read the source code files specified in "$ARGUMENTS"
-   - If it's a directory, read the key files
+   - If it's a folder, read the key files and name what you did not read
    - Understand the context: what does this code do?
 
 2. **Read reference material:**
    - Read `references/code-principles.md` for engineering principles
    - Read `references/feedback-format.md` for output structure
 
-3. **Evaluate against engineering principles:**
+**Feedback that can be used.** Quote each passage you comment on, with its place. Put at most three points under what to change first, one change in each; the rest follow by weight. A rewrite adds no fact, figure or promise. Say in one sentence what the score rests on, and name what you did not read. Link only a page you opened. Change nothing in the work under review.
+
+3. **Evaluate against engineering principles.** The project's own rules win over these principles.
    - **SOLID:** Single responsibility, open/closed, Liskov, interface segregation, dependency inversion
    - **Clean code:** Naming clarity, function size, abstraction levels, self-documenting code
    - **DRY/YAGNI/KISS:** Appropriate abstraction level, no premature optimization
