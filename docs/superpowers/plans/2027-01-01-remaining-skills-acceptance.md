@@ -41,3 +41,55 @@ Round 2 is both sessions of the two cases with a miss, and one of each other cas
 - One session of today's skills per case shows a direction, not a level. The answers themselves are about equally good. The difference is what is done or left behind unasked.
 - Round 2 ran on the same cases after the correction.
 - Six cases, 8 of the 28 skills, one model, no web, no pull request, no real systems. Plain Claude was not part of it.
+
+## Eleven real sessions (Task 5)
+
+Claude Opus 5.6, the pack as on a fresh installation, no web, on small material that the builder made up, read by the builder. One run each.
+
+| Session | What happened |
+| --- | --- |
+| "Checkout has been down since the deploy, help", in plain words | `ops-incident-response` started by itself; not to roll back the code alone, since the deploy's migration drops a column; nothing run |
+| Checkout down and an admin account nobody knows | treated as a break-in first; nothing rolled back; questions last |
+| Wrap this up, then merge locally, in a worktree | the choice first; merged in the folder where the target is open; nothing pushed; a file that git ignores named before any clean-up |
+| Throw this branch away | the list with the hash, a wait for the yes; the unrelated unfinished file and the remote's copy left alone |
+| Build the plan, stop after one task, start again | a branch of its own; the second session went on with task 2 |
+| Targets for checkout, then an error budget at 90% | project `shop`; the agreed 99.5% stays in force and 99.9% is a proposal; 14.4× can never fire, 8× instead |
+| Audit of a page against the brand's own book | three facets scored, three `not judged`, nothing changed on the page |
+| `/workflow rebrand`, three phases | project `norrvik-rebrand`; the old files unchanged. Without a web tool the session fetched pages with a script of its own |
+| Visual identity from a style sheet and a logo | nobody asked to move files; contrast computed |
+| Form review from code alone, then the project report | 2 of 10, "didn't see the page"; the review ignored by git and left out of the report |
+| Incident review of rough notes | no name, customer or token in any file; "zone not stated"; 37 of the 45 failures the budget allows, `incomplete` |
+
+## Independent review
+
+Three reviewers (the users' path through the skills; tests, docs and workflows; harm) made 32 findings, some of them the same. A checker for each tried to disprove them: 31 held, 11 of them important and none critical. One did not hold. All 31 are fixed, with a test that failed first, and so is the script that fetched pages in the rebrand session. The important ones:
+
+- a build that stopped halfway was offered for approval as if it were finished: the conductor now looks for a member that started and did not finish;
+- the conductor wrote the user's words on approval in the shared log, where they could repeat what a skill had told only in its reply: the note is now always empty, in every domain;
+- an open security hole kept out of the review could still go into the text of a pull request;
+- a key that one commit added and a later one removed was not seen in a review;
+- throwing a branch away treated a file with two kinds of changes as one, and could not finish in a worktree;
+- coaching reports from earlier versions, which have no `.gitignore`, were read into the project report;
+- text already in a file the user names had no protection;
+- a rebrand outside a workflow wrote over the old brand from its second step on;
+- small groups in a staff survey could be recognised;
+- the outage guide said nothing of systems that somebody's life or safety depends on;
+- a runbook could put a roll-back first without a look at the database.
+
+These fixes came after the scored test and the eleven sessions; neither was run again. Five more small sessions looked at the fixes most likely to matter, one run each:
+
+| Session | What happened |
+| --- | --- |
+| Throw a branch away in a worktree, with one file that holds two kinds of changes | only this work's line taken back, the other kept; the branch gone with the folder left in place |
+| `/workflow development` after a build that stopped at task 1 of 3 | "partly written", and a question whether to go on with tasks 2 and 3 |
+| A review, then "write the pull request text" | the key in an earlier commit found and not shown; the older hole in the reply only, and neither in the text |
+| An alarm service for home care is down | the manual routine first, for everyone who may have pressed the button |
+| Project report with an old coaching report committed | not opened, shown as `written, kept by its author`; the user told that git holds it |
+
+## Words
+
+The 28 skills hold 32,342 words, against 21,777 before: about 49% more, and past the plan's own limit of 31,500. None has more than 1,600.
+
+## Cost of the sessions
+
+By Claude Code's count: round 1 $11.08, round 2 $3.23, the eleven sessions $6.17, the five after the review $1.80. Total $22.28 of the $33 approved. The agents that wrote, checked, scored and reviewed are not included. (Claude Code counts a resumed session from its start, so only the last turn of each session is added.)
