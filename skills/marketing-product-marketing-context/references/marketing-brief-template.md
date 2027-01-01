@@ -38,7 +38,7 @@
 | Engage | | | | |
 
 ## Budget & Resources
-| Item | Budget | Owner |
+| Item | Budget (proposal unless the user set it) | Owner |
 |------|--------|-------|
 | | | |
 

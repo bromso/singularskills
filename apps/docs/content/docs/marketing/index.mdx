@@ -4,7 +4,7 @@ description: A five-phase RACE Framework marketing process with 37 skills for gr
 kind: overview
 ---
 
-The Marketing plugin follows the RACE framework (reach, act, convert, engage) with a strategy phase in front. Strategy settles audience and positioning, and the later phases read it when it exists. Each phase writes a numbered file to `.singularskills/marketing/<topic>/`. Four utility skills handle tracking, copy editing, campaign ideas and revenue operations.
+The Marketing plugin follows the RACE framework (reach, act, convert, engage) with a strategy phase in front. Strategy settles audience and positioning, and the later phases read it when it exists. Each phase writes a numbered file to `.singularskills/marketing/<project>/`. Four utility skills handle tracking, copy editing, campaign ideas and revenue operations.
 
 ## The Five Phases
 
@@ -32,10 +32,10 @@ The methodology follows the digital marketing lifecycle developed by Smart Insig
 
 ## Artifact Flow
 
-Each phase reads from previous phases and writes to `.singularskills/marketing/<topic>/`:
+Each phase reads from previous phases and writes to `.singularskills/marketing/<project>/`:
 
 ```
-.singularskills/marketing/product-launch/
+.singularskills/marketing/acme/
   00-strategy.md      ← Strategy phase output
   01-reach.md         ← Reach phase output
   02-act.md           ← Act phase output
@@ -66,7 +66,7 @@ When earlier files exist, they are read:
 | Convert | `00-strategy.md`, and `02-act.md` for the copy |
 | Engage | `00-strategy.md`, and `03-convert.md` for the signup flow |
 
-A second landing page, popup or email sequence gets a part of its own. What already stands in the file is kept.
+A second landing page, form, popup, ad campaign, launch or email sequence gets a part of its own, and the first is kept.
 
 ## What the skills do not make up
 

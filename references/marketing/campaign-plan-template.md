@@ -11,7 +11,7 @@
 - **Desired behavior:** [What we want them to do]
 
 ## Channels & Tactics
-| Channel | Tactic | Budget | Timeline | Owner |
+| Channel | Tactic | Budget (proposal unless the user set it) | Timeline | Owner |
 |---------|--------|--------|----------|-------|
 | | | | | |
 
@@ -21,7 +21,7 @@
 | | | | |
 
 ## Budget Allocation
-| Category | Amount | % of Total |
+| Category | Amount (proposal unless the user set it) | % of Total |
 |----------|--------|------------|
 | | | |
 | **Total** | | 100% |
