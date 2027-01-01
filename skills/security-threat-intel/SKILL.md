@@ -21,6 +21,8 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
 
 **Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
 
+**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. Today's list also carries every row of the last one: still open, `not covered this time`, or fixed with its date, and who accepted what until when. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's skill and date and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
+
 ## Process
 
 1. **Research current threats:**
@@ -73,8 +75,8 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
    - **CVE Analysis** — recent vulnerabilities with severity, exploit status, and patch availability
    - **Threat Actor Profile** — known actors, TTPs, and campaign history (if applicable)
    - **MITRE ATT&CK Mapping** — techniques and detection opportunities
-   - **Relevance Assessment** — threat applicability to the organization
-   - **Defensive Recommendations** — prioritized actions with timeline
+   - **Relevance Assessment** — which kinds of threat matter to the organization and why; how many known weaknesses apply to a version the user runs, with the list and the fix for each in `private/`
+   - **Defensive Recommendations** — prioritized actions that hold whatever was found; patches for what the user runs, in `private/`
 
 ## Output
 

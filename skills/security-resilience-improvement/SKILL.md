@@ -30,7 +30,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: reviews of earlier incidents, test reports and restore tests. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
-**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
+**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. Today's list also carries every row of the last one: still open, `not covered this time`, or fixed with its date, and who accepted what until when. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's skill and date and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
 **Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
 
@@ -40,7 +40,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Read `.singularskills/security/<project>/00-govern.md`, when it exists, for organizational context and risk appetite
    - Read `.singularskills/security/<project>/04-respond.md` if it exists, for incident response findings
    - Read `.singularskills/security/<project>/05-recover.md` if it exists, for recovery test findings
-   - Read the newest files in `.singularskills/security/<project>/private/` when they exist
+   - Read every incident review (`security-lessons-learned-*`) in `.singularskills/security/<project>/private/`, and the newest list there of each other skill and scope, when they exist
 
 2. **Aggregate findings from all sources:**
    - **Incidents** — corrective actions from post-incident reviews, root causes, contributing factors
@@ -64,7 +64,6 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Strategic investments** — high risk reduction, high effort (plan and budget)
    - **Nice-to-haves** — low risk reduction, low effort (batch with other work)
    - **Defer** — low risk reduction, high effort (reconsider later)
-   - Use risk matrix to visualize prioritization
 
 5. **Create improvement roadmap:**
    - **Immediate** — quick wins and critical fixes
@@ -77,7 +76,6 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define tracking mechanism (project management tool, security dashboard, regular review meetings)
    - Set review cadence, as a proposal
    - Escalate blocked or overdue items
-   - Report progress to security leadership and stakeholders
 
 7. **Measure improvement:**
    - **MTTR (Mean Time to Recover)** — track trend over time (should decrease)
@@ -92,7 +90,6 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Update security policies and standards based on lessons learned
    - Feed improvements back into security training program
    - Update threat model with newly discovered attack vectors
-   - Inform budget planning with quantified risk reduction data
 
 9. **Write the artifact** — append to `.singularskills/security/<project>/05-recover.md` under a `## Resilience Improvement` section. Create the file with a `# Recover — <project>` heading if it does not exist; if a `## Resilience Improvement` section already exists, replace only that section. The section contains:
 

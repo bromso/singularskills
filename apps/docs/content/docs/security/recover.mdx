@@ -13,42 +13,42 @@ The Recover phase ensures the organization can restore operations after a securi
 ### Recovery Plan
 
 <Command>
-{"/security-recovery-plan <topic>"}
+{"/security-recovery-plan <project>"}
 </Command>
 
-Writes recovery plans for critical systems: recovery time (RTO) and recovery point (RPO) targets, the order of restoring, and the steps. The targets are the business's, and beside each stands the time measured in the last restore test, if there is one.
+Writes recovery plans for critical systems: recovery time (RTO) and recovery point (RPO) targets, the order of restoring, and the steps. The targets are the business's. The file says how many systems met theirs in the last restore test; the reply says which.
 
-<Output>**Output:** Recovery plan with RTO/RPO targets and procedures → `.singularskills/security/<topic>/05-recover.md`</Output>
+<Output>**Output:** Recovery plan with RTO/RPO targets and procedures → `.singularskills/security/<project>/05-recover.md`</Output>
 
 ### Backup Validation
 
 <Command>
-{"/security-backup-validation <topic>"}
+{"/security-backup-validation <project>"}
 </Command>
 
 Plans what is backed up, where copies lie and how restores are tested. Systems without a backup, or never restored, are listed in `private/`.
 
-<Output>**Output:** Backup validation plan with testing schedule → `.singularskills/security/<topic>/05-recover.md`</Output>
+<Output>**Output:** Backup plan with testing schedule and counts → `.singularskills/security/<project>/05-recover.md`; systems without a working backup → `.singularskills/security/<project>/private/`</Output>
 
 ### Business Continuity
 
 <Command>
-{"/security-business-continuity <topic>"}
+{"/security-business-continuity <project>"}
 </Command>
 
 Develops business continuity plans for security scenarios. Covers critical processes, how to work without them, communication and failover.
 
-<Output>**Output:** Business continuity plan with failover procedures → `.singularskills/security/<topic>/05-recover.md`</Output>
+<Output>**Output:** Business continuity plan with failover procedures → `.singularskills/security/<project>/05-recover.md`</Output>
 
 ### Resilience Improvement
 
 <Command>
-{"/security-resilience-improvement <topic>"}
+{"/security-resilience-improvement <project>"}
 </Command>
 
 Looks for patterns across incidents, exercises and restore tests, and turns them into a list of improvements in order.
 
-<Output>**Output:** Improvement plan in order of priority → `.singularskills/security/<topic>/05-recover.md`</Output>
+<Output>**Output:** Counts, and how many improvements are due when → `.singularskills/security/<project>/05-recover.md`; the plan in order of priority → `.singularskills/security/<project>/private/`</Output>
 
 ## After Recover
 

@@ -4,7 +4,7 @@ description: A six-phase NIST CSF 2.0 framework with 39 skills across Govern, Id
 kind: overview
 ---
 
-The security skills follow the NIST Cybersecurity Framework (CSF) 2.0 in six phases: govern, identify, protect, detect, respond and recover. You can start with any of them. Each phase writes a numbered file to `.singularskills/security/<topic>/`. Five utility skills cover checklists, threat intel, compliance mapping, training and pentest plans.
+The security skills follow the NIST Cybersecurity Framework (CSF) 2.0 in six phases: govern, identify, protect, detect, respond and recover. You can start with any of them. Each phase writes a numbered file to `.singularskills/security/<project>/`. `<project>` is the product or company you protect, not the technology or the part you ask about. Write that after it, as in `/security-threat-intel acme our VPN`. Five utility skills cover checklists, threat intel, compliance mapping, training and pentest plans.
 
 **If something is happening now** (someone is in an account, files are being encrypted, data is out), run `/security-incident-response` and say so in your own words. The first actions come in the first reply, with no earlier file and no project name needed.
 
@@ -37,7 +37,7 @@ The methodology follows the NIST CSF 2.0 lifecycle:
 
 ## Artifact Flow
 
-Each skill reads the earlier files it needs when they exist, and writes to `.singularskills/security/<topic>/`:
+Each skill reads the earlier files it needs when they exist, and writes to `.singularskills/security/<project>/`:
 
 ```
 .singularskills/security/api-platform/
@@ -69,7 +69,7 @@ When earlier files exist, they are read. Running a skill again keeps what alread
 
 ## What stays out of git
 
-Lists of open weaknesses, named accounts and texts for one customer go in `private/`. Everything written during an incident goes in `incidents/`. git ignores both folders. The phase file holds only how many there are, per severity, and which role has the list.
+Lists of open weaknesses, named accounts and texts for one customer go in `private/`. Everything written during an incident goes in `incidents/`. git ignores both folders. Of these lists, the phase file holds only how many findings there are, per severity, and which role has the list.
 
 **They exist in one folder on one computer.** If that folder is lost, so is last month's list. Keep a copy where only the right people can read it. See [Storage](/docs/security/storage).
 

@@ -6,10 +6,10 @@ kind: overview
 
 ## Directory Structure
 
-All Security artifacts are stored in your project's `.singularskills/security/` directory, organized by topic:
+All Security artifacts are stored in your project's `.singularskills/security/` directory, organized by project. `<project>` is the product or company you protect, not the technology or the part you ask about. Write that after it, as in `/security-threat-intel acme our VPN`.
 
 ```
-.singularskills/security/<topic>/
+.singularskills/security/<project>/
   00-govern.md                 ← Security policies, risk appetite, roles
   01-identify.md               ← Asset inventory, threats, vulnerabilities
   02-protect.md                ← Secure coding, access controls, encryption
@@ -34,10 +34,10 @@ Two folders hold a `.gitignore` of their own, so git ignores everything in them:
 
 | Folder | What is in it |
 |--------|---------------|
-| `private/` | Lists of open weaknesses and accounts that need a decision, one dated file per skill and scope; the filled-in customer texts, such as a penetration test summary; who has completed a training |
-| `incidents/` | The timeline of an incident, its review, and the notices written for customers, the press and authorities |
+| `private/` | Lists of open weaknesses and accounts that need a decision, one dated file per skill and scope; the filled-in customer texts, such as a penetration test summary; who has completed a training; the contact list of the response team; the review of an incident, with its timeline, causes and open actions |
+| `incidents/` | The timeline kept during an incident, and the notices written for customers, the press and authorities |
 
-The numbered files stay shared. They hold counts per severity and the role that has the list, never a system or an account beside a weakness. Threat models, risk lists and supplier ratings are shared too, apart from weaknesses known to be open in a running system.
+The numbered files stay shared. The skills that look for weaknesses write only counts and the role that has the list in them. The plans (encryption, monitoring, roles, continuity, recovery) can still say what is missing today: read them before you give someone outside access to the repository. Threat models, risk lists and supplier ratings are shared too, apart from weaknesses known to be open in a running system.
 
 **Keep a copy.** These files exist in one folder on one computer. They are lost when that folder is deleted, when a git worktree is removed, and when someone runs `git clean -fdx`. Copy them to a place that only the right people can read, such as a restricted folder in your document store. Without last month's list, the next one can't say what is new, fixed or overdue, and the skill asks you for it.
 
@@ -47,6 +47,6 @@ The numbered files stay shared. They hold counts per severity and the role that 
 
 This folder is [private](/docs/overview/storage#private-folders): skills from other domains open nothing in it, because it can hold open findings. Name a file yourself when another skill needs it.
 
-1. List available topics: check directories under `.singularskills/security/`
-2. Read a specific phase artifact: `.singularskills/security/<topic>/02-protect.md`
-3. Read the newest list of open weaknesses: `.singularskills/security/<topic>/private/`, one file per skill, scope and day
+1. List the projects: check directories under `.singularskills/security/`
+2. Read a specific phase artifact: `.singularskills/security/<project>/02-protect.md`
+3. Read the newest list of open weaknesses: `.singularskills/security/<project>/private/`, one file per skill, scope and day

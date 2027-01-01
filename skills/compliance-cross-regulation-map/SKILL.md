@@ -23,6 +23,7 @@ None — this is a utility skill.
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read `references/control-mapping-template.md` for mapping structure
    - Read any existing compliance artifacts in `.singularskills/compliance/<project>/` for context (if they exist)
+   - When the user names a file of their own controls, read it and use those controls as the rows, each with what shows that it is in place
 
 2. **Select regulations to map:**
    - Identify the regulations to include in the cross-regulation map
@@ -52,6 +53,7 @@ None — this is a utility skill.
    - **High-Coverage Controls** — controls satisfying the most regulations
    - **Regulation-Unique Requirements** — requirements specific to individual regulations
    - **Coverage Analysis** — counts of shared and unique requirements per regulation
+   - **Not covered** — when the user's own controls were given: per regulation, the requirements that none of them answers
    - **Implementation Priority** — recommended sequence by coverage efficiency
    - **Minimum Viable Compliance** — smallest control set for baseline compliance across all regulations
 
@@ -60,7 +62,7 @@ None — this is a utility skill.
 The cross-regulation map written to `.singularskills/compliance/<project>/cross-regulation-map.md`. Present a summary to the user highlighting:
 - Number of controls mapped across regulations
 - Top 5 highest-coverage controls
-- Percentage of requirements shared vs. unique per regulation
+- Counts of shared and unique requirements per regulation
 - Recommended implementation starting point
 
 End the artifact with this paragraph, verbatim:

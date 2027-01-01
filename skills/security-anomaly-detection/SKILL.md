@@ -35,6 +35,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 ## Process
 
 1. **Establish behavioral baselines:**
+   - Monitoring that can be tied to one employee is agreed first with whoever answers for staff and privacy, and staff are told what is logged and why; what the law requires is `not checked` until its page is opened
    - **Login patterns** — normal login times, locations, devices, and frequency per user population
    - **API usage patterns** — typical request rates, endpoint access distribution, payload sizes
    - **Data access patterns** — normal query volumes, data export sizes, access to sensitive resources

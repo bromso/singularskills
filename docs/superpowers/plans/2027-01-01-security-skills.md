@@ -44,7 +44,7 @@
 
 **LIVE**, in `containment-strategy`, `incident-communication`, `forensic-readiness`, `lessons-learned`, `recovery-plan`, `backup-validation`, `secrets-management`, `access-control`, `business-continuity`:
 
-> **If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
+> **If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, after writing `.gitignore` there with the single line `*`: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
 **WHICH PROJECT**, in all except the pointer `compliance-map` (38):
 
@@ -64,7 +64,7 @@
 
 **OPEN**, in the 17 skills listed in Task 2:
 
-> **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
+> **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. Today's list also carries every row of the last one: still open, `not covered this time`, or fixed with its date, and who accepted what until when. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's skill and date and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
 **READ**, in `secure-coding`, `api-security`, `iac-security`, `container-security`, `dependency-scan`, `secrets-management`, `vulnerability-assessment`, `attack-surface`:
 
@@ -270,3 +270,15 @@ What it cannot show: how plain Claude would do; that the marks on git, the log a
 **Cost of the sessions:** about $22 by Claude Code's count (Task 4 $15, Task 5 $7), up to $30 with a round of corrections. Above $32: stop and ask the owner. The agents that write cases, score and review are not included.
 
 **Left for later:** keeping dated copies of scan exports, as project management does; merging the four detection skills and the two on people; the order of review between `legal-`, `ops-` and `security-incident-response`; `apps/docs/public/llms.txt`, which counts 338 skills.
+
+## After the independent review (2027-01-01)
+
+The review's 40 findings all held at least in part; none was critical. What differs from the tasks above:
+
+- **OPEN** stands in 18 skills (`threat-intel` is new), carries every row of the last list into today's, and points to a list by skill and date instead of by file name.
+- **LIVE** names the `.gitignore` itself, so that it also holds when the live guide cannot be read.
+- `threat-model` and `risk-assessment` say that a finding is a weakness open in a running system; measures for what is not yet built stay shared.
+- The checklist with its marks stands in `private/`; the shared file holds counts in total.
+- Recovery targets stand without the measured times; the reply gives those.
+- The live guide has an exception for machines that someone's life or safety depends on. This changes a line that Task 1 kept as it was.
+- The docs no longer promise that no numbered file names a system beside a weakness: the plans for encryption, monitoring, roles, continuity and recovery can.

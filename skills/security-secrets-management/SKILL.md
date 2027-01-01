@@ -12,7 +12,7 @@ metadata:
 
 Design a secrets management strategy for "$ARGUMENTS". Audit current secrets handling, identify exposed credentials, and define a secure vault and rotation strategy.
 
-**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
+**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, after writing `.gitignore` there with the single line `*`: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
 **A key that has just leaked:** in your first reply, have it replaced and the old one switched off with its issuer now, then check the issuer's log for use since it was exposed. Remove it from the code afterwards. If a stranger has used it, or nobody can tell, follow the live guide.
 
@@ -34,9 +34,9 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: which repositories and systems hold secrets, and a scanner's report if there is one. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
-**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
+**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. Today's list also carries every row of the last one: still open, `not covered this time`, or fixed with its date, and who accepted what until when. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's skill and date and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
-When a leaked key is all the user asked for, do that and stop; the reply offers the rest in one line.
+When a leaked key is all the user asked for, do that and stop: write no section, append the `finished` line with `"artifact":null`; the reply offers the rest in one line.
 
 **Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
 
@@ -47,38 +47,33 @@ When a leaked key is all the user asked for, do that and stop; the reply offers 
 1. **Audit current secrets.** Use the scanner's redacting mode, or a search that prints only file names and line numbers; the same for git history.
    - Inventory all secret types: API keys, database credentials, tokens (OAuth, JWT signing keys), TLS certificates, SSH keys, encryption keys
    - Identify where each secret is currently stored (environment variables, config files, hardcoded in source, CI/CD variables, cloud provider secrets)
-   - Check git history for previously committed secrets (even if removed from HEAD)
-   - Assess current rotation practices per secret type
 
-2. **Identify secrets exposure risks.** A secret that has been in code, a log or a chat is replaced and the old one switched off first, and only then removed from where it stood. Ask before history is rewritten.
+2. **Identify secrets exposure risks.** A secret that has been in code, a log or a chat is replaced and the old one switched off first, and only then removed from where it stood. First see what uses it, and give the running service the new one before the old is switched off. A key that encrypts stored data is never deleted: stop using it for new data, re-encrypt, and keep it locked away while any data or backup needs it. Ask before history is rewritten.
    - Scan codebase for hardcoded secrets (API keys, connection strings, passwords in source)
-   - Review configuration files for plaintext credentials (.env files, YAML configs, docker-compose)
+   - Do not open a file that exists to hold secrets (.env, key files, credential stores): list only the names, for example `grep -noE '^(export )?[A-Z][A-Z0-9_]*=' .env`. In logs and other settings files, give only file and line
    - Check CI/CD pipeline configurations for exposed secrets (build logs, artifact storage)
-   - Review logging output for accidentally logged credentials
    - Assess secrets shared via insecure channels (email, Slack, shared documents)
 
 3. **Design vault strategy:**
-   - Evaluate vault solutions based on requirements (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, 1Password, Doppler)
+   - Vault: what the team has; otherwise look up two or three and name the page
    - Define secret hierarchy and namespacing (per environment, per service, per team)
    - Design access patterns (application runtime, CI/CD pipeline, developer access)
-   - Plan high availability and disaster recovery for the vault
 
 4. **Define rotation policy:**
    - Set rotation frequency per secret type, as a proposal
-   - Design automated rotation where possible (database credential rotation, certificate renewal via ACME)
-   - Define manual rotation procedures for secrets that cannot be automated
+   - Design automated rotation where possible
    - Plan for emergency rotation (credential compromise response)
 
 5. **Implement least-privilege access:**
-   - Define who and what can access each secret (human users, service accounts, CI/CD runners)
-   - Implement short-lived credentials where possible (dynamic database credentials, temporary STS tokens)
+   - Define who and what can access each secret
+   - Implement short-lived credentials where possible
    - Set up audit logging for all secret access and modifications
    - Design break-glass procedures for emergency access
 
 6. **Plan secrets in CI/CD pipelines:**
    - Define how secrets are injected into build and deploy pipelines
    - Ensure secrets are never printed in build logs or stored in artifacts
-   - Use pipeline-native secret management (GitHub Actions secrets, GitLab CI variables, etc.)
+   - Use the pipeline's own secret store
    - Implement secret scanning in pre-commit hooks and CI checks
 
 7. **Write the artifact** — append to `.singularskills/security/<project>/02-protect.md` under a `## Secrets Management` section. Create the file with a `# Protect — <project>` heading if it does not exist; if a `## Secrets Management` section already exists, replace only that section. The section contains:

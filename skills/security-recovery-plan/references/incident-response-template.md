@@ -30,8 +30,8 @@
 
 ### Incident Commander (IC)
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Owns overall incident response and decision-making authority
   - Declares incident severity and escalation level
@@ -41,8 +41,8 @@
 
 ### Technical Lead
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Leads technical investigation and forensic analysis
   - Directs containment, eradication, and recovery actions
@@ -52,8 +52,8 @@
 
 ### Communications Lead
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Drafts internal and external communications
   - Manages stakeholder notifications (customers, partners, regulators)
@@ -63,8 +63,8 @@
 
 ### Legal Counsel
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Advises on regulatory notification requirements (GDPR, CCPA, etc.)
   - Guides evidence preservation and legal hold procedures
@@ -74,8 +74,8 @@
 
 ### Executive Sponsor
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Authorizes budget and resource allocation for response
   - Serves as escalation point for business-critical decisions
@@ -133,7 +133,7 @@
 - [ ] Restore systems from known-good backups or rebuild from infrastructure-as-code
 - [ ] Verify data integrity (checksums, audit logs, database consistency)
 - [ ] Gradually restore network connectivity and access
-- [ ] Monitor restored systems with heightened alerting for 72 hours minimum
+- [ ] Monitor restored systems with heightened alerting for an agreed period (`proposal`: 72 hours)
 - [ ] Confirm business operations are functioning normally
 - [ ] Communicate recovery status to all stakeholders
 - [ ] Stand down war room when stability is confirmed
@@ -142,7 +142,7 @@
 
 **Objective:** Learn from the incident and improve defenses.
 
-- [ ] Schedule post-incident review within 5 business days of resolution
+- [ ] Schedule the post-incident review (`proposal`: within 5 business days of resolution)
 - [ ] Complete the Post-Incident Review template (see Section 8)
 - [ ] Identify root cause and contributing factors
 - [ ] Document what went well and what needs improvement
@@ -154,7 +154,7 @@
 
 ## 4. Escalation Matrix
 
-| Severity | Who to Notify | When | Method |
+| Severity | Who to Notify | When (`proposal`) | Method |
 |----------|--------------|------|--------|
 | **P1 — Critical** | IC, Technical Lead, Legal, Executive Sponsor, CISO | Immediately | Phone call + incident channel |
 | **P2 — High** | IC, Technical Lead, Security Team Lead | Within 1 hour | Incident channel + page |
@@ -163,12 +163,14 @@
 
 ### External Escalation
 
+Examples, not a full list: who must be told depends on country, sector and contracts. Run `/compliance-breach-notification` and put its result here, with source and date.
+
 | Condition | Contact | Timeline |
 |-----------|---------|----------|
 | Customer data breach (GDPR) | Data Protection Authority | Within 72 hours of awareness |
 | Breach affecting California residents (Civ. Code § 1798.82) | Affected residents; Attorney General if more than 500 residents | Residents within 30 calendar days of discovery or notification of the breach; Attorney General within 15 calendar days of notifying residents |
 | Critical infrastructure (CIRCIA, US) | CISA | Voluntary until CISA's final rule takes effect (not in force as of 2026-12-28; check again). The statute then requires 72 hours after reasonably believing a covered incident occurred and 24 hours after a ransom payment |
-| Law enforcement involvement | Legal Counsel first, then FBI/IC3 | As directed by Legal |
+| Law enforcement involvement | Legal Counsel first, then the police or the national cyber authority (US: FBI/IC3) | As directed by Legal |
 | Cyber insurance claim | Insurer or broker named in the policy | As the policy's notice clause requires; look it up before an incident |
 
 ---
@@ -285,6 +287,8 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 ---
 
 ## 7. Contact Directory
+
+Kept in `private/contacts.md`, not in the shared plan.
 
 | Role | Name | Phone | Email | Backup |
 |------|------|-------|-------|--------|

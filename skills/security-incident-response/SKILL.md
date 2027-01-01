@@ -19,7 +19,7 @@ If an incident may be happening now, follow the next section and nothing else. O
 Someone is in the systems, data has leaked, files are being encrypted, or the user is not sure: skip Arguments, Prerequisites and Process, and append nothing to `.singularskills/log.jsonl`. Give the first actions in your first reply, before any question and before reading or writing files. Put what fits the user's situation first, in their words, and leave out what clearly does not apply.
 
 1. **Talk outside the affected systems,** by phone for example: the attacker may be reading mail and chat.
-2. **Isolate, do not switch off.** Disconnect affected machines from the network, the most critical first. Powering off destroys evidence in memory; it is the last resort, for a machine that cannot be disconnected.
+2. **Isolate, do not switch off.** Disconnect affected machines from the network, the most critical first. Where someone's life or safety depends on a machine (care, alarms, process control), whoever runs that work moves to the manual routine first. Powering off destroys evidence in memory; it is the last resort, for a machine that cannot be disconnected.
 3. **Save what disappears first:** memory and short-lived logs, then system images or cloud snapshots. Delete, clean and reinstall nothing yet.
 4. **Close the ways in,** first of all when an account is taken: end the sessions, and disable the accounts, keys and remote access involved.
    - If an account cannot be disabled (the only administrator, a mailbox, a cloud service), change its password now from a clean device, then end all its sessions. Screenshot, then remove, what the attacker may have added: other administrators, multi-factor devices, recovery addresses, connected apps, access keys and forwarding rules.
@@ -30,7 +30,7 @@ Someone is in the systems, data has leaked, files are being encrypted, or the us
 
 Then ask once, all together: what was seen and when, which systems and what data, what has been done so far, and who leads. Adapt the next actions to the answers; step 3 of Process has the playbooks by type of attack, and section 6 of `references/incident-response-template.md` the evidence checklist.
 
-**Keep a timeline.** First write `.singularskills/security/<project>/incidents/.gitignore` holding the single line `*`, unless it exists. Then keep `.singularskills/security/<project>/incidents/<date>-<slug>.md`: a row per event with the time and its UTC offset, what was seen or done, and by which role. `<project>` is the one the user names, else the only folder in `.singularskills/security/`, else the product or company; never stop to ask for it. `<slug>` is two to four words, never a person's name. Facts only: no causes, no blame, no passwords or keys. If the attacker may be able to read this computer or folder, say so and suggest paper or a clean device instead.
+**Keep a timeline.** First write `.singularskills/security/<project>/incidents/.gitignore` holding the single line `*`, unless it exists. Then keep `.singularskills/security/<project>/incidents/<date>-<slug>.md`: a row per event with the time and its UTC offset, what was seen or done, and by which role. When `incidents/` already holds this incident's timeline, go on in that file; `<date>` is the day it was noticed. Tell the user that git does not hold this file and that it needs a copy outside the affected systems. `<project>` is the one the user names, else the only folder in `.singularskills/security/`, else the product or company; never stop to ask for it. `<slug>` is two to four words, never a person's name. Facts only: no causes, no blame, no passwords or keys. If the attacker may be able to read this computer or folder, say so and suggest paper or a clean device instead.
 
 **Run no containment command yourself without a clear yes for that command.** Say what it does and what it may destroy, then wait.
 
@@ -69,7 +69,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 3. **Create response playbooks per incident type:**
    - **Data breach** — identify compromised data, assess scope, contain exfiltration, preserve evidence, notify affected parties and regulators
    - **DDoS attack** — activate DDoS mitigation (CDN, WAF rules, rate limiting), identify attack vectors, engage upstream providers, scale infrastructure
-   - **Ransomware** — isolate affected systems immediately, assess encryption scope, activate backup recovery, engage law enforcement if appropriate
+   - **Ransomware** — isolate affected systems without switching them off, save memory and logs, close the way in, disconnect and check the backups, then restore onto clean machines; engage law enforcement if appropriate
    - **Insider threat** — preserve evidence before alerting subject, restrict access silently, coordinate with HR and legal, investigate scope of access
    - **Supply chain compromise** — identify affected dependencies, assess blast radius, isolate compromised components, verify integrity of remaining systems
    - Each playbook includes: detection triggers, immediate actions, short-term containment, investigation steps, eradication, recovery
@@ -79,22 +79,21 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Technical Lead** — leads investigation and containment, directs engineering response
    - **Communications Lead** — manages internal and external communications, coordinates with legal and PR
    - **Scribe** — documents timeline, decisions, actions, and evidence in real time
-   - **Subject Matter Experts** — engaged as needed based on incident type (database, network, cloud, application)
+   - **Subject Matter Experts** — engaged as needed
    - Define backup personnel for each role and activation procedures
 
 5. **Set communication protocols:**
-   - Define communication channels by severity (P1: war room + phone bridge, P2: dedicated Slack channel, P3–P4: ticket-based)
-   - Define who is notified at each severity level (P1: CISO + executive team, P2: security lead + engineering lead, P3: security team, P4: assigned responder)
+   - Define channels, and who is notified, per severity
    - Template for status updates: current status, actions taken, next steps, ETA, blockers
 
 6. **Define escalation paths:**
    - Time-based escalation (a P1 or P2 that nobody has acknowledged in the time set goes to the next person)
-   - Severity-based escalation (any incident may be escalated if scope expands or new evidence emerges)
-   - External escalation criteria (when to engage law enforcement, regulators, external forensic specialists, cyber insurance)
-   - De-escalation criteria (when to downgrade severity based on investigation findings)
+   - Severity-based escalation, when scope grows or new evidence emerges
+   - External escalation criteria (police, regulators, forensic specialists, insurer)
+   - De-escalation criteria
 
 7. **Create decision trees for common scenarios:**
-   - "Suspicious login detected" → verify with user → if confirmed unauthorized → P2, lock account, investigate scope
+   - "Suspicious login detected" → ask the person by phone, not by mail or chat; if they cannot be reached at once, or the account is an administrator's, lock it and end its sessions first → if unauthorized → P2 (an administrator: P1), investigate scope
    - "Malware alert on endpoint" → isolate endpoint → determine if lateral movement occurred → if yes, escalate to P1
    - "Data exposure reported by third party" → verify claim → assess scope → if confirmed, activate data breach playbook
    - "Unusual outbound traffic" → analyze destination and volume → if exfiltration suspected → P1, block traffic, preserve logs
@@ -108,14 +107,14 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    Include sections:
    - **Severity Classification** — P1–P4 definitions with criteria and examples
    - **Response Playbooks** — per incident type with step-by-step actions
-   - **Response Team** — roles, responsibilities, and backup personnel
+   - **Response Team** — roles, responsibilities and backup roles; names and numbers only in `.singularskills/security/<project>/private/contacts.md`, after writing `private/.gitignore` with the single line `*` if it is missing
    - **Communication Protocols** — channels, cadence, and notification matrix
    - **Escalation Paths** — time-based, severity-based, and external escalation criteria
    - **Decision Trees** — common scenario flowcharts
 
 ## Output
 
-The incident response plan appended to `.singularskills/security/<project>/04-respond.md`. Present a summary to the user.
+The incident response plan appended to `.singularskills/security/<project>/04-respond.md`. Present a summary to the user. Tell them to keep the plan and the contact list on paper or on a phone outside the company's systems.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"security-incident-response","workflow":"security","phase":4,"project":"<project>","event":"finished","artifact":"04-respond.md","note":""}`.
 

@@ -383,7 +383,7 @@ Append exactly one line per event to `.singularskills/log.jsonl` (create the fol
    - Each member asks what it cannot infer before it writes: one question at a time, in plain language, offering a menu only when the user is stuck. Then it writes its artifact (or its own `## <Skill title>` section of a shared artifact) and appends its own run-log lines as its text says.
 
 4. **Stop.** When the phase's members are done:
-   - Play back the phase's **Decisions** and **Open questions** from what was written.
+   - Play back the phase's **Decisions** and **Open questions** from what was written. When a section names a list in the project's `private/` folder, also give its counts per severity and its date, and say in the conversation, never in a file or the log, what in it waits for a decision.
    - Say what the next phase will do (its title and member skills), or that this was the last phase.
    - **One file per item.** For a member that writes one, run `missing` first, and never offer approval, and never append `phase-approved`, until `missing` prints `complete`. To go on without an item, the user has it taken off the list: run the member with that request, and it moves the name to `**Not assessed now:**` with the reason. Read that line out when you ask for approval. On `no list`, settle the list first, as in step 3. This also holds when the user says to approve the phase as it stands.
    - **Nothing written.** When the phase has a file and no member wrote it, say so first, and do not offer approval as written: ask whether to run the phase again with what is missing, to go on without it (only when no later phase requires the file), or to stop. On going on without it, append the `phase-approved` line with `"artifact":null`, and name the gap when the next phase starts.
@@ -392,7 +392,7 @@ Append exactly one line per event to `.singularskills/log.jsonl` (create the fol
    - On corrections ("redo copywriting with a warmer tone"): re-run only the named members with the correction, then stop again at this step.
    - On anything else (stop, later, a new topic): append `run-finished` with the note `stopped before approving phase <phase>` and end the run. The artifacts stay on disk; no approval is recorded.
 
-5. **Finish.** When the last phase is approved, summarise the whole run from the artifacts (each phase's key decisions and the open questions still standing) and stop. Append `run-finished` with the note `complete` only if this conversation appended `run-started`; a workflow that was already complete when you read it gets no new lines.
+5. **Finish.** When the last phase is approved, summarise the whole run from the artifacts (each phase's key decisions, the open questions still standing, and the counts and dates of such private lists) and stop. Append `run-finished` with the note `complete` only if this conversation appended `run-started`; a workflow that was already complete when you read it gets no new lines.
 
 Resuming is the same command: step 1 finds the first unapproved phase, so `/workflow <workflow> <project>` picks up where the run stopped, even in a new conversation; a written phase is offered for approval again, and a partly written one asks before running the rest.
 

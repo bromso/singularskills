@@ -13,27 +13,27 @@ Utility skills work across all Security Lifecycle phases. They can be run at any
 ### Security Checklist
 
 <Command>
-{"/security-security-checklist <topic>"}
+{"/security-security-checklist <project>"}
 </Command>
 
 Generates security checklists tailored to specific projects, releases, or environments. Items are marked done, said by the user, not done, partial or not applicable, and counted. What is not done, and what blocks the launch, is listed in `private/`.
 
-<Output>**Output:** Security checklist with categorized verification items → `.singularskills/security/<topic>/security-checklist.md`</Output>
+<Output>**Output:** The checklist with a mark per item → `.singularskills/security/<project>/private/`; counts per mark → `.singularskills/security/<project>/security-checklist.md`</Output>
 
 ### Threat Intel
 
 <Command>
-{"/security-threat-intel <topic>"}
+{"/security-threat-intel <project>"}
 </Command>
 
 Researches threat intelligence for specific technologies, industries, or threat actors. Every item has a page and its date. Your project, customers and systems are never named in a search.
 
-<Output>**Output:** Threat intelligence report with TTP analysis → `.singularskills/security/<topic>/threat-intel.md`</Output>
+<Output>**Output:** Threats and techniques, each with a page and date → `.singularskills/security/<project>/threat-intel.md`; what applies to the versions you run → `.singularskills/security/<project>/private/`</Output>
 
 ### Compliance Map
 
 <Command>
-{"/security-compliance-map <topic>"}
+{"/security-compliance-map <project>"}
 </Command>
 
 Leads to `/compliance-cross-regulation-map`, which maps your controls to several frameworks. For one framework, use [`/compliance-assess`](/docs/compliance/assess).
@@ -43,19 +43,19 @@ Leads to `/compliance-cross-regulation-map`, which maps your controls to several
 ### Security Training
 
 <Command>
-{"/security-security-training <topic>"}
+{"/security-security-training <project>"}
 </Command>
 
 Creates security awareness training materials for development teams and staff. Covers modules for each audience, in what form and how often. Results are reported as totals, never per person.
 
-<Output>**Output:** Training materials with modules and assessment criteria → `.singularskills/security/<topic>/security-training.md`</Output>
+<Output>**Output:** Training materials with modules and assessment criteria → `.singularskills/security/<project>/security-training.md`</Output>
 
 ### Pentest Plan
 
 <Command>
-{"/security-pentest-plan <topic>"}
+{"/security-pentest-plan <project>"}
 </Command>
 
 Plans a penetration test: scope, rules, method, reporting and retest. When a test is finished, it can also write a summary for one customer, in `private/`, without internal details.
 
-<Output>**Output:** Penetration test plan with scope and methodology → `.singularskills/security/<topic>/pentest-plan.md`</Output>
+<Output>**Output:** Penetration test plan with scope and methodology → `.singularskills/security/<project>/pentest-plan.md`</Output>

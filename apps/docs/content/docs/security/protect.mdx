@@ -15,82 +15,82 @@ The reviews name the commit or export, what was read and what was not. They chan
 ### Secure Coding
 
 <Command>
-{"/security-secure-coding <topic>"}
+{"/security-secure-coding <project>"}
 </Command>
 
 Reviews your code for security weaknesses against the current OWASP Top 10, and notes the good practices already in place. Each finding has a file, a line and a suggested fix.
 
-<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts per severity → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<project>/private/`; counts per severity → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### Dependency Scan
 
 <Command>
-{"/security-dependency-scan <topic>"}
+{"/security-dependency-scan <project>"}
 </Command>
 
 Goes through your packages and lock files. Known flaws come from an audit command or a report, with its date; without one they are marked `not checked`. Covers update rules and which flaws to fix first.
 
-<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts and update rules → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<project>/private/`; counts and update rules → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### Secrets Management
 
 <Command>
-{"/security-secrets-management <topic>"}
+{"/security-secrets-management <project>"}
 </Command>
 
 **If a key has just leaked,** say so: the first reply tells you to replace it and switch the old one off. Otherwise it finds where secrets lie, by type and place and never by value, and plans storage, rotation and access.
 
-<Output>**Output:** Exposed secrets by type and place → `.singularskills/security/<topic>/private/`; the plan → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Exposed secrets by type and place → `.singularskills/security/<project>/private/`; the plan → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### Access Control
 
 <Command>
-{"/security-access-control <topic>"}
+{"/security-access-control <project>"}
 </Command>
 
 Designs who may reach what: roles, least privilege, a second factor and emergency access. Give it a list of accounts and it reviews that first, with one row per account that needs a decision.
 
-<Output>**Output:** Access model and counts → `.singularskills/security/<topic>/02-protect.md`; accounts that need a decision → `.singularskills/security/<topic>/private/`</Output>
+<Output>**Output:** Access model and counts → `.singularskills/security/<project>/02-protect.md`; accounts that need a decision → `.singularskills/security/<project>/private/`</Output>
 
 ### Encryption Strategy
 
 <Command>
-{"/security-encryption-strategy <topic>"}
+{"/security-encryption-strategy <project>"}
 </Command>
 
 Develops encryption strategy for data at rest and in transit. Covers algorithm selection, key management, certificate lifecycle, and cryptographic standards.
 
-<Output>**Output:** Encryption strategy with key management procedures → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Encryption strategy with key management procedures → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### API Security
 
 <Command>
-{"/security-api-security <topic>"}
+{"/security-api-security <project>"}
 </Command>
 
 Reviews your APIs: authentication, who may reach which object and function, rate limits, input validation, error messages, CORS and transport.
 
-<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; counts per severity → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<project>/private/`; counts per severity → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### Container Security
 
 <Command>
-{"/security-container-security <topic>"}
+{"/security-container-security <project>"}
 </Command>
 
 Reviews images and how they run: base images, scanning, privileges, network policies, resource limits and Kubernetes settings.
 
-<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; hardening steps → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<project>/private/`; hardening steps → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ### IaC Security
 
 <Command>
-{"/security-iac-security <topic>"}
+{"/security-iac-security <project>"}
 </Command>
 
 Reviews infrastructure files such as Terraform and CloudFormation, and covers policy-as-code, drift detection and secure defaults.
 
-<Output>**Output:** Findings → `.singularskills/security/<topic>/private/`; rules and counts → `.singularskills/security/<topic>/02-protect.md`</Output>
+<Output>**Output:** Findings → `.singularskills/security/<project>/private/`; rules and counts → `.singularskills/security/<project>/02-protect.md`</Output>
 
 ## Next Phase
 

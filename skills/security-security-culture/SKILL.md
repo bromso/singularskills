@@ -49,7 +49,7 @@ None — this is a Phase 0 Govern skill.
 
 3. **Plan security champions program:**
    - Define champion selection criteria (interest, influence, technical aptitude)
-   - Establish champion-to-team ratio (recommend 1 champion per 8-10 developers)
+   - Propose how many champions, from the number of teams
    - Define champion responsibilities: security review participation, team coaching, vulnerability triage, threat model facilitation
    - Create champion development path: training curriculum, certification support, community of practice
    - Plan regular champion meetups for knowledge sharing and escalation

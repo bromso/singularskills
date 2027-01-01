@@ -43,7 +43,7 @@ Inventory assets, model threats, list known vulnerabilities, and classify data.
 > - **Spoofing:** A partner's API key is used by someone else — likelihood 4, impact 5. Rests on: in the design, keys never expire.
 > - **Information disclosure:** Card numbers in application logs — likelihood 3, impact 5. Rests on: the design has no filter for the logs.
 >
-> **Vulnerabilities:** 2 critical, 5 high, 9 medium. First list. Held by the security lead: `vulnerability-assessment-cluster-2027-01-04.md`
+> **Vulnerabilities:** 2 critical, 5 high, 9 medium. First list. Held by the security lead: the vulnerability list of 4 January 2027
 >
 > **Data Classification:** Cardholder data: restricted. Duties under PCI DSS: `not checked`; the standard was not opened.
 
@@ -116,10 +116,12 @@ Plan recovery and business continuity.
 **Sample output snippet:**
 > **Recovery Plan:**
 >
-> | System | Target | Measured in the last restore test |
-> |---|---|---|
-> | Payments | 4 hours (the business's own) | 6 hours, 12 November |
-> | Reporting | `not decided` | never tested |
+> | System | Target |
+> |---|---|
+> | Payments | 4 hours (the business's own) |
+> | Reporting | `not decided` |
+>
+> Last restore test: 1 over its target, 1 never tested.
 >
 > **Backup Validation:** 4 systems backed up, 1 never restored. The list is in `private/`.
 

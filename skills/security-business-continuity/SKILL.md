@@ -12,7 +12,7 @@ metadata:
 
 Create a business continuity plan for "$ARGUMENTS" with critical business function identification, RPO/RTO targets, continuity strategies, disruption scenarios, and tabletop exercise planning.
 
-**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
+**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, after writing `.gitignore` there with the single line `*`: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"security-business-continuity","workflow":"security","phase":5,"project":"<project>","event":"skipped","artifact":"05-recover.md","note":"reason not logged"}`.
 
@@ -38,6 +38,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 1. **Read context files:**
    - Read `references/incident-response-template.md` for continuity workflow reference
+   - Read the newest `security-backup-validation-*` file in `.singularskills/security/<project>/private/` when it exists; which restores failed or were never tried is said only in the reply
    - Read `.singularskills/security/<project>/00-govern.md`, when it exists, for organizational context and risk appetite
 
 2. **Identify critical business functions and dependencies:**
@@ -98,7 +99,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
    Include sections:
    - **Critical Functions** — ranked list with dependencies and single points of failure
-   - **RPO/RTO Targets** — per function, beside the time measured in the last restore test, if there is one; how many were never tested
+   - **RPO/RTO Targets** — per function; how many met them in the last restore test, how many did not, how many were never tested. The reply says which, with the times measured
    - **Continuity Strategies** — selected approach per function with rationale
    - **Disruption Scenarios** — response plans per scenario type
    - **Communication Plan** — stakeholder communication during disruption

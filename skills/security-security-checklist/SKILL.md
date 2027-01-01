@@ -19,7 +19,7 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
-**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
+**Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. Today's list also carries every row of the last one: still open, `not covered this time`, or fixed with its date, and who accepted what until when. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's skill and date and the role that has it. Its decisions, open questions and plans hold only what would be written whatever was found; a decision, question or step that a finding prompted goes in the list, and here at most `settle finding 2 of the list first`, never its kind or place, not even broadly (`in the code`, `in git history`). Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
 **Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
 
@@ -27,7 +27,7 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
 
 ## Process
 
-1. **Determine context from <project>:**
+1. **Determine context from the request:**
    - Identify the checklist context: new service deployment, API launch, cloud migration, pre-release, vendor onboarding, infrastructure change, or other
    - If context is unclear, ask the user to specify the scenario
 
@@ -87,19 +87,19 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
    - Identify items that are blockers for go-live vs. items that can wait, if a person decides so
 
 4. **Prioritize by risk:**
-   - Rank not-done items by risk impact (what is the worst-case scenario if this is missing?)
+   - Rank items not done or partial by risk impact (what is the worst-case scenario if this is missing?)
    - Identify must-fix items before proceeding vs. items waiting for a decision
-   - Provide remediation guidance for each not-done item
+   - Provide remediation guidance for each of them
 
-5. **Write the artifact** to `.singularskills/security/<project>/security-checklist.md`. When the file exists, read it first and keep what this request does not change. Its heading:
+5. **Write the artifact** to `.singularskills/security/<project>/security-checklist.md`. When the file exists, read it first and keep what this request does not change. One `### <launch, migration or supplier>` part for each, with its own context and counts; the others stay word for word, and no mark is taken from another part. Its heading:
 
    ## Security Checklist
 
    Include sections:
    - **Context** — scenario and scope of checklist
-   - **Checklist** — the items that are done, said by the user or not applicable, with their mark
-   - **Counts** — items per mark and category
-   - **Not done** — how many, and how many of them are blockers; the items, the blockers, what waits for a decision, with what a person has accepted, and how to address each in `private/`
+   - **Checklist** — in `private/`, every item with its mark
+   - **Counts** — items per mark, in total, not per category
+   - **Not done or partial** — how many, and how many of them are blockers; the items, the blockers, what waits for a decision, with what a person has accepted, and how to address each in `private/`
 
    Alternatively, present the checklist directly to the user if no output file is appropriate.
 

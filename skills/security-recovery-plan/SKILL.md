@@ -12,7 +12,7 @@ metadata:
 
 Design disaster recovery and system restoration procedures for "$ARGUMENTS" with recovery priorities, restoration procedures per system type, RTO/RPO targets, and recovery verification.
 
-**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
+**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, after writing `.gitignore` there with the single line `*`: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
 **Restoring now?** Not onto the affected network, and not before the way in is closed: first onto clean machines, from a copy made before the break-in and checked for malware, with new passwords and keys. Step 4 of the `security-containment-strategy` skill has the full list.
 
@@ -40,6 +40,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 1. **Read context files:**
    - Read `references/incident-response-template.md` for recovery workflow reference
+   - Read the newest `security-backup-validation-*` file in `.singularskills/security/<project>/private/` when it exists; which restores failed or were never tried is said only in the reply
    - Read `.singularskills/security/<project>/00-govern.md` for organizational context and `05-recover.md` for business continuity, when they exist
 
 2. **Define recovery priorities:**
@@ -73,7 +74,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 4. **Set RTO and RPO per system:**
    - **RTO (Recovery Time Objective)** — maximum acceptable downtime
    - **RPO (Recovery Point Objective)** — maximum acceptable data loss
-   - Targets are the business's; beside each stands the time measured in the last restore test, if there is one. The file says how many were never tested, the reply says which
+   - Targets are the business's. The file says how many systems were restored within their target, how many were not and how many were never tested; the reply says which, with the times measured
 
 5. **Plan communication during recovery:**
    - Define status page updates and customer communication cadence
@@ -94,7 +95,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - When the section exists, read it first and keep what this request does not change.
    - **Recovery Priorities** — tiered system ranking with dependencies and critical path
    - **Restoration Procedures** — step-by-step per system type (database, application, infrastructure)
-   - **RTO/RPO Targets** — per system, beside the time measured in the last restore test, if there is one; how many were never tested
+   - **RTO/RPO Targets** — per system; how many met them in the last restore test, how many did not, how many were never tested
    - **Communication Plan** — stakeholder updates during recovery
    - **Recovery Verification** — functional, data, performance, and security checks
    - **Failback Plan** — return to primary site procedures

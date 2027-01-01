@@ -12,7 +12,7 @@ metadata:
 
 Define containment, eradication, and isolation procedures for "$ARGUMENTS" covering network isolation, account lockout, service isolation, data containment, eradication steps, and recovery criteria.
 
-**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
+**If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, after writing `.gitignore` there with the single line `*`: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"security-containment-strategy","workflow":"security","phase":4,"project":"<project>","event":"skipped","artifact":"04-respond.md","note":"reason not logged"}`.
 
@@ -92,7 +92,7 @@ Run no containment command yourself without a clear yes for that command; say wh
 5. **Plan for containment trade-offs:**
    - Document availability vs. security trade-offs for each containment action
    - Define decision authority for trade-offs (who can authorize service disruption for containment)
-   - Pre-approve containment actions for P1 incidents (security team can act without waiting for business approval)
+   - Pre-approve containment actions for P1 incidents (security team can act without waiting for business approval); never for a system that someone's life or safety depends on
    - Define rollback procedures if containment causes unacceptable business impact
    - Plan for partial containment when full isolation is not feasible
 
