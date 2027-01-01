@@ -23,6 +23,7 @@ None — this is a utility skill.
    - Read `references/grc-lifecycle-guide.md` for GRC methodology reference
    - Read `references/control-mapping-template.md` for mapping structure
    - Read any existing compliance artifacts in `.singularskills/compliance/<project>/` for context (if they exist)
+   - When the user names a file of their own controls, read it and use those controls as the rows, each with what shows that it is in place
 
 2. **Select regulations to map:**
    - Identify the regulations to include in the cross-regulation map
@@ -31,14 +32,14 @@ None — this is a utility skill.
 
 3. **Create cross-regulation matrix:**
    - For each control in the unified framework: list which regulation requirements it satisfies
-   - Map control to specific clause/criterion per regulation (e.g., SOC 2 CC6.1, ISO 27001 A.9.1.1, GDPR Art. 32)
+   - Map control to specific clause/criterion per regulation
    - Show coverage visually — which controls satisfy the most regulations
 
 4. **Coverage analysis:**
    - Coverage says which requirements a control would answer, not that it works. `Not shown` in an assessment is no evidence that a control is in place: do not count it as implemented
    - Identify controls with highest cross-regulation coverage (implement once, satisfy many)
    - Identify regulation-unique requirements — controls only required by one regulation
-   - Calculate coverage percentage — what percentage of each regulation's requirements are met by shared controls
+   - Count, per regulation, the requirements that shared controls answer
    - Identify the minimum set of controls needed to achieve baseline compliance across all regulations
 
 5. **Implementation priority:**
@@ -51,7 +52,8 @@ None — this is a utility skill.
    - **Cross-Regulation Matrix** — controls vs. regulations mapping
    - **High-Coverage Controls** — controls satisfying the most regulations
    - **Regulation-Unique Requirements** — requirements specific to individual regulations
-   - **Coverage Analysis** — percentage of shared vs. unique requirements per regulation
+   - **Coverage Analysis** — counts of shared and unique requirements per regulation
+   - **Not covered** — when the user's own controls were given: per regulation, the requirements that none of them answers
    - **Implementation Priority** — recommended sequence by coverage efficiency
    - **Minimum Viable Compliance** — smallest control set for baseline compliance across all regulations
 
@@ -60,7 +62,7 @@ None — this is a utility skill.
 The cross-regulation map written to `.singularskills/compliance/<project>/cross-regulation-map.md`. Present a summary to the user highlighting:
 - Number of controls mapped across regulations
 - Top 5 highest-coverage controls
-- Percentage of requirements shared vs. unique per regulation
+- Counts of shared and unique requirements per regulation
 - Recommended implementation starting point
 
 End the artifact with this paragraph, verbatim:

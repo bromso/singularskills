@@ -174,7 +174,7 @@ describe("task 1", () => {
 	});
 	test("several of a kind", () => {
 		expect(skillsWith(SEVERAL)).toEqual(m(SEVERAL_IN));
-		expect(skillsWith(KEEP)).toEqual(
+		expect(marketing.filter((n) => body(n).includes(KEEP)).sort()).toEqual(
 			m(["analytics-tracking", "revops", "copy-editing", "marketing-ideas"]),
 		);
 	});
@@ -182,7 +182,9 @@ describe("task 1", () => {
 		const own = m([...SEVERAL_IN, "ab-test-setup"]);
 		const phase = marketing.filter((n) => body(n).includes("replace only that section"));
 		expect(phase).toHaveLength(33);
-		expect(skillsWith(KEEP_SECTION)).toEqual(phase.filter((n) => !own.includes(n)).sort());
+		expect(marketing.filter((n) => body(n).includes(KEEP_SECTION)).sort()).toEqual(
+			phase.filter((n) => !own.includes(n)).sort(),
+		);
 		expect(body("marketing-paid-ads")).toContain("a second campaign gets a `### <name>` part");
 		expect(body("marketing-launch-strategy")).toContain("a second launch gets a `### <name>` part");
 		expect(read("skills/workflow/references/run-log.md")).toContain(

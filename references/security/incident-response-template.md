@@ -10,7 +10,7 @@
 
 ## 1. Incident Classification
 
-| Priority | Severity | Criteria | Response Time | Update Cadence |
+| Priority | Severity | Criteria | Response Time (`proposal`) | Update Cadence (`proposal`) |
 |----------|----------|----------|---------------|----------------|
 | **P1 — Critical** | Critical | Active data breach, ransomware, complete service outage, active exploitation of critical vulnerability | Immediate (< 15 min) | Every 30 minutes |
 | **P2 — High** | High | Significant security event affecting production systems, partial data exposure, privilege escalation | < 1 hour | Every 2 hours |
@@ -30,8 +30,8 @@
 
 ### Incident Commander (IC)
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Owns overall incident response and decision-making authority
   - Declares incident severity and escalation level
@@ -41,8 +41,8 @@
 
 ### Technical Lead
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Leads technical investigation and forensic analysis
   - Directs containment, eradication, and recovery actions
@@ -52,8 +52,8 @@
 
 ### Communications Lead
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Drafts internal and external communications
   - Manages stakeholder notifications (customers, partners, regulators)
@@ -63,8 +63,8 @@
 
 ### Legal Counsel
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Advises on regulatory notification requirements (GDPR, CCPA, etc.)
   - Guides evidence preservation and legal hold procedures
@@ -74,8 +74,8 @@
 
 ### Executive Sponsor
 
-- **Primary:** {{Name, contact}}
-- **Backup:** {{Name, contact}}
+- **Primary:** {{Role; name and number in the contact list}}
+- **Backup:** {{Role; name and number in the contact list}}
 - **Responsibilities:**
   - Authorizes budget and resource allocation for response
   - Serves as escalation point for business-critical decisions
@@ -104,10 +104,10 @@
 **Objective:** Limit the blast radius and prevent further damage.
 
 **Short-term containment:**
-- [ ] Isolate affected systems (network segmentation, firewall rules)
-- [ ] Disable compromised accounts and revoke tokens/sessions
+- [ ] Isolate affected systems without switching them off (network segmentation, firewall rules)
+- [ ] Preserve memory, logs and system state (memory dumps, snapshots)
+- [ ] Disable compromised accounts and revoke tokens/sessions, first of all when an account is how they got in
 - [ ] Block malicious IPs, domains, or hashes
-- [ ] Preserve system state before changes (snapshots, memory dumps)
 
 **Long-term containment:**
 - [ ] Apply temporary patches or workarounds
@@ -133,7 +133,7 @@
 - [ ] Restore systems from known-good backups or rebuild from infrastructure-as-code
 - [ ] Verify data integrity (checksums, audit logs, database consistency)
 - [ ] Gradually restore network connectivity and access
-- [ ] Monitor restored systems with heightened alerting for 72 hours minimum
+- [ ] Monitor restored systems with heightened alerting for an agreed period (`proposal`: 72 hours)
 - [ ] Confirm business operations are functioning normally
 - [ ] Communicate recovery status to all stakeholders
 - [ ] Stand down war room when stability is confirmed
@@ -142,7 +142,7 @@
 
 **Objective:** Learn from the incident and improve defenses.
 
-- [ ] Schedule post-incident review within 5 business days of resolution
+- [ ] Schedule the post-incident review (`proposal`: within 5 business days of resolution)
 - [ ] Complete the Post-Incident Review template (see Section 8)
 - [ ] Identify root cause and contributing factors
 - [ ] Document what went well and what needs improvement
@@ -154,7 +154,7 @@
 
 ## 4. Escalation Matrix
 
-| Severity | Who to Notify | When | Method |
+| Severity | Who to Notify | When (`proposal`) | Method |
 |----------|--------------|------|--------|
 | **P1 — Critical** | IC, Technical Lead, Legal, Executive Sponsor, CISO | Immediately | Phone call + incident channel |
 | **P2 — High** | IC, Technical Lead, Security Team Lead | Within 1 hour | Incident channel + page |
@@ -163,12 +163,14 @@
 
 ### External Escalation
 
+Examples, not a full list: who must be told depends on country, sector and contracts. Run `/compliance-breach-notification` and put its result here, with source and date.
+
 | Condition | Contact | Timeline |
 |-----------|---------|----------|
 | Customer data breach (GDPR) | Data Protection Authority | Within 72 hours of awareness |
 | Breach affecting California residents (Civ. Code § 1798.82) | Affected residents; Attorney General if more than 500 residents | Residents within 30 calendar days of discovery or notification of the breach; Attorney General within 15 calendar days of notifying residents |
 | Critical infrastructure (CIRCIA, US) | CISA | Voluntary until CISA's final rule takes effect (not in force as of 2026-12-28; check again). The statute then requires 72 hours after reasonably believing a covered incident occurred and 24 hours after a ransom payment |
-| Law enforcement involvement | Legal Counsel first, then FBI/IC3 | As directed by Legal |
+| Law enforcement involvement | Legal Counsel first, then the police or the national cyber authority (US: FBI/IC3) | As directed by Legal |
 | Cyber insurance claim | Insurer or broker named in the policy | As the policy's notice clause requires; look it up before an incident |
 
 ---
@@ -204,8 +206,7 @@ Subject: Security Incident Notification — {{ORGANIZATION}}
 Dear {{CUSTOMER}},
 
 We are writing to inform you of a security incident that may affect
-your data. We detected this issue on {{DATE}} and immediately began
-our response.
+your data. We detected this issue on {{DATE}}.
 
 What happened: {{Clear, non-technical description}}
 
@@ -217,9 +218,6 @@ What you can do: {{Recommended actions — password reset, monitoring, etc.}}
 
 For questions, contact our dedicated response team at:
 {{EMAIL}} | {{PHONE}}
-
-We sincerely apologize for any concern this may cause and are
-committed to protecting your information.
 
 {{SIGNATURE}}
 ```
@@ -257,13 +255,9 @@ If yes, jurisdictions affected: {{LIST}}
 {{DATE}}
 
 {{ORGANIZATION}} recently identified a security incident affecting
-{{SCOPE}}. Upon discovery, we immediately activated our incident
-response procedures and engaged {{third-party forensic firm / law
-enforcement / regulatory bodies as applicable}}.
+{{SCOPE}}. {{What has been done so far}}.
 
-We are committed to transparency and will provide updates as our
-investigation progresses. The security of our {{customers / users /
-partners}} remains our top priority.
+{{When the next update comes, if that is decided}}
 
 For inquiries: {{MEDIA_CONTACT_EMAIL}}
 ```
@@ -272,7 +266,7 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 
 ## 6. Evidence Preservation Checklist
 
-- [ ] **Do not reboot or power off affected systems** until evidence is captured
+- [ ] **Do not reboot or power off affected systems** until evidence is captured; powering off is the last resort, for a machine that cannot be disconnected
 - [ ] Capture volatile data first: running processes, network connections, memory
 - [ ] Take full disk images (forensic bit-for-bit copies)
 - [ ] Preserve all relevant logs (application, system, network, authentication)
@@ -293,6 +287,8 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 ---
 
 ## 7. Contact Directory
+
+Kept in `private/contacts.md`, not in the shared plan.
 
 | Role | Name | Phone | Email | Backup |
 |------|------|-------|-------|--------|
@@ -333,8 +329,6 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 2. {{Factor 2}}
 3. {{Factor 3}}
 
-**Root cause:** {{The underlying systemic issue}}
-
 ### What Went Well
 
 1. {{Positive outcome or effective response action}}
@@ -349,7 +343,7 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 
 | # | Action | Owner | Priority | Due Date | Status |
 |---|--------|-------|----------|----------|--------|
-| 1 | {{Action description}} | {{Name}} | P1/P2/P3 | {{Date}} | Open |
+| 1 | {{Action description}} | {{Role}} | P1/P2/P3 | {{Date}} | Open |
 | 2 | | | | | |
 
 ### Metrics

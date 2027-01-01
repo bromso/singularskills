@@ -73,7 +73,7 @@
 
 | # | Threat | Component | Risk Rating | Mitigation |
 |---|--------|-----------|-------------|------------|
-| T1 | Man-in-the-middle modifies request payload | Network edge | {{Rating}} | TLS 1.3 enforcement, certificate pinning |
+| T1 | Man-in-the-middle modifies request payload | Network edge | {{Rating}} | TLS 1.2 or later, 1.3 where the clients allow it |
 | T2 | Unauthorized modification of database records | Database | {{Rating}} | Row-level access control, audit logging |
 | T3 | | | | |
 
@@ -111,30 +111,9 @@
 
 ---
 
-## 6. Risk Rating Matrix
+## 6. Risk Rating
 
-Combine **Likelihood** and **Impact** to determine the overall risk rating for each threat.
-
-| | Impact: Low | Impact: Medium | Impact: High | Impact: Critical |
-|---|---|---|---|---|
-| **Likelihood: High** | Medium | High | Critical | Critical |
-| **Likelihood: Medium** | Low | Medium | High | Critical |
-| **Likelihood: Low** | Low | Low | Medium | High |
-| **Likelihood: Very Low** | Low | Low | Low | Medium |
-
-### Likelihood Factors
-
-- **High:** Easily exploitable, public exploit exists, no authentication required
-- **Medium:** Requires some skill or access, known vulnerability class
-- **Low:** Requires significant skill, insider access, or chained exploits
-- **Very Low:** Theoretical, requires nation-state capabilities or physical access
-
-### Impact Factors
-
-- **Critical:** Complete system compromise, mass data breach, regulatory action
-- **High:** Significant data exposure, extended outage, financial loss
-- **Medium:** Limited data exposure, degraded service, contained blast radius
-- **Low:** Minimal impact, no sensitive data involved, quickly recoverable
+Likelihood and impact from 1 to 5, as in step 5 of the skill.
 
 ---
 

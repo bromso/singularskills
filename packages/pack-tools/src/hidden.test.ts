@@ -180,7 +180,8 @@ test("the 29 old framework names stay visible and hand their framework to one co
 	const slugs =
 		"ada-wcag bank-partnership ccpa csa-star dora eaa-en301549 eu-ai-act fedramp financial-compliance gdpr hipaa hitrust intl-privacy iso22301 iso27001 iso27017 iso27018 iso27701 iso42001 kyc-aml lgpd nis2 nist-ai-rmf payment-network pci-dss soc2 uk-gdpr us-state-privacy vendor-tprm";
 	const leading = listSkills(path.join(repoRoot, "skills")).filter(
-		({ content }) => replacedBy(content) === "compliance-assess",
+		({ name, content }) =>
+			name.startsWith("compliance-") && replacedBy(content) === "compliance-assess",
 	);
 	expect(leading.map(({ name }) => name.slice("compliance-".length)).join(" ")).toBe(slugs);
 	for (const { name, content } of leading) {

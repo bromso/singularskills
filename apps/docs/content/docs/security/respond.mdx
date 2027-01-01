@@ -13,54 +13,54 @@ The Respond phase prepares the organization to handle security incidents effecti
 ### Incident Response
 
 <Command>
-{"/security-incident-response <topic>"}
+{"/security-incident-response <project>"}
 </Command>
 
-**If an incident is happening now,** say so, in your own words. You get the first actions in the first reply, with no earlier phase and no project name needed: isolate, keep the evidence, close the ways in, protect the backups, who to call. It then keeps a timeline in a folder that git ignores. For who must be told by law, and by when, use `/compliance-breach-notification`.
+**If an incident is happening now,** say so, in your own words. You get the first actions in the first reply, with no earlier phase and no project name needed: lock an account that has been taken, isolate, keep the evidence, protect the backups, who to call. It then keeps a timeline in `incidents/`, a folder that git ignores. For who must be told by law, and by when, use `/compliance-breach-notification`.
 
-Otherwise it creates a comprehensive incident response plan. Covers incident classification, severity levels, response team roles, escalation procedures, and step-by-step response playbooks.
+Otherwise it writes an incident response plan: severity levels, roles, escalation and step-by-step playbooks. Response times you have not decided are marked `proposal`.
 
-<Output>**Output:** Incident response plan with severity-based playbooks → `.singularskills/security/<topic>/04-respond.md`; during an incident, a timeline → `.singularskills/security/<topic>/incidents/<date>-<slug>.md`</Output>
+<Output>**Output:** Incident response plan with severity-based playbooks → `.singularskills/security/<project>/04-respond.md`; during an incident, a timeline → `.singularskills/security/<project>/incidents/<date>-<slug>.md`</Output>
 
 ### Forensic Readiness
 
 <Command>
-{"/security-forensic-readiness <topic>"}
+{"/security-forensic-readiness <project>"}
 </Command>
 
 Establishes forensic readiness capabilities. Covers evidence preservation procedures, chain of custody requirements, forensic tooling, and legal hold processes.
 
-<Output>**Output:** Forensic readiness plan with evidence handling procedures → `.singularskills/security/<topic>/04-respond.md`</Output>
+<Output>**Output:** Forensic readiness plan with evidence handling procedures → `.singularskills/security/<project>/04-respond.md`</Output>
 
 ### Incident Communication
 
 <Command>
-{"/security-incident-communication <topic>"}
+{"/security-incident-communication <project>"}
 </Command>
 
-Develops incident communication templates and procedures. Covers internal notifications, customer communications, regulatory notifications, media responses, and status page updates.
+Writes templates for messages to staff, customers, authorities and the press. During or after an incident it writes the notice itself, in a file of its own that holds only what the reader may know. Every notice written goes in `incidents/`, which git ignores.
 
-<Output>**Output:** Communication templates with notification timelines → `.singularskills/security/<topic>/04-respond.md`</Output>
+<Output>**Output:** Templates → `.singularskills/security/<project>/04-respond.md`; a notice → `.singularskills/security/<project>/incidents/<date>-<slug>-for-<reader>.md`</Output>
 
 ### Containment Strategy
 
 <Command>
-{"/security-containment-strategy <topic>"}
+{"/security-containment-strategy <project>"}
 </Command>
 
 Defines containment strategies for different incident types. Covers network isolation, account lockdown, service degradation procedures, and rollback strategies.
 
-<Output>**Output:** Containment playbooks by incident category → `.singularskills/security/<topic>/04-respond.md`</Output>
+<Output>**Output:** Containment playbooks by incident category → `.singularskills/security/<project>/04-respond.md`</Output>
 
 ### Lessons Learned
 
 <Command>
-{"/security-lessons-learned <topic>"}
+{"/security-lessons-learned <project>"}
 </Command>
 
-Establishes post-incident review processes. Covers blameless postmortem templates, root cause analysis methods, improvement tracking, and knowledge base updates.
+Reviews one incident without blame: the timeline, several contributing factors instead of one cause, actions with a role and a date, and what to change in the playbooks.
 
-<Output>**Output:** Lessons learned framework with postmortem templates → `.singularskills/security/<topic>/04-respond.md`</Output>
+<Output>**Output:** The review, with timeline, causes and actions → `.singularskills/security/<project>/private/`; what changed in the playbooks → `.singularskills/security/<project>/04-respond.md`</Output>
 
 ## Next Phase
 

@@ -13,72 +13,72 @@ The Identify phase builds a comprehensive understanding of the security landscap
 ### Asset Inventory
 
 <Command>
-{"/security-asset-inventory <topic>"}
+{"/security-asset-inventory <project>"}
 </Command>
 
 Creates a comprehensive inventory of organizational assets. Catalogs hardware, software, data stores, APIs, cloud resources, and their criticality ratings.
 
-<Output>**Output:** Asset inventory with criticality classifications → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Asset register with criticality → `.singularskills/security/<project>/01-identify.md`; shadow IT, missing owners and gaps → `.singularskills/security/<project>/private/`</Output>
 
 ### Threat Model
 
 <Command>
-{"/security-threat-model <topic>"}
+{"/security-threat-model <project>"}
 </Command>
 
-Conducts threat modeling using STRIDE or other methodologies. Identifies threat actors, attack vectors, trust boundaries, and prioritizes threats by likelihood and impact.
+Models threats with STRIDE: actors, a data flow with trust boundaries, and threats rated by likelihood and impact. The model stays shared; a weakness known to be open in a running system goes in `private/`.
 
-<Output>**Output:** Threat model with actor profiles and attack trees → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Threat model with data flow, ratings and mitigations → `.singularskills/security/<project>/01-identify.md`; what is open in a running system → `.singularskills/security/<project>/private/`</Output>
 
 ### Vulnerability Assessment
 
 <Command>
-{"/security-vulnerability-assessment <topic>"}
+{"/security-vulnerability-assessment <project>"}
 </Command>
 
-Plans and documents vulnerability assessment procedures. Covers scanning tools, assessment schedules, severity classifications, and remediation timelines.
+Lists known vulnerabilities from your scans, test reports and advisories, in an order for fixing them, with a reason for each. Compares with last time: new, still open, fixed, back again and overdue. Without a scan, it says what to update first and how to get one.
 
-<Output>**Output:** Vulnerability assessment plan with severity matrix → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** The list, dated → `.singularskills/security/<project>/private/`; counts per severity → `.singularskills/security/<project>/01-identify.md`</Output>
 
 ### Risk Assessment
 
 <Command>
-{"/security-risk-assessment <topic>"}
+{"/security-risk-assessment <project>"}
 </Command>
 
-Evaluates security risk exposure across the organization. Maps risks by likelihood and impact, identifies mitigation strategies, and prioritizes action items against the risk appetite defined in Govern.
+Lists the security risks, rates them by likelihood and impact, and suggests what to do about each. Uses the risk appetite when one exists. Whether a risk is accepted is for a person to decide.
 
-<Output>**Output:** Risk register with mitigation strategies and priorities → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Risk register with treatment and owners → `.singularskills/security/<project>/01-identify.md`; risks through weaknesses that are open today → `.singularskills/security/<project>/private/`</Output>
 
 ### Attack Surface
 
 <Command>
-{"/security-attack-surface <topic>"}
+{"/security-attack-surface <project>"}
 </Command>
 
 Maps the organization's attack surface. Identifies external-facing services, entry points, exposed APIs, network boundaries, and shadow IT concerns.
 
-<Output>**Output:** Attack surface map with entry point analysis → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Entry points and counts → `.singularskills/security/<project>/01-identify.md`; the assessment and the actions → `.singularskills/security/<project>/private/`</Output>
 
 ### Data Classification
 
 <Command>
-{"/security-data-classification <topic>"}
+{"/security-data-classification <project>"}
 </Command>
 
 Classifies organizational data by sensitivity level. Defines classification tiers, handling requirements, labeling standards, and data lifecycle policies.
 
-<Output>**Output:** Data classification scheme with handling requirements → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Data classification scheme with handling requirements → `.singularskills/security/<project>/01-identify.md`</Output>
 
 ### Compliance Gap
 
 <Command>
-{"/security-compliance-gap <topic>"}
+{"/security-compliance-gap <project>"}
 </Command>
 
-Identifies gaps between current security posture and compliance requirements. Maps controls to frameworks (SOC 2, ISO 27001, PCI DSS, HIPAA) and highlights deficiencies.
+In the security workflow, records which areas of a framework are in place with a record, partly in place, missing or not shown. Outside the workflow it leads to [`/compliance-assess`](/docs/compliance/assess), which gives every requirement its own row.
 
-<Output>**Output:** Compliance gap analysis with remediation roadmap → `.singularskills/security/<topic>/01-identify.md`</Output>
+<Output>**Output:** Counts per status → `.singularskills/security/<project>/01-identify.md`; the gaps and the roadmap → `.singularskills/security/<project>/private/`</Output>
 
 ## Next Phase
 

@@ -7,7 +7,7 @@ kind: utility
 
 ## Purpose
 
-The Incident Update skill drafts what customers are told during an outage: the first notice, updates at a set cadence, the resolution notice and a follow-up. Not for security incidents; see `/security-incident-communication`.
+The Incident Update skill drafts what customers are told during an outage: the first notice, updates at a set cadence, the resolution notice and a follow-up. In a security incident, run `/security-incident-response` first; for the wording, `/security-incident-communication`.
 
 ## Usage
 
@@ -23,7 +23,7 @@ None required. It reads the voice, policies and published promises when they exi
 ## What It Does
 
 <Steps>
-<Step>Stops and points to `/security-incident-communication` for a security incident</Step>
+<Step>In a security incident, leads to `/security-incident-response` first, and to `/security-incident-communication` for the wording</Step>
 <Step>Writes the first notice at once from what you have said, and asks for the rest in the same reply</Step>
 <Step>Sets the update cadence</Step>
 <Step>Covers status page, email and in-app banner, and says plainly what is not known yet</Step>

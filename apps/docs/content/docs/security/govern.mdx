@@ -6,59 +6,59 @@ kind: phase
 
 ## Purpose
 
-The Govern phase establishes the security governance foundation. Before identifying threats or implementing protections, you need to define your organization's security policies, risk appetite, roles and responsibilities, supply chain requirements, and culture initiatives.
+The Govern phase establishes the security governance foundation. It covers security policies, risk appetite, roles and responsibilities, supplier requirements and culture. None of it has to exist before you use the other phases.
 
 ## Skills
 
 ### Security Policy
 
 <Command>
-{"/security-security-policy <topic>"}
+{"/security-security-policy <project>"}
 </Command>
 
-Develops comprehensive security policies for the organization. Covers acceptable use, data handling, incident reporting, access management, and enforcement procedures.
+Writes security policies for the organization: acceptable use, data handling, incident reporting, access management and enforcement. Review periods you have not decided are marked `proposal`.
 
-<Output>**Output:** Security policy framework with enforcement guidelines → `.singularskills/security/<topic>/00-govern.md`</Output>
+<Output>**Output:** Security policy framework with enforcement guidelines → `.singularskills/security/<project>/00-govern.md`</Output>
 
 ### Risk Appetite
 
 <Command>
-{"/security-risk-appetite <topic>"}
+{"/security-risk-appetite <project>"}
 </Command>
 
-Defines the organization's risk appetite and tolerance levels. Establishes risk categories, acceptable thresholds, escalation criteria, and risk acceptance processes.
+Defines the organization's risk appetite and tolerance levels. Covers risk categories, thresholds, escalation, and who may accept a risk, for how long. No level is accepted by itself.
 
-<Output>**Output:** Risk appetite statement with tolerance thresholds → `.singularskills/security/<topic>/00-govern.md`</Output>
+<Output>**Output:** Risk appetite statement with tolerance thresholds → `.singularskills/security/<project>/00-govern.md`</Output>
 
 ### Security Roles
 
 <Command>
-{"/security-security-roles <topic>"}
+{"/security-security-roles <project>"}
 </Command>
 
-Maps security roles and responsibilities across the organization. Defines RACI matrices, security champions, escalation paths, and reporting structures.
+Maps security roles and responsibilities across the organization. Covers a RACI matrix, security champions, escalation paths and where hours or roles are missing.
 
-<Output>**Output:** Security roles matrix with RACI assignments → `.singularskills/security/<topic>/00-govern.md`</Output>
+<Output>**Output:** Security roles matrix with RACI assignments → `.singularskills/security/<project>/00-govern.md`</Output>
 
 ### Supply Chain Security
 
 <Command>
-{"/security-supply-chain-security <topic>"}
+{"/security-supply-chain-security <project>"}
 </Command>
 
-Establishes supply chain security requirements. Covers vendor security assessments, third-party risk management, software bill of materials (SBOM), and dependency policies.
+Rates the suppliers you rely on by how critical they are, what data they reach and what evidence they have shown. A supplier is `Unknown` until something shows otherwise.
 
-<Output>**Output:** Supply chain security framework with vendor requirements → `.singularskills/security/<topic>/00-govern.md`</Output>
+<Output>**Output:** Supply chain security framework with vendor requirements → `.singularskills/security/<project>/00-govern.md`</Output>
 
 ### Security Culture
 
 <Command>
-{"/security-security-culture <topic>"}
+{"/security-security-culture <project>"}
 </Command>
 
-Designs security culture initiatives for the organization. Covers awareness programs, phishing simulations, security champions programs, and metrics for measuring cultural maturity.
+Designs security culture initiatives for the organization. Covers how people handle security today, a champions program, incentives for reporting, and measures as totals. Employees are not ranked, and phishing tests are agreed first with whoever answers for staff and privacy.
 
-<Output>**Output:** Security culture plan with awareness program design → `.singularskills/security/<topic>/00-govern.md`</Output>
+<Output>**Output:** Security culture plan with awareness program design → `.singularskills/security/<project>/00-govern.md`</Output>
 
 ## Next Phase
 

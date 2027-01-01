@@ -270,9 +270,9 @@ describe("security incident help", () => {
 	test("the description covers an attack in progress", () => {
 		expect(body()).toMatch(/^description: .*happening now/m);
 	});
-	test("the hook lets the incident file through without 00-govern.md, but not the plan", () => {
+	test("the hook lets the incident file and the plan through without 00-govern.md", () => {
 		expect(runHook(".singularskills/security/acme/incidents/2026-12-28-login.md")).toBe(0);
-		expect(runHook(".singularskills/security/acme/04-respond.md")).toBe(2);
+		expect(runHook(".singularskills/security/acme/04-respond.md")).toBe(0);
 	});
 });
 
@@ -303,9 +303,9 @@ describe("incident files stay where they belong", () => {
 		expect(body).toContain("`.singularskills/security/<project>/incidents/`");
 		expect(body).toMatch(/counsel[^\n]*before[^\n]*cause/i);
 	});
-	test("the live section says what the review afterwards needs", () => {
+	test("the live section leads to the review, which needs no policy", () => {
 		const body = skillBody("security-incident-response");
-		expect(body).toMatch(/\/security-lessons-learned[^\n]*`00-govern\.md`[^\n]*`--skip-checks`/);
+		expect(body).toMatch(/\/security-lessons-learned` for the review; it reads this timeline\./);
 		expect(body).not.toContain("has playbooks by type");
 	});
 	test("an account that cannot be disabled gets a new password at once", () => {
