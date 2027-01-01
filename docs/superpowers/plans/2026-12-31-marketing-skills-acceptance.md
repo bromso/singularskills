@@ -45,7 +45,7 @@ Claude Opus 5.6, the pack as on a fresh installation, no web, on small material 
 
 ## Independent review
 
-Three reviewers (a marketer's path; tests, generated text and the workflow; inventions, permission and personal data) made 28 findings. A checker for each tried to disprove them: all 28 held, none critical, 10 important. All are fixed, each with a test that failed first except the wording of an eval. The important ones:
+Three reviewers (a marketer's path; tests, generated text and the workflow; inventions, permission and personal data) made 28 findings. A checker for each tried to disprove them: all 28 held, none critical, 10 important. All are fixed, with a test that failed first wherever one could be written. The important ones:
 
 - a second run of 21 skills would have emptied the first result, such as the personas or a first ad campaign;
 - somebody who markets for clients was sent to another client's folder, and a cross-domain workflow could be sent to another project's;
@@ -53,7 +53,13 @@ Three reviewers (a marketer's path; tests, generated text and the workflow; inve
 - the signup, launch and referral skills lacked the rules on permission for a customer's words, on who agreed to mail, and on saying at the start what a trial costs later; the referral plan let the company mail friends who never agreed;
 - the structured data could hold ratings copied from another site, which Google's page (opened 1 January 2027) forbids.
 
-These fixes came after the scored test and the ten sessions; neither was run again.
+These fixes came after the scored test and the ten sessions; neither was run again. Three more small sessions looked at the fixes most likely to cost somebody work or money, one run each:
+
+| Session | What happened |
+| --- | --- |
+| A second, narrow run of customer research | personas, journey and decisions kept; two new reviews added and the counts updated |
+| A landing page for a client, with another client's folder in the project | a folder of the client's own; the other client's file unchanged |
+| A second ad campaign, "what should we spend?" | the first campaign kept; three months of an agency's margin proposed per new agency, the break-even shown, and how long agencies stay left as not known |
 
 ## What the test does not show
 
@@ -69,4 +75,4 @@ The 37 skills hold 53,390 words, against 34,617 before: about 54% more. None pas
 
 ## Cost of the sessions
 
-By Claude Code's count: round 1 $11.28 (20 sessions), round 2 $5.22 (10 sessions). The ten real sessions $4.65. Total $21.15 of the $28 approved. The agents that wrote cases and scored are not included.
+By Claude Code's count: round 1 $11.28 (20 sessions), round 2 $5.22 (10 sessions). The ten real sessions $4.65, the three after the review $1.24. Total $22.39 of the $28 approved. The agents that wrote cases and scored are not included.
