@@ -1,13 +1,13 @@
 ---
 title: Brand Audit
-description: Score brand compliance of any content against the brand guidelines.
+description: Measure a page, a text or a campaign against the brand's own rules.
 command: "/branding-audit <what-to-audit>"
 kind: utility
 ---
 
 ## Purpose
 
-The Audit skill scores how well any content — marketing materials, website copy, campaigns — aligns with the established brand guidelines. It uses Kapferer's Brand Identity Prism to evaluate six facets of brand consistency.
+The Audit skill measures a page, a text or a campaign against the brand's agreed rules, facet by facet, with Kapferer's Brand Identity Prism.
 
 ## Usage
 
@@ -18,11 +18,13 @@ The Audit skill scores how well any content — marketing materials, website cop
 
 ## Prerequisites
 
-Requires brand guidelines at `.singularskills/branding/<brand>/05-guidelines.md`. If no guidelines exist, run the branding workflow first.
+The piece to audit. The skill measures it against `.singularskills/branding/<brand>/05-guidelines.md`, or against your own brand book when you name one.
+
+With neither, it compares the piece with the brand's own pages and texts. It then gives no score, calls the result `compared with its own material, no agreed rules`, and lists the rules that are missing.
 
 ## What It Does
 
-Scores content across six Brand Prism facets (1-5 each):
+With agreed rules, it scores six facets (1-5 each):
 
 | Facet | What It Checks |
 |-------|---------------|
@@ -33,7 +35,9 @@ Scores content across six Brand Prism facets (1-5 each):
 | **Reflection** | Target audience addressing, aspirational fit |
 | **Self-Image** | Brand promise delivery, emotional resonance |
 
-**Scoring:**
+A facet the piece cannot show is `not judged`, and the sum covers only the facets that were: "18 of 20, four facets judged". Under four judged facets there is no rating. A broken must-rule stands first, whatever the sum.
+
+**Rating:**
 - **Excellent** (90%+) — fully aligned
 - **Good** (75-89%) — minor inconsistencies
 - **Fair** (60-74%) — noticeable deviations
@@ -44,13 +48,13 @@ Scores content across six Brand Prism facets (1-5 each):
 <Output>
 Creates an audit report in `.singularskills/branding/<brand>/audit-reports/` containing:
 
-- Overall compliance score and rating
-- Per-facet score breakdown with rationale
-- Specific compliance violations found
-- Recommendations for improvement
-- Strengths identified
+- Overall score and rating, or the name of the comparison when there are no agreed rules
+- Score and reason per facet
+- Issues found; material made before new guidelines is `to be replaced`, not badly made
+- Recommendations
+- Strengths
 </Output>
 
 ## Cross-Domain Use
 
-The audit can score output from any domain — particularly useful for checking Marketing plugin output against brand guidelines.
+The audit can measure output from any domain, such as marketing texts of the same brand.

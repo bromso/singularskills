@@ -18,15 +18,15 @@ The SLOs phase decides how reliable each critical journey must be, and what the 
 
 ## Prerequisites
 
-Requires `.singularskills/ops/<project>/01-inventory.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/ops/<project>/01-inventory.md` when it exists. Without it, it works from what you give it, asks only for what would change the result (what users do that must work, and past request counts), and lists what is missing.
 
 ## What It Does
 
 <Steps>
 <Step>Defines an SLI per journey as good events ÷ valid events</Step>
-<Step>Sets the target and window</Step>
+<Step>Sets the target and window, starting from what a contract or a tool already holds</Step>
 <Step>Computes the error budget</Step>
-<Step>Writes the error budget policy as a draft until it is agreed</Step>
+<Step>Writes the error budget policy as a draft until it is agreed; an agreed one keeps who agreed it and when</Step>
 </Steps>
 
 ## Output

@@ -8,35 +8,23 @@ kind: overview
 
 | Phase | File | What It Contains |
 |-------|------|-----------------|
-| Plan | `01-plan.md` | Implementation plan: task breakdown with dependencies, file paths to create/modify, effort estimates, architecture decisions, acceptance criteria, risk identification |
-| Build | `02-build.md` | Build execution log: commit references, progress tracking (tasks completed vs. remaining), implementation decisions made during development, deviations from plan with rationale, blockers encountered and resolved |
-| Test | `03-test.md` | Test coverage report: test cases written, test results (pass/fail), coverage metrics (line, branch, function), bug log with severity, performance benchmarks if applicable |
-| Review | `04-review.md` | Code review report: summary and overall assessment, issues by severity (critical, important, minor), strengths, recommendations |
+| Plan | `01-plan.md` | Goal, tasks in order with the files they touch, test strategy, decisions |
+| Build | `02-build.md` | Each task with its status and commit, what was decided on the way, departures from the plan |
+| Test | `03-test.md` | What was already tested, the tests added, what is still untested, flaky or slow tests |
+| Review | `04-review.md` | Verdict and what was reviewed; issues by severity, each with file, line and the input that makes it fail |
 
 ## Utility Outputs
 
-Utility skills (debug, review, ship) produce output directly in the conversation rather than writing to artifact files. They operate on the current codebase state:
+Debug and ship answer in the conversation and write no file:
 
-- **Debug** — Diagnostic findings, root cause analysis, fix applied
-- **Review** — Code review feedback, quality assessment, approval status
-- **Ship** — Deployment checklist, release verification, rollback plan
+- **Debug** — the cause, what was changed if anything, and what was run with its result
+- **Ship** — what was merged, opened, kept or discarded, and what is still only on your computer
 
 ## Artifact Format
 
-All artifacts are Markdown. Plans use numbered task lists with code blocks for file paths and commands. Build logs use timestamped entries. Test reports use tables for coverage metrics and test case status.
-
-## Key Artifact Types
-
-- **Implementation plans** — Task-by-task breakdown with exact file paths, dependencies, and effort estimates
-- **Build logs** — Running record of what was built, committed, and decided during development
-- **Test reports** — Coverage metrics, test case inventories, and bug logs with severity classification
-- **Architecture decisions** — Technical choices made during planning with rationale and trade-offs
+All artifacts are Markdown. A coverage percentage stands there only when a coverage tool gave it, together with the command.
 
 ## Cross-Domain References
 
-Development artifacts connect to design and project management:
-
-- **Design** provides component contracts in `02-define.md` that drive implementation plans
-- **Project Management** reads `01-plan.md` for effort estimates and task breakdowns
-- **Accessibility** reads `03-test.md` for coverage of accessibility-related test cases
-- **Coaching** references build artifacts when providing code reviews
+- **Design** provides component contracts in `02-define.md`; name the file when you plan
+- **Operations** reads the files of a project with the same name for its service inventory

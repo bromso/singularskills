@@ -6,33 +6,30 @@ kind: overview
 
 ## Review Artifacts
 
-Unlike phase-based domains, Coaching stores **independent review artifacts** — each coaching skill writes its own file, and reviews can be run anytime on any subject.
+Coaching has no phases. Each skill writes its own report, on any piece of work, at any time.
 
-| Skill | File | What It Contains |
+| Skill | File | What It Looks At |
 |-------|------|-----------------|
-| UX Review | `ux-review.md` | Overall score (1-10), strengths identified, issues by severity (critical/major/minor), specific improvement suggestions with examples, UX heuristic assessment, learning resource references |
-| Code Review | `code-review.md` | Overall score (1-10), SOLID principles assessment, code quality issues (naming, structure, complexity), performance and security notes, specific refactoring suggestions with code examples, recommended reading |
-| Copy Review | `copy-review.md` | Overall score (1-10), readability assessment (sentence length, jargon), tone and messaging alignment, brand voice consistency, specific rewrite suggestions, clarity and persuasion improvements |
-| Accessibility Review | `a11y-review.md` | Overall score (1-10), WCAG compliance assessment, accessibility barriers identified, inclusive design issues, specific fixes with ARIA patterns, assistive technology testing notes |
-| Strategy Review | `strategy-review.md` | Overall score (1-10), positioning assessment, competitive advantage analysis, market alignment, growth opportunity identification, strategic recommendations |
+| UX | `ux-review.md` | Usability, visual hierarchy, readability, cognitive load |
+| Code | `code-review.md` | The project's own rules first, then structure, naming, security, performance, tests |
+| Copy | `copy-review.md` | Clarity, counted sentence length, tone, headlines, claims without proof |
+| Accessibility | `a11y-review.md` | What the code settles for each WCAG principle, and what must be tried by hand |
+| Strategy | `strategy-review.md` | What the plan shows for its offer, market, pricing, risks and sums |
 
-## Artifact Format
+## What a Report Holds
 
-All artifacts are Markdown. Reviews use a consistent structure: score, strengths, issues table, suggestions with examples, and learning resources. Each review is timestamped for tracking improvement over time.
+1. `Reviewed:` with the path, the date and the version
+2. From the second review on: what has been taken up since last time, and what has come back
+3. **Score (1-10)**, with one sentence on what it rests on and what was not read
+4. **Strengths**
+5. **Issues** by severity (critical, important, minor), each with the passage quoted and its place
+6. **Suggestions**, with at most three things to change first
+7. **Learn More**, the principle by name; a link only to a page that was opened
 
-## Key Artifact Types
+The earlier report stays below the new one, word for word, apart from a password or key.
 
-- **Scored reviews** — Each review dimension rated 1-10 with justification
-- **Issue inventories** — Problems categorized by severity (critical, major, minor)
-- **Improvement suggestions** — Actionable recommendations with specific examples (code snippets, design mockups, copy rewrites)
-- **Learning references** — Links to documentation, articles, tools, and courses for skill development
-- **Review history** — Reviews accumulate over time, showing improvement trajectory
+## What a Report Does Not Say
 
-## Cross-Domain References
-
-Coaching reviews draw on and feed back into other domains:
-
-- **Design** artifacts are reviewed by UX and accessibility coaching skills
-- **Development** artifacts are reviewed by code coaching skill
-- **Marketing** and **Branding** artifacts are reviewed by copy and strategy coaching skills
-- Review findings can inform priorities in **Project Management** backlogs
+- That a page is accessible, compliant or ready. A page that was only read as code is reported as not seen.
+- The value of a password or key it finds: it gives the kind and the place.
+- New facts, figures or promises in a suggested rewrite.

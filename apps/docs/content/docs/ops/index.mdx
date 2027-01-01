@@ -4,9 +4,9 @@ description: A six-phase reliability cycle for each service, from what you run t
 kind: overview
 ---
 
-The Operations domain helps a team run its production services: inventory, SLOs with an error budget policy, alerting, runbooks, on-call and a regular reliability review. Each phase writes a numbered file to `.singularskills/ops/<project>/` with the decisions made and the questions still open. Five utilities write a blameless incident review, guide a live incident, audit alerts, calculate an error budget, and review a risky change.
+The Operations domain helps a team run its production services: inventory, SLOs with an error budget policy, alerting, runbooks, on-call and a regular reliability review. Each phase writes a numbered file to `.singularskills/ops/<project>/` with the decisions made and the questions still open. You can start with any phase: a missing earlier file stops nothing. Five utilities write a blameless incident review, guide a live incident, audit alerts, calculate an error budget, and review a risky change.
 
-No skill ever runs a command against a live system or claims to have tested one: they write SLOs, rules, runbooks and reviews for people to apply. Alert rules and runbook commands follow the tooling recorded in the inventory; with a tool unknown, they say **command to fill in** rather than inventing one. Every number is `computed` from your data, `not measured`, or a `target`.
+The skills write SLOs, rules, runbooks and reviews for people to apply, and never claim to have tested one. Only the incident guide may run a command against a live system, and only after a clear yes for that very command. Alert rules and runbook commands follow the tooling recorded in the inventory; with a tool unknown, they say **command to fill in** rather than inventing one. Every number is `computed` from your data, a `target`, an `estimate`, or `not measured`.
 
 ## Operations Phases
 
@@ -51,7 +51,7 @@ No skill ever runs a command against a live system or claims to have tested one:
 
 ## Cross-Domain Integration
 
-- **Development** builds and ships; the change review reads its practice.
+- **Development** builds and ships; the inventory reads its files for the same project.
 - **Security** owns security monitoring and breach response; the incident skills hand over when it may be a breach.
 - **Support** writes customer-facing incident updates (`/support-incident-update`).
 - **Project management** owns project post-mortems.

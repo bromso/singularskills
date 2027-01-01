@@ -374,3 +374,73 @@ describe("after the first test round", () => {
 		);
 	});
 });
+
+describe("the docs of these domains", () => {
+	const docs = "apps/docs/content/docs";
+	const pages = ["branding", "coaching", "development", "ops"].flatMap((d) =>
+		readdirSync(path.join(repoRoot, docs, d))
+			.filter((f) => f.endsWith(".mdx"))
+			.map((f) => `${docs}/${d}/${f}`),
+	);
+	const flat = (file: string): string => read(file).replace(/\s+/g, " ");
+
+	test("no page sends the reader past a check that is gone, or repeats an invented figure", () => {
+		for (const p of pages) {
+			const t = read(p);
+			expect(t, p).not.toMatch(/^Requires /m);
+			expect(t, p).not.toContain("to bypass");
+			expect(t, p).not.toMatch(
+				/68% of visitors|2x faster|\bP0\b|about 60 seconds|\d+% (line|branch)|\d+ pts|archetype|above the fold/i,
+			);
+		}
+	});
+
+	test("nobody is told that design or development reads the brand's files, or asked to move files", () => {
+		for (const p of [...pages, `${docs}/overview/artifacts.mdx`])
+			for (const line of read(p).split("\n"))
+				if (line.includes("04-visual.md"))
+					expect(line, p).not.toMatch(/\*\*(Design|Development)\*\*|by (Design|Development)/);
+		for (const p of [...pages, `${docs}/overview/guides.mdx`])
+			expect(read(p), p).not.toMatch(/should place their assets|Place brand assets/);
+	});
+
+	test("the coaching pages say where a report is, and how it is lost", () => {
+		const t = flat(`${docs}/coaching/storage.mdx`);
+		for (const s of [
+			"in one folder on one computer",
+			"`git clean -fdx`",
+			"when a git worktree is removed",
+			"`/singular-report` leaves it out",
+			"git goes on taking it",
+		])
+			expect(t).toContain(s);
+		expect(flat(`${docs}/overview/storage.mdx`)).toContain("Coaching reports are never in git");
+		expect(flat(`${docs}/overview/report.mdx`)).not.toContain("coaching recommendations");
+	});
+
+	test("the pages promise what the skills now do", () => {
+		expect(flat(`${docs}/development/ship.mdx`)).toContain("Nothing is pushed");
+		expect(flat(`${docs}/development/ship.mdx`)).not.toContain("all tests must pass");
+		expect(flat(`${docs}/development/debug.mdx`)).toContain(
+			"Commits only when you ask for it or say yes",
+		);
+		expect(flat(`${docs}/development/review.mdx`)).toContain("told in the reply, not in the file");
+		expect(flat(`${docs}/development/build.mdx`)).toContain("starts a branch of its own");
+		expect(flat(`${docs}/ops/index.mdx`)).not.toContain("No skill ever runs a command");
+		expect(flat(`${docs}/ops/incident-response.mdx`)).toContain(
+			"only after a clear yes for that very command",
+		);
+		expect(flat(`${docs}/ops/alert-audit.mdx`)).toContain("nothing is deleted");
+		expect(flat(`${docs}/branding/discover.mdx`)).toContain("no name, role or team");
+	});
+
+	test("the stack page names every stack-aware skill", () => {
+		const aware = readdirSync(skillsRoot).filter((n) =>
+			/stack-aware: "?true/.test(body(n).slice(0, 1200)),
+		);
+		const t = read(`${docs}/overview/stack.mdx`);
+		expect(aware).toHaveLength(18);
+		expect(t).toContain("Eighteen skills are **stack-aware**");
+		for (const n of aware) expect(t, n).toContain(`\`${n}\``);
+	});
+});

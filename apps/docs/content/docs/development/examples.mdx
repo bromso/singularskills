@@ -1,124 +1,82 @@
 ---
 title: Examples
-description: End-to-end walkthrough of building a payment integration feature.
+description: A made-up feature from plan to pull request.
 kind: overview
 ---
 
-## Scenario: Building a Payment Integration
+## Scenario: Booking Reminders
 
-You're a full-stack developer adding Stripe payment processing to a SaaS app. The feature covers: subscription billing, usage-based metering, invoice generation, and a customer billing portal. You need to plan, build, and ship it within 2 sprints.
+You work on the booking system of Fernbrook, a made-up e-bike repair service. Customers forget their appointments, and the ticket asks for a reminder by mail the day before.
 
-### Phase 1: Plan
+### Plan
 
 ```
-/development-plan stripe-payment-integration
+/development-plan booking-reminders docs/tickets/214.md
 ```
-
-Creates a detailed implementation plan with task breakdown, file paths, dependencies, and architecture decisions.
 
 **Sample output snippet:**
-> **Architecture decision:** Use Stripe Checkout for initial payment, Stripe Billing for subscriptions, and webhooks for event-driven state sync. Store Stripe customer ID and subscription ID in our database — don't duplicate Stripe as source of truth.
->
-> **Task breakdown (Sprint 1 — 34 pts):**
-> 1. Add Stripe SDK and environment config (2 pts)
-> 2. Create `StripeService` with customer and subscription methods (5 pts)
-> 3. Build checkout session API endpoint (3 pts)
-> 4. Implement webhook handler for payment events (8 pts)
-> 5. Add subscription status to user model and UI (5 pts)
-> 6. Build billing portal redirect endpoint (3 pts)
-> 7. Add usage metering integration (8 pts)
->
-> **Dependencies:** Task 3-7 depend on Task 1-2. Webhook handler (Task 4) is the critical path — test thoroughly.
+> **Goal:** a customer gets one mail at 09:00 the day before the visit.
+> **Task 2: choose who gets a mail.** Files: `src/reminders/select.ts`, `src/reminders/select.test.ts`. Done when a cancelled booking is left out.
+> **Open question:** what should happen with a visit booked the same day? The ticket doesn't say.
 
-### Phase 2: Build
+### Build
 
 ```
-/development-build stripe-payment-integration
+/development-build booking-reminders
 ```
-
-Executes the plan — writes code, makes commits, tracks progress, and documents decisions made during implementation.
 
 **Sample output snippet:**
-> **Build log — Day 3:**
-> - Completed `StripeService` with methods: `createCustomer`, `createCheckoutSession`, `createBillingPortalSession`, `reportUsage`
-> - Webhook handler implemented for events: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`
-> - **Decision:** Used `stripe.webhooks.constructEvent()` for signature verification instead of raw body parsing. More secure, Stripe-recommended approach.
-> - **Deviation from plan:** Added `subscription.trial_will_end` webhook (not in original plan) — needed for trial expiration emails.
-> - Commits: `a1b2c3d`, `e4f5g6h`, `i7j8k9l`
+> **Branch:** `booking-reminders`, started from `main`. **Failing before the first task:** none.
+> **Task 2: completed**, commit `4c1e9ab`. **Departure from the plan:** the time zone is read from the workshop, not the server.
 
-### Phase 3: Test
+### Test
 
 ```
-/development-test stripe-payment-integration
+/development-test booking-reminders
 ```
-
-Runs tests, checks coverage, and documents results.
 
 **Sample output snippet:**
-> **Test results:**
-> - 24 tests written, 24 passing
-> - Coverage: 92% line, 87% branch
-> - **Unit tests (16):** StripeService methods, webhook event handlers, subscription state machine
-> - **Integration tests (6):** Checkout flow end-to-end, webhook signature verification, usage metering reporting
-> - **Edge case tests (2):** Failed payment retry logic, subscription downgrade mid-billing-cycle
->
-> **Bugs found during testing:**
-> - `invoice.payment_failed` handler didn't update user subscription status to `past_due` — fixed
-> - Usage metering reported in wrong timezone (UTC vs. user timezone) — fixed, added timezone normalization
+> **Added:** 6 tests, among them a visit on the day the clocks change.
+> **Coverage:** `not measured`, the project has no coverage tool.
+> **Remaining gaps:** what happens when the mail service is down.
 
-### Utility: Debug
+### Debug
 
 ```
-/development-debug stripe-payment-integration
+/development-debug why do some customers get two reminders?
 ```
-
-During development, a webhook intermittently fails in staging. The debug skill helps diagnose.
 
 **Sample output snippet:**
-> **Diagnosis:** Webhook endpoint returns 400 on `customer.subscription.updated` events when the subscription has no `default_payment_method`. The code assumes this field is always present, but Stripe doesn't set it during trial periods.
-> **Fix:** Add null check for `default_payment_method` — fall back to `customer.invoice_settings.default_payment_method`.
-> **Verification:** Tested with Stripe CLI: `stripe trigger customer.subscription.updated` — now returns 200.
+> **Cause:** the job runs on both servers, and nothing marks a reminder as sent (`src/reminders/job.ts:31`).
+> **Proposed fix:** mark the booking before the mail goes out. Nothing has been changed. Shall I make the fix?
 
-### Utility: Review
+### Review
 
 ```
-/development-review stripe-payment-integration
+/development-review booking-reminders
 ```
-
-Code review before merging.
 
 **Sample output snippet:**
-> **Review findings:**
-> - **Quality:** Clean separation of concerns. StripeService encapsulates all Stripe API calls.
-> - **Security:** Webhook signature verification is correct. API keys loaded from environment variables, not hardcoded.
-> - **Issue:** Raw Stripe error messages exposed to frontend in 2 places — wrap in generic error before returning to client.
-> - **Suggestion:** Add request idempotency keys to checkout session creation to prevent duplicate charges on retry.
+> **Verdict: request changes.** Reviewed: commit `9d02f7c` against `origin/main`, and one new file git doesn't know yet. Tests run with `bun test`: 48 passed.
+> **Critical:** `src/reminders/select.ts:17`. A booking without an address stops the whole run.
 
-### Utility: Ship
+### Ship
 
 ```
-/development-ship stripe-payment-integration
+/development-ship booking-reminders
 ```
-
-Prepare for deployment.
 
 **Sample output snippet:**
-> **Ship checklist:**
-> - [x] All tests passing (24/24)
-> - [x] Environment variables set in production (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`)
-> - [x] Stripe webhook endpoint registered in Stripe Dashboard (production)
-> - [x] Database migration for `stripe_customer_id` and `stripe_subscription_id` columns
-> - [x] Feature flag: `ENABLE_BILLING=true` (can disable without deploy)
-> - [x] Monitoring: alerts on webhook failure rate > 5%
-> - [ ] Rollback plan: Disable feature flag, no data migration rollback needed
+> Merge locally, open a pull request, keep the branch, or discard it?
+
+You choose the pull request. The skill asks about an unfinished file that isn't part of the feature, leaves it alone, runs the tests and opens the pull request.
 
 ## What You End Up With
 
 ```
-.singularskills/development/stripe-payment-integration/
-  01-plan.md         ← Architecture decisions, task breakdown, dependencies
-  02-build.md        ← Build log, commits, decisions, deviations
-  03-test.md         ← Test results, coverage, bugs found and fixed
+.singularskills/development/booking-reminders/
+  01-plan.md
+  02-build.md
+  03-test.md
+  04-review.md
 ```
-
-A fully documented feature development — from architecture decisions to ship checklist — with a clear audit trail of what was built, why, and how it was tested.

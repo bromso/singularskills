@@ -1,6 +1,6 @@
 # The run log and the artifact format
 
-What the skills write under `.singularskills/` in a project, for the conductor (`workflow`), `singular-status`, `singular-report` and any person reading the folder. Commit `.singularskills/` with the project; whether to commit the private folders (see **Private folders** below) is the team's choice.
+What the skills write under `.singularskills/` in a project, for the conductor (`workflow`), `singular-status`, `singular-report` and any person reading the folder. Commit `.singularskills/` with the project, except what a `.gitignore` inside it leaves out, such as coaching reports; whether to commit the private folders (see **Private folders** below) is the team's choice.
 
 ## The run log
 

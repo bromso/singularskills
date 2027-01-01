@@ -6,25 +6,30 @@ kind: overview
 
 ## Directory Structure
 
-All Coaching artifacts are stored in your project's `.singularskills/coaching/` directory, organized by subject:
+All Coaching reports are stored in your project's `.singularskills/coaching/` directory, one folder per thing reviewed:
 
 ```
 .singularskills/coaching/<subject>/
-  ux-review.md           ← UX design review and feedback
-  code-review.md         ← Code quality review and feedback
-  copy-review.md         ← Copy and content review
-  a11y-review.md         ← Accessibility review
-  strategy-review.md     ← Strategy and positioning review
+  ux-review.md
+  code-review.md
+  copy-review.md
+  a11y-review.md
+  strategy-review.md
+  .gitignore             ← keeps the folder out of git
 ```
 
-## File Naming Convention
+`<subject>` is the name of the file, folder or page, without its ending. When another file with the same name already has a report, the parent folder goes first, as in `auth-index`.
 
-Coaching uses descriptive filenames based on the review skill rather than numbered prefixes. Each coaching skill writes to its own dedicated file. Unlike phase-based domains, there is no sequential ordering — reviews can be run independently in any order.
+## Where a Report Is
 
-## Accessing Artifacts
+A report says what somebody did well and badly, so it is kept for that person:
 
-To find Coaching artifacts from other domains:
+- Git ignores the folder, and `/singular-report` leaves it out.
+- It therefore exists only in one folder on one computer. It is lost when that folder is deleted, when a git worktree is removed, and when someone runs `git clean -fdx`.
+- To keep or share a report, copy it, or name a file of your own when you ask for the review: "write it to docs/feedback.md".
 
-1. List available subjects: check directories under `.singularskills/coaching/`
-2. Read a specific review: `.singularskills/coaching/<subject>/code-review.md`
-3. Reviews accumulate over time — each new review is appended with a timestamp, creating a history that shows improvement trajectory
+**Older reports.** A report that was committed before stays in git: git goes on taking it, and the skill says so. To stop that, run `git rm --cached` on it. The file stays on your computer, but disappears for others when they pull the change, and git's history still holds it.
+
+## Reviewing Again
+
+Each skill writes to its own file. A new review of the same file goes on top, and the earlier one stays below, word for word.

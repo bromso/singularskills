@@ -1,26 +1,28 @@
 ---
 title: Branding Domain Overview
-description: A five-phase brand creation process with compliance auditing using Kapferer's Brand Prism.
+description: Five phases from what is known about a brand to its guidelines, and an audit.
 kind: overview
 ---
 
-The Branding plugin takes a brand through its lifecycle in five phases: discover, strategy, verbal, visual and guidelines. Each phase writes a numbered file to `.singularskills/branding/<brand>/`, and logos, fonts and imagery sit beside them in `assets/`. The audit skill scores any content against the finished guidelines with Kapferer's Brand Identity Prism.
+The Branding plugin takes a brand through its lifecycle in five phases: discover, strategy, verbal, visual and guidelines. Each phase writes a numbered file to `.singularskills/branding/<brand>/`. You can start with any of them: a missing earlier file stops nothing. The audit skill measures a page or a text against the agreed rules with Kapferer's Brand Identity Prism.
+
+The files keep apart what was found, what is decided and what is only proposed, and people who were interviewed stay unnamed unless you say that they agreed.
 
 ## Brand Creation Phases
 
 | Phase | Command | Purpose |
 |-------|---------|---------|
-| Discover | `/branding-discover` | Research market, audience, and competitive landscape |
-| Strategy | `/branding-strategy` | Define positioning, values, personality, and differentiation |
-| Verbal | `/branding-verbal` | Develop voice, tone, messaging pillars, and tagline |
-| Visual | `/branding-visual` | Define logo usage, color palette, typography, and imagery |
-| Guidelines | `/branding-guidelines` | Package everything into a complete brand manual |
+| Discover | `/branding-discover` | Gather what is known: business, audience, competitors, the brand today |
+| Strategy | `/branding-strategy` | Positioning, values, personality and what sets the brand apart |
+| Verbal | `/branding-verbal` | Voice, tone, messages and taglines; also one of them alone |
+| Visual | `/branding-visual` | Logo usage, colors, typography and imagery |
+| Guidelines | `/branding-guidelines` | Put the agreed rules in one document |
 
 ## Utility Skills
 
 | Skill | Command | Purpose |
 |-------|---------|---------|
-| Audit | `/branding-audit` | Score content compliance against brand guidelines |
+| Audit | `/branding-audit` | Measure a page or text against the agreed rules |
 
 ## Artifact Flow
 
@@ -28,22 +30,21 @@ Each phase reads from previous phases and writes to `.singularskills/branding/<b
 
 ```
 .singularskills/branding/acme/
-  01-discover.md      ← Market research and audience insights
+  01-discover.md      ← What is known, with sources
   02-strategy.md      ← Positioning, values, personality
   03-verbal.md        ← Voice, tone, messaging
   04-visual.md        ← Colors, typography, logo, imagery
-  05-guidelines.md    ← Complete brand manual
-  assets/             ← Logo files, fonts, imagery
-  audit-reports/      ← Compliance audit outputs
+  05-guidelines.md    ← The agreed rules
+  audit-reports/      ← Audits
 ```
 
 ## Brand Assets
 
-Brand assets (logos, fonts, imagery) are stored in the repository at `.singularskills/branding/<brand>/assets/`, versioned alongside the guidelines.
+Logos, fonts and pictures stay where you keep them, and the files give their paths. A font or picture is committed only if you say that its licence allows it.
 
 ## Cross-Domain Integration
 
-The brand guidelines serve as a reference for other domains. The `/branding-audit` skill can score any content — including marketing output from the Marketing plugin — against the established brand guidelines using Kapferer's Brand Identity Prism.
+Support reads the verbal identity for the voice of its replies. Marketing uses the brand's files when you name them, and coaching reads them when it reviews copy for the same brand.
 
 ## Skills in this domain
 

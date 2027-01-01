@@ -1,13 +1,13 @@
 ---
 title: Test
-description: Write tests for existing code or validate test coverage.
+description: Find what is untested and write the tests.
 command: "/development-test <feature>"
 kind: overview
 ---
 
 ## Purpose
 
-The Test skill analyzes existing code, identifies untested paths, writes tests for edge cases and critical functionality, and reports coverage gaps.
+The Test skill finds the paths no test covers, writes tests for the most important ones first, and says what is still untested.
 
 ## Usage
 
@@ -20,11 +20,13 @@ The Test skill analyzes existing code, identifies untested paths, writes tests f
 
 <Steps>
 <Step>Reads source code and identifies all public interfaces</Step>
-<Step>Assesses current test coverage</Step>
+<Step>Reads the tests there are; a percentage is given only when a coverage tool measured it</Step>
 <Step>Writes tests for untested paths — critical paths first, then edge cases</Step>
 <Step>Runs the full test suite</Step>
-<Step>Reports coverage gaps and test health</Step>
+<Step>Reports the gaps that remain, and flaky or slow tests</Step>
 </Steps>
+
+A test that reveals a bug is never bent to fit the code. It is marked as an expected failure and listed among the gaps. Test data is made up, never a real customer's.
 
 ## Output
 

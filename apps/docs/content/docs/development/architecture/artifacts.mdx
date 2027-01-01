@@ -29,7 +29,7 @@ empathize → define → ideate → prototype → test
  brief    contract   options    notes     report
 ```
 
-Quality gates enforce this ordering. You can run phases out of order with `--skip-checks`, but the output quality may suffer without prior context.
+In some domains a gate enforces this order, and `--skip-checks` goes past it. In the others, a phase works from what you give it when an earlier file is missing.
 
 ## Artifact Format
 

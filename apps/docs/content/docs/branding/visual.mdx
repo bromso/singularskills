@@ -7,7 +7,7 @@ kind: phase
 
 ## Purpose
 
-The Visual Identity phase creates the visual system that expresses the brand — logo usage rules, color palette, typography, and imagery style.
+The Visual Identity phase records how the brand looks, and proposes what is missing: logo usage, colors, typography and imagery.
 
 ## Usage
 
@@ -18,29 +18,22 @@ The Visual Identity phase creates the visual system that expresses the brand —
 
 ## Prerequisites
 
-Requires `.singularskills/branding/<brand>/02-strategy.md` and `03-verbal.md` from the Strategy and Verbal phases. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `02-strategy.md` and `03-verbal.md` when they exist. Without them, it works from what you give it, asks only for what would change the result (the logo, colors and typefaces in use, and where they are used), and lists what is missing.
 
 ## What It Does
 
 <Steps>
-<Step>Reviews existing brand assets in `.singularskills/branding/<brand>/assets/` (if provided)</Step>
-<Step>Defines logo usage rules (minimum size, clear space, variations, prohibited uses)</Step>
-<Step>Specifies color palette with hex/RGB values and accessibility contrast ratios</Step>
-<Step>Establishes typography system (typefaces, weights, type scale)</Step>
-<Step>Defines imagery and photography style guidelines</Step>
+<Step>Reads the logos, fonts, pictures and style sheets you have</Step>
+<Step>Writes the rules for the logo (smallest size, clear space, versions, what not to do)</Step>
+<Step>Lists the colors with computed contrast ratios, or `not computed`; a color read from a picture is marked until you confirm it</Step>
+<Step>Describes the typography (typefaces, weights, scale)</Step>
+<Step>Describes the style of pictures and icons</Step>
 <Step>Writes the visual identity to `.singularskills/branding/<brand>/04-visual.md`</Step>
 </Steps>
 
-## Brand Assets
+## Your Files
 
-Users should place their assets in the repository:
-
-```
-.singularskills/branding/<brand>/assets/
-├── logo/       ← Logo variants (primary, icon, monochrome)
-├── fonts/      ← Font files or references
-└── imagery/    ← Sample imagery, patterns, icons
-```
+Logos, fonts, pictures and style sheets are read where they are. What exists is recorded as it is; only what is missing is proposed.
 
 ## Output
 
@@ -55,4 +48,4 @@ Creates `.singularskills/branding/<brand>/04-visual.md` containing:
 
 ## Next Phase
 
-<NextPhase href="/docs/branding/guidelines" title="Guidelines">After Visual, proceed to Guidelines to compile the complete brand manual.</NextPhase>
+<NextPhase href="/docs/branding/guidelines" title="Guidelines">After Visual, proceed to Guidelines to put the agreed rules in one document.</NextPhase>

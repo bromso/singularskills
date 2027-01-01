@@ -1,13 +1,13 @@
 ---
 title: Accessibility Coaching
-description: Accessibility specialist mentorship — feedback on inclusive design and WCAG compliance.
+description: "Feedback on accessibility: what the code settles, and what must be tried by hand."
 command: "/coaching-a11y <target>"
 kind: overview
 ---
 
 ## Purpose
 
-Get feedback from an accessibility specialist's perspective. The A11y coaching skill evaluates your work for inclusive design, WCAG compliance, and assistive technology compatibility.
+Get feedback from an accessibility specialist's perspective. The skill says first whether it saw the page in use or only read its code, and never calls a page accessible or compliant.
 
 ## Usage
 
@@ -26,15 +26,17 @@ Get feedback from an accessibility specialist's perspective. The A11y coaching s
 | **Robust** | Valid markup, ARIA usage, name/role/value, status messages |
 
 Plus:
-- **Inclusive design** — works for visual, auditory, motor, and cognitive disabilities
-- **Assistive tech** — compatible with screen readers, switch devices, voice control
+- **Inclusive design** — what stands in the way of people with visual, auditory, motor or cognitive disabilities
+- **Assistive tech** — what the code settles for screen readers, switch devices and voice control; the rest is listed for you to try
 
 ## Cross-Domain
 
-The skill carries the accessibility domain's WCAG criteria in its own `references/` folder and uses them for a comprehensive evaluation.
+The skill carries the accessibility domain's WCAG criteria in its own `references/` folder, and reads earlier audits of the same product. For a full audit, use the [accessibility workflow](/docs/accessibility).
 
 ## Output
 
 <Output>
 Creates `.singularskills/coaching/<target>/a11y-review.md` with score, strengths, issues, suggestions, and WCAG references.
 </Output>
+
+The report is yours: git ignores the folder, and [it exists in one place](/docs/coaching/storage#where-a-report-is).

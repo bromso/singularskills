@@ -7,7 +7,7 @@ kind: utility
 
 ## Purpose
 
-The Incident Response skill sets the severity and roles and walks the first actions: recent changes first, stabilise before diagnosing.
+The Incident Response skill tells you what to do now, before it asks anything. Severity, roles and a timeline come after the first actions.
 
 ## Usage
 
@@ -18,16 +18,20 @@ The Incident Response skill sets the severity and roles and walks the first acti
 
 ## Prerequisites
 
-What is happening; the runbooks and on-call setup when they exist.
+What is happening, in your own words. The skill reads the runbooks and on-call setup when they exist.
 
 ## What It Does
 
 <Steps>
-<Step>Declares and sets the severity</Step>
-<Step>Assigns commander, operations and communications</Step>
-<Step>Checks recent changes, follows the runbook, stabilises</Step>
-<Step>Keeps a timeline and an update cadence</Step>
+<Step>Sends you to `/security-incident-response` first if it looks like a break-in, before anything is rolled back</Step>
+<Step>Looks at what changed in the last hours, and at the runbook; says when nobody has tried it</Step>
+<Step>Gives the steps that stop the harm, with what each does to users and how to undo it, and warns when a deploy changed the database; asks for a copy before data is changed</Step>
+<Step>Sets severity and roles, and keeps a timeline and an update cadence</Step>
 </Steps>
+
+## Live Systems
+
+The skill runs a command against a live system only after a clear yes for that very command. It first says what the command does and how to undo it, and it never says that a step worked before its result has been seen.
 
 ## Output
 

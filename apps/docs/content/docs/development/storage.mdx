@@ -11,9 +11,9 @@ All Development artifacts are stored in your project's `.singularskills/developm
 ```
 .singularskills/development/<feature>/
   01-plan.md             ← Implementation plan and task breakdown
-  02-build.md            ← Build execution log and decisions
-  03-test.md             ← Test coverage and results
-  04-review.md           ← Code review report
+  02-build.md            ← Log of the tasks, their commits and decisions
+  03-test.md             ← Tests added and remaining gaps
+  04-review.md           ← Verdict and issues
 ```
 
 ## File Naming Convention
@@ -26,5 +26,7 @@ To find Development artifacts from other domains:
 
 1. List available features: check directories under `.singularskills/development/`
 2. Read a specific phase artifact: `.singularskills/development/<feature>/01-plan.md`
-3. The implementation plan in `01-plan.md` is the most commonly referenced artifact — it contains task breakdowns, file paths, and architecture decisions
-4. The test report in `03-test.md` contains coverage metrics and bug logs
+
+## More Than One Feature
+
+`<feature>` is the feature or the change, never the repository. A second feature gets a folder of its own. In a workflow, where the folder is the run's, the old plan is first kept as `01-plan-<old feature>.md` and its log as `02-build-<old feature>.md`.

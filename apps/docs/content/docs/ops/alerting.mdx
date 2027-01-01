@@ -18,12 +18,12 @@ The Alerting phase pages only when users are hurting, using multiwindow, multi-b
 
 ## Prerequisites
 
-Requires `.singularskills/ops/<project>/02-slos.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/ops/<project>/02-slos.md` when it exists. Without it, it works from what you give it, asks only for what would change the result (the target, and the monitoring tool), and lists what is missing.
 
 ## What It Does
 
 <Steps>
-<Step>Computes burn-rate alerts for each SLO's own target</Step>
+<Step>Computes burn-rate alerts for each SLO's own target, and replaces one that could never fire or that a single failure would set off</Step>
 <Step>Adds symptom alerts only where no SLO covers a failure</Step>
 <Step>Sets page or ticket for every alert</Step>
 <Step>Writes rules in the recorded monitoring syntax, or plain conditions</Step>

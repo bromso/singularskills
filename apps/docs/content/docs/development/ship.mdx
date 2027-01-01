@@ -1,13 +1,13 @@
 ---
 title: Ship
-description: Finish a development branch — merge, create PR, or clean up.
+description: "Finish a branch: merge it, open a pull request, keep it or discard it."
 command: "/development-ship <feature>"
 kind: utility
 ---
 
 ## Purpose
 
-The Ship skill finishes a development branch. It verifies tests pass, then presents options for how to ship the work.
+The Ship skill finishes a branch in the way you choose. Say it in the request, as in "merge it locally", or pick from the four options.
 
 ## Usage
 
@@ -16,23 +16,29 @@ The Ship skill finishes a development branch. It verifies tests pass, then prese
 /development-ship auth-system
 ```
 
-## What It Does
+## The Four Options
 
-1. Runs the full test suite — all tests must pass
-2. Checks for uncommitted changes
-3. Presents four options:
-
-| Option | Action |
+| Option | What happens |
 |--------|--------|
-| **Merge locally** | Merge into main, delete branch, push |
-| **Push and create PR** | Push branch, create pull request |
-| **Keep as-is** | Leave branch for more work later |
-| **Discard** | Delete branch and all changes (requires confirmation) |
+| **Merge locally** | The branch is merged on your computer and then deleted. Nothing is pushed. You get the command, and the skill pushes only if you then ask for that |
+| **Pull request** | The branch is pushed and a pull request opened with your project's template. The branch is kept |
+| **Keep** | Nothing changes. You get the branch's name and what is uncommitted |
+| **Discard** | You first see what would be lost, with the last commit's hash. Nothing is deleted before you say yes to that list |
 
-4. Executes the chosen option and reports the result
+## Before a Merge or Pull Request
+
+- **Uncommitted files** are named, and you say which belong. Nothing is stashed, and files are committed by name.
+- **The tests** are run. If one fails here but not on the branch you merge into, a local merge waits until you say go on. A pull request can be opened as a draft that says which tests fail.
+- **Files under `.singularskills/`** that git doesn't know are not added without your say. They can hold prices, contract terms or security findings.
+
+## What It Leaves Alone
+
+- Unfinished work that isn't part of the branch
+- The branch's copy on the remote and its pull request, unless you say so for it
+- Worktrees: before one is removed, you see what git would delete with it, such as ignored reports and settings files
 
 ## Output
 
 <Output>
-No artifact — executes the shipping action and reports the result (PR URL, merge commit, etc.).
+No file. The reply gives the result: the merge commit, the pull request's address, or what was kept or discarded.
 </Output>
