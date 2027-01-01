@@ -4,7 +4,7 @@ description: A five-phase RACE Framework marketing process with 37 skills for gr
 kind: overview
 ---
 
-The Marketing plugin follows the RACE framework (reach, act, convert, engage) with a strategy phase in front. Strategy settles audience and positioning before any campaign work starts. Each phase writes a numbered file to `.singularskills/marketing/<topic>/`. Four utility skills handle tracking, copy editing, campaign ideas and revenue operations.
+The Marketing plugin follows the RACE framework (reach, act, convert, engage) with a strategy phase in front. Strategy settles audience and positioning, and the later phases read it when it exists. Each phase writes a numbered file to `.singularskills/marketing/<project>/`. Four utility skills handle tracking, copy editing, campaign ideas and revenue operations.
 
 ## The Five Phases
 
@@ -32,10 +32,10 @@ The methodology follows the digital marketing lifecycle developed by Smart Insig
 
 ## Artifact Flow
 
-Each phase reads from previous phases and writes to `.singularskills/marketing/<topic>/`:
+Each phase reads from previous phases and writes to `.singularskills/marketing/<project>/`:
 
 ```
-.singularskills/marketing/product-launch/
+.singularskills/marketing/acme/
   00-strategy.md      ← Strategy phase output
   01-reach.md         ← Reach phase output
   02-act.md           ← Act phase output
@@ -45,20 +45,36 @@ Each phase reads from previous phases and writes to `.singularskills/marketing/<
 
 ## Utility Skills
 
-Four utility skills work across all phases without prerequisites:
+Four utility skills work across all phases:
 
 - `/marketing-analytics-tracking` — Set up measurement and attribution
 - `/marketing-copy-editing` — Edit and refine existing marketing copy
 - `/marketing-marketing-ideas` — Generate creative campaign ideas
 - `/marketing-revops` — Revenue operations and pipeline design
 
-## Quality Gates
+## Order
 
-The skills enforce phase ordering:
+You can start anywhere. A landing page, a set of ads or a single email needs no earlier file: the skill works from what you give it and says what it took for granted and what is missing.
 
-- **Gates**: each later phase's skill runs its `scripts/gate.sh` first and stops if a required earlier artifact (such as the Strategy artifact) is missing
-- You can bypass with `--skip-checks` when needed (logged as a `skipped` event in `.singularskills/log.jsonl`)
-- Utility skills have no prerequisites
+When earlier files exist, they are read:
+
+| Phase | Reads when it exists |
+|-------|----------------------|
+| Strategy | What the other strategy skills have written in `00-strategy.md` |
+| Reach | `00-strategy.md` |
+| Act | `00-strategy.md`, and `01-reach.md` for content context |
+| Convert | `00-strategy.md`, and `02-act.md` for the copy |
+| Engage | `00-strategy.md`, and `03-convert.md` for the signup flow |
+
+A second landing page, form, popup, ad campaign, launch or email sequence gets a part of its own, and the first is kept.
+
+## What the skills do not make up
+
+- **Figures.** Search volumes, costs per click, conversion rates and expected lift come from you or from a source that is named. Otherwise the plan says `not known` and what would show it. A budget, price or target that is suggested is marked `proposal`.
+- **Proof.** Numbers, ratings, customer names, deadlines and claims about competitors need a source before they stand in text to publish. What has none is left out, and the reply says so, with the quickest way to get it.
+- **Quotes.** Only words that someone said stand in quotation marks, and a customer's words or name need your word that they may be published. A summary of what customers say holds at most five quotes, or whole sentences, as many as you need, when you ask for their own words. Names and contact details are replaced; read the quotes before you share the file.
+
+These are instructions to the agent, not a lock. Read a text before you publish it.
 
 ## Skills in this domain
 

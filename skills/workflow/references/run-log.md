@@ -99,13 +99,13 @@ An artifact written by one skill ends with:
 When several skills share a phase's artifact:
 
 - The frontmatter appears once, written by whichever member creates the file: `skill` is the phase's title, `started` the first write, `finished` updated by each member, and `gate` the worst value among the sections (`skipped` over `passed`). In a phase with no gate, the frontmatter and every italic line say `gate: none`.
-- Each member writes only its own `## <Skill title>` section, replacing that section on a re-run and leaving the others alone.
+- Each member writes only its own `## <Skill title>` section (the title is the `#` heading of its `SKILL.md`, or the name that the member's own **Write the artifact** step gives the section, where a part in brackets stands for any text), replacing that section on a re-run unless the member's own text says to keep what is there and leaving the others alone.
 - Each section opens with one italic line and closes with its own decisions and open questions:
 
 ```markdown
 ## Copywriting
 
-*marketing-copywriting · 2026-10-26T09:20Z · gate: passed*
+*marketing-copywriting · 2026-10-26T09:20Z · gate: none*
 
 …
 
