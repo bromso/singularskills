@@ -1,6 +1,6 @@
 ---
 name: support-incident-update
-description: Draft customer-facing updates for an outage or degradation — the first notice, updates at a stated cadence, the resolution notice and a follow-up — for a status page, email and in-app banner. Use when the product is down or degraded and the user must tell customers what is happening. Not for security incidents; see /security-incident-communication.
+description: Draft customer-facing updates for an outage or degradation — the first notice, updates at a stated cadence, the resolution notice and a follow-up — for a status page, email and in-app banner. Use when the product is down or degraded and the user must tell customers what is happening. Not for security incidents; see /security-incident-response.
 metadata:
   argument-hint: "<what is happening> [project]"
 ---
@@ -31,7 +31,7 @@ Append this line to `.singularskills/log.jsonl` before you write the files (crea
 
 **Never wait for an answer or a project name before the first notice:** write it from what the user has said, in the same reply as your questions. When `incidents/` already holds files for this incident, read them and update those: keep every notice already posted, change the facts, and draft the notice that is due now instead of the first.
 
-1. **Check it is not a security incident.** If what is happening involves unauthorised access, exposed data or a breach, stop and point the user to `/security-incident-communication`.
+1. **Check it is not a security incident.** If what is happening involves unauthorised access, exposed data or a breach, stop and follow `/security-incident-response` first; for the wording of a notice, `/security-incident-communication`.
 
 2. **Gather the facts** from what the user has said: what customers see, which customers and regions are affected, when it started, what is known about the cause, whether there is a workaround, and who approves customer messages. Ask for the rest once, together, in the reply that holds the first notice. Write `<unknown>` under **Facts** for anything not answered, and never guess a cause or a time to fix. In a notice, an unknown that affects what customers should do or expect (who is affected, whether anything was lost, the cause, when it is fixed) is said plainly as not known yet when the user has said that the team does not know it; any other is left out and asked about under **For you**, whether anything was lost first.
 

@@ -21,7 +21,7 @@ Someone is in the systems, data has leaked, files are being encrypted, or the us
 1. **Talk outside the affected systems,** by phone for example: the attacker may be reading mail and chat.
 2. **Isolate, do not switch off.** Disconnect affected machines from the network, the most critical first. Powering off destroys evidence in memory; it is the last resort, for a machine that cannot be disconnected.
 3. **Save what disappears first:** memory and short-lived logs, then system images or cloud snapshots. Delete, clean and reinstall nothing yet.
-4. **Close the ways in:** end the sessions, and disable the accounts, keys and remote access involved.
+4. **Close the ways in,** first of all when an account is taken: end the sessions, and disable the accounts, keys and remote access involved.
    - If an account cannot be disabled (the only administrator, a mailbox, a cloud service), change its password now from a clean device, then end all its sessions. Screenshot, then remove, what the attacker may have added: other administrators, multi-factor devices, recovery addresses, connected apps, access keys and forwarding rules.
    - On a compromised internal network, leave the reset of everyone's passwords until the systems are clean, or the attacker takes the new ones too.
 5. **Protect the backups:** disconnect them, and check them for malware before restoring.
@@ -30,31 +30,33 @@ Someone is in the systems, data has leaked, files are being encrypted, or the us
 
 Then ask once, all together: what was seen and when, which systems and what data, what has been done so far, and who leads. Adapt the next actions to the answers; step 3 of Process has the playbooks by type of attack, and section 6 of `references/incident-response-template.md` the evidence checklist.
 
-**Keep a timeline.** First write `.singularskills/security/<project>/incidents/.gitignore` holding the single line `*`, unless it exists. Then keep `.singularskills/security/<project>/incidents/<date>-<slug>.md`: a row per event with the time and its UTC offset, what was seen or done, and by which role. `<project>` is the one the user names, else the only folder in `.singularskills/security/`, else the affected system; never stop to ask for it. `<slug>` is two to four words, never a person's name. Facts only: no causes, no blame, no passwords or keys. If the attacker may be able to read this computer or folder, say so and suggest paper or a clean device instead.
+**Keep a timeline.** First write `.singularskills/security/<project>/incidents/.gitignore` holding the single line `*`, unless it exists. Then keep `.singularskills/security/<project>/incidents/<date>-<slug>.md`: a row per event with the time and its UTC offset, what was seen or done, and by which role. `<project>` is the one the user names, else the only folder in `.singularskills/security/`, else the product or company; never stop to ask for it. `<slug>` is two to four words, never a person's name. Facts only: no causes, no blame, no passwords or keys. If the attacker may be able to read this computer or folder, say so and suggest paper or a clean device instead.
 
 **Run no containment command yourself without a clear yes for that command.** Say what it does and what it may destroy, then wait.
 
-When the incident is over, point to `/security-lessons-learned` for the review; it reads this timeline, and needs `00-govern.md` or `--skip-checks`. Counsel is asked before causes are written there. Point to this skill again for a plan if there was none.
+When the incident is over, point to `/security-lessons-learned` for the review; it reads this timeline. Counsel is asked before causes are written there. Point to this skill again for a plan if there was none.
 
 Items 1 to 5 and reporting to the authorities follow CISA's ransomware response checklist (read 2026-12-28). Hearing counsel and the insurer first is this pack's own advice.
 
 ## Prerequisites
 
-**Part of a workflow.** This skill is phase 4 (Respond) of the NIST CSF workflow (`security`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `security` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own, behind its gate.
+**Part of a workflow.** This skill is phase 4 (Respond) of the NIST CSF workflow (`security`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `security` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
-Run this skill's gate before writing: `sh <this skill's folder>/scripts/gate.sh <project> <project root>`, where `<project root>` is the folder that contains `.singularskills/` (use `.` when you are already there). If it exits non-zero, stop and tell the user what it printed, unless `--skip-checks` was given (see Arguments). On a refusal, before you stop, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"security-incident-response","workflow":"security","phase":4,"project":"<project>","event":"refused","artifact":"04-respond.md","note":"<what the gate printed>"}`. Once the gate has passed, or under `--skip-checks` once you have appended the `skipped` line, append this line before you start work: `{"ts":"<ISO timestamp>","skill":"security-incident-response","workflow":"security","phase":4,"project":"<project>","event":"started","artifact":"04-respond.md","note":""}`.
+Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"security-incident-response","workflow":"security","phase":4,"project":"<project>","event":"started","artifact":"04-respond.md","note":""}`.
 
-Read `.singularskills/security/<project>/00-govern.md`. If this file does not exist, tell the user:
+Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
-> Phase 0 (Govern) has not been completed for "<project>". Run a Govern skill first (e.g., `/security-security-policy <project>`), or use `--skip-checks` to bypass.
+**When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: who is on call, and how they reach each other when mail is down. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
+
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the product or company to protect, never an attacker, a supplier or a tool; a part of it, such as a login flow or one service, is not a project of its own. When the first word typed is not its name, use the only folder in `.singularskills/security/`, unless the request names another product or company. With none, name it after the product or company that the request or the files are about, and say so. With several, ask when neither the request nor this conversation tells.
 
 ## Process
 
 1. **Read context files:**
    - Read `references/incident-response-template.md` for methodology reference and output structure
-   - Read `.singularskills/security/<project>/00-govern.md` for organizational context and risk appetite
+   - Read `.singularskills/security/<project>/00-govern.md`, when it exists, for organizational context and risk appetite
 
 2. **Define severity classification (P1–P4):**
    - **P1 — Critical:** confirmed data breach, ransomware spreading, active attacker with privileged access, complete service outage affecting all customers
@@ -99,6 +101,8 @@ Read `.singularskills/security/<project>/00-govern.md`. If this file does not ex
 
 8. **Write the artifact** — append to `.singularskills/security/<project>/04-respond.md` under a `## Incident Response` section. Create the file with a `# Respond — <project>` heading if it does not exist; if a `## Incident Response` section already exists, replace only that section. The section contains:
 
+   - When the section exists, read it first and keep what this request does not change.
+
    ### Incident Response Plan
 
    Include sections:
@@ -119,7 +123,7 @@ The incident response plan appended to `.singularskills/security/<project>/04-re
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"security-incident-response","workflow":"security","phase":4,"project":"<project>","event":"finished","artifact":"04-respond.md","note":""}`.
 
-This artifact is shared by every skill of phase 4 (Respond). The frontmatter is written once, by whoever creates the file: if you create it, open it with the block below (`skill` is the phase title, `started` the time of that first write; `gate` is `passed` when the gate ran clean and `skipped` under `--skip-checks`); if it already exists, leave the block alone except to update `finished` and to set `gate` to the worst value among the sections (`skipped` over `passed`).
+This artifact is shared by every skill of phase 4 (Respond). The frontmatter is written once, by whoever creates the file: if you create it, open it with the block below (`skill` is the phase title, `started` the time of that first write; `gate` is `none`, as this phase has no gate); if it already exists, leave the block alone except to update `finished`.
 
 ```yaml
 ---
@@ -130,11 +134,11 @@ project: <project>
 started: <ISO timestamp>
 finished: <ISO timestamp>
 agent: <the agent you run in, or "unknown">
-gate: <passed|skipped>
+gate: none
 ---
 ```
 
-Open your `## Incident Response` section with one italic line, `*<skill name> · <ISO timestamp> · gate: <passed|skipped>*` (your skill name is `security-incident-response`).
+Open your `## Incident Response` section with one italic line, `*<skill name> · <ISO timestamp> · gate: none*` (your skill name is `security-incident-response`).
 
 End your section with `### Decisions` and `### Open questions` (one level under your `## Incident Response` heading, so the section stays one block), in this shape:
 

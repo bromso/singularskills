@@ -14,6 +14,8 @@ Define security roles, responsibilities, and RACI matrix for "$ARGUMENTS". Estab
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"security-security-roles","workflow":"security","phase":0,"project":"<project>","event":"skipped","artifact":"00-govern.md","note":"reason not logged"}`.
 
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the product or company to protect, never an attacker, a supplier or a tool; a part of it, such as a login flow or one service, is not a project of its own. When the first word typed is not its name, use the only folder in `.singularskills/security/`, unless the request names another product or company. With none, name it after the product or company that the request or the files are about, and say so. With several, ask when neither the request nor this conversation tells.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 0 (Govern) of the NIST CSF workflow (`security`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `security` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole NIST CSF workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.
@@ -72,6 +74,8 @@ None — this is a Phase 0 Govern skill.
    - Define security champion program structure (ratio to dev teams, responsibilities, incentives)
 
 6. **Write the artifact** — append to `.singularskills/security/<project>/00-govern.md` under a `## Security Roles` section. Create the file with a `# Govern — <project>` heading if it does not exist; if a `## Security Roles` section already exists, replace only that section. The section contains:
+
+   - When the section exists, read it first and keep what this request does not change.
 
    ### Security Roles & Responsibilities
 

@@ -15,19 +15,19 @@ phases:
   - phase: 1
     title: Identify
     artifact: 01-identify.md
-    requires: [00-govern.md]
+    requires: []
     skills:
+      - security-data-classification
       - security-asset-inventory
       - security-attack-surface
-      - security-compliance-gap
-      - security-data-classification
-      - security-risk-assessment
       - security-threat-model
       - security-vulnerability-assessment
+      - security-compliance-gap
+      - security-risk-assessment
   - phase: 2
     title: Protect
     artifact: 02-protect.md
-    requires: [00-govern.md]
+    requires: []
     skills:
       - security-access-control
       - security-api-security
@@ -40,7 +40,7 @@ phases:
   - phase: 3
     title: Detect
     artifact: 03-detect.md
-    requires: [00-govern.md]
+    requires: []
     skills:
       - security-anomaly-detection
       - security-logging-architecture
@@ -50,19 +50,19 @@ phases:
   - phase: 4
     title: Respond
     artifact: 04-respond.md
-    requires: [00-govern.md]
+    requires: []
     skills:
+      - security-incident-response
       - security-containment-strategy
       - security-forensic-readiness
       - security-incident-communication
-      - security-incident-response
       - security-lessons-learned
   - phase: 5
     title: Recover
     artifact: 05-recover.md
-    requires: [00-govern.md]
+    requires: []
     skills:
-      - security-backup-validation
       - security-business-continuity
       - security-recovery-plan
+      - security-backup-validation
       - security-resilience-improvement

@@ -92,12 +92,5 @@
 		"02": ["01-discover.md"],
 		"03": ["01-discover.md", "02-define.md"],
 		"04": ["01-discover.md", "02-define.md", "03-design.md"]
-	},
-	"security": {
-		"01": ["00-govern.md"],
-		"02": ["00-govern.md"],
-		"03": ["00-govern.md"],
-		"04": ["00-govern.md"],
-		"05": ["00-govern.md"]
 	}
 }
