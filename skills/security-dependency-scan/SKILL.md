@@ -35,6 +35,12 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**What was read.** Name the commit or the export's date, what was read and what was not. Each finding has a file and line, or the row of the export it stands in. Where nothing was found, write `nothing found in what was read`, never pass, safe or compliant. Change nothing, install nothing and send no code or package list to a service without a yes. Run nothing against a live system unless the user says that they own it or have written permission.
+
+**Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
 ## Process
 
 1. **Enumerate all dependencies:**
@@ -44,10 +50,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Note any vendored or manually included libraries
 
 2. **Check against CVE databases:**
-   - Cross-reference each dependency against NVD (National Vulnerability Database)
-   - Check GitHub Advisory Database for known security advisories
-   - Review language-specific advisory sources (npm audit, pip-audit, cargo-audit, etc.)
-   - Score each vulnerability by CVSS (Critical >= 9.0, High 7.0-8.9, Medium 4.0-6.9, Low < 4.0)
+   - Known flaws come from the audit command or a report, with its date, otherwise `not checked`
+   - Severity and score as the source gives them
 
 3. **Identify license risks:**
    - Catalog the license of each dependency (MIT, Apache 2.0, GPL, LGPL, AGPL, BSL, etc.)
@@ -58,11 +62,11 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 4. **Produce remediation recommendations:**
    - For each vulnerable dependency recommend: **patch** (minor update), **upgrade** (major version), or **replace** (alternative library)
    - Assess breaking change risk for each recommended action
-   - Prioritize by CVSS score and exploitability (known exploits in the wild rank higher)
+   - Known to be exploited comes first, then the source's own severity
    - Identify dependencies that can be removed entirely
 
 5. **Create dependency policy:**
-   - Define auto-merge rules for patch updates (automated via Dependabot, Renovate, etc.)
+   - Automatic merging of patch updates is a proposal
    - Define manual review requirements for major version updates
    - Set maximum age threshold for dependencies without security updates
    - Establish approved license list and blocked license list
@@ -85,7 +89,7 @@ The dependency scan appended to `.singularskills/security/<project>/02-protect.m
 - Total dependencies scanned (direct and transitive)
 - Vulnerabilities found by severity (critical, high, medium, low)
 - License risks identified
-- Top priority remediations and estimated effort
+- Top priority remediations
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"security-dependency-scan","workflow":"security","phase":2,"project":"<project>","event":"finished","artifact":"02-protect.md","note":""}`.
 

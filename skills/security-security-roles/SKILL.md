@@ -1,6 +1,6 @@
 ---
 name: security-security-roles
-description: Define who owns security work — roles such as CISO, engineers, champions and responders, a RACI matrix, staffing gaps and a proposed team structure. Use when the user asks who should be responsible for security, is building a security team, or has security tasks nobody clearly owns. Not for user permissions inside systems; see /security-access-control.
+description: Define who owns security work — roles such as CISO, engineers, champions and responders, a RACI matrix, staffing gaps and a proposed structure. Use when the user asks who should be responsible for security, is building a security team, or has security tasks nobody clearly owns. Not for user permissions inside systems; see /security-access-control.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: security
@@ -27,6 +27,8 @@ Define security roles, responsibilities, and RACI matrix for "$ARGUMENTS". Estab
 Before you start work, append this line to `.singularskills/log.jsonl` (create the folder and file if missing): `{"ts":"<ISO timestamp>","skill":"security-security-roles","workflow":"security","phase":0,"project":"<project>","event":"started","artifact":"00-govern.md","note":""}`.
 
 None — this is a Phase 0 Govern skill.
+
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
 
 ## Process
 
@@ -71,8 +73,7 @@ None — this is a Phase 0 Govern skill.
 
 5. **Recommend organizational structure:**
    - Propose reporting hierarchy for security function
-   - Recommend team size based on organization scale and risk profile
-   - Suggest phased hiring plan if gaps exist
+   - Name hours and roles, no recommended head count
    - Define security champion program structure (ratio to dev teams, responsibilities, incentives)
 
 6. **Write the artifact** — append to `.singularskills/security/<project>/00-govern.md` under a `## Security Roles` section. Create the file with a `# Govern — <project>` heading if it does not exist; if a `## Security Roles` section already exists, replace only that section. The section contains:
@@ -85,7 +86,7 @@ None — this is a Phase 0 Govern skill.
    - **Role Definitions** — each role with responsibilities, skills, and reporting line
    - **RACI Matrix** — activities vs. roles matrix
    - **Staffing Gaps** — identified gaps and single points of failure
-   - **Organizational Recommendations** — proposed structure and hiring priorities
+   - **Organizational Recommendations** — proposed structure
    - **Security Champions Program** — structure and implementation plan
 
 ## Output

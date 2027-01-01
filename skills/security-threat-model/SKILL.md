@@ -32,6 +32,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -63,7 +65,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 5. **Rate each threat by likelihood and impact:**
    - **Likelihood** (1-5): based on attack complexity, required access, and known exploitation
    - **Impact** (1-5): based on data sensitivity, business criticality, and blast radius
-   - **Risk score** = likelihood x impact
+   - **Risk score** = likelihood x impact; it is a judgement: say what it rests on
    - Categorize: Critical (20-25), High (12-19), Medium (6-11), Low (1-5)
    - Prioritize threats by risk score for mitigation planning
 

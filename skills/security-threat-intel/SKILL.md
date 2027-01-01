@@ -19,10 +19,12 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Research current threats:**
-   - Use WebSearch to research current threats, vulnerabilities, and exploits targeting "<project>"
+   - Search for current threats by technology and version, never with the project, a client or a system in the search
    - Search for recent CVEs (last 12 months) affecting the technology or ecosystem
    - Search for known threat actors targeting the technology or industry
    - Search for recent security advisories and vendor patches
@@ -32,6 +34,7 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
    - Categorize by severity (Critical, High, Medium, Low)
    - Note which CVEs have known exploits in the wild
    - Identify if patches are available and their release dates
+   - Each item has a page and its date
    - Check for proof-of-concept code or exploit kit inclusion
 
 3. **Analyze threat actor TTPs (if applicable):**
@@ -53,7 +56,6 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
      - Industry alignment with threat actor targeting
      - Geographic relevance of threat actors
      - Exposure surface (internet-facing, internal only, supply chain)
-   - Rate overall threat level: Critical, High, Medium, Low
 
 6. **Recommend defensive measures:**
    - Prioritized list of defensive actions based on threat assessment
@@ -67,7 +69,7 @@ Research current threat intelligence for "$ARGUMENTS" covering recent CVEs, expl
    ## Threat Intelligence Report
 
    Include sections:
-   - **Executive Summary** — key threats, risk level, and top recommendations
+   - **Executive Summary** — key threats and top recommendations
    - **CVE Analysis** — recent vulnerabilities with severity, exploit status, and patch availability
    - **Threat Actor Profile** — known actors, TTPs, and campaign history (if applicable)
    - **MITRE ATT&CK Mapping** — techniques and detection opportunities

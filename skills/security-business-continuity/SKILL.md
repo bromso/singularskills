@@ -32,6 +32,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the functions that must not stop, and how long each can wait. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -40,7 +42,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 2. **Identify critical business functions and dependencies:**
    - List all business functions (revenue-generating, customer-facing, internal operations, compliance)
-   - Rank by business impact: what is the cost per hour of downtime for each function?
+   - Rank by business impact: what stops when the function stops, and how long can it wait?
    - Map technology dependencies for each function (applications, databases, third-party services, infrastructure)
    - Identify single points of failure in dependency chains
    - Map personnel dependencies (key person risk for critical functions)
@@ -50,7 +52,6 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **RTO (Recovery Time Objective)** — maximum acceptable downtime per function
    - Align with business SLAs and contractual obligations
    - Consider regulatory requirements for availability (financial services, healthcare)
-   - Document cost implications of different RPO/RTO levels to support investment decisions
 
 4. **Define continuity strategies:**
    - **Active-active** — multiple live instances serving traffic simultaneously (lowest RTO, highest cost)
@@ -82,7 +83,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define activation authority: who can declare a business continuity event
 
 8. **Plan tabletop exercises:**
-   - Conduct at minimum annually, more frequently for critical functions
+   - How often is a proposal
    - Design realistic scenarios based on threat landscape and past incidents
    - Involve all key roles: business, technology, communications, legal
    - Document exercise findings: what worked, what failed, what was unclear
@@ -97,7 +98,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
    Include sections:
    - **Critical Functions** — ranked list with dependencies and single points of failure
-   - **RPO/RTO Targets** — per function with cost justification
+   - **RPO/RTO Targets** — per function, beside the time measured in the last restore test, if there is one; how many were never tested
    - **Continuity Strategies** — selected approach per function with rationale
    - **Disruption Scenarios** — response plans per scenario type
    - **Communication Plan** — stakeholder communication during disruption

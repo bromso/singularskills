@@ -34,6 +34,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the systems in the order the business needs them, and the last restore test. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -70,18 +72,12 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 4. **Set RTO and RPO per system:**
    - **RTO (Recovery Time Objective)** — maximum acceptable downtime
-     - Tier 1: 15 minutes to 1 hour
-     - Tier 2: 1–4 hours
-     - Tier 3: 4–24 hours
    - **RPO (Recovery Point Objective)** — maximum acceptable data loss
-     - Tier 1: zero to 5 minutes (real-time replication)
-     - Tier 2: 1–4 hours (frequent backups)
-     - Tier 3: 24 hours (daily backups)
-   - Document justification for each target based on business impact
+   - Targets are the business's; beside each stands the time measured in the last restore test, if there is one. The file says how many were never tested, the reply says which
 
 5. **Plan communication during recovery:**
    - Define status page updates and customer communication cadence
-   - Internal communication: recovery progress updates every 30 minutes for Tier 1
+   - Internal communication: recovery progress updates
    - Stakeholder notifications: who to inform at each recovery milestone
    - Define go/no-go decision points for failover and failback
 
@@ -98,7 +94,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - When the section exists, read it first and keep what this request does not change.
    - **Recovery Priorities** — tiered system ranking with dependencies and critical path
    - **Restoration Procedures** — step-by-step per system type (database, application, infrastructure)
-   - **RTO/RPO Targets** — per system with justification
+   - **RTO/RPO Targets** — per system, beside the time measured in the last restore test, if there is one; how many were never tested
    - **Communication Plan** — stakeholder updates during recovery
    - **Recovery Verification** — functional, data, performance, and security checks
    - **Failback Plan** — return to primary site procedures

@@ -10,7 +10,7 @@
 
 ## 1. Incident Classification
 
-| Priority | Severity | Criteria | Response Time | Update Cadence |
+| Priority | Severity | Criteria | Response Time (`proposal`) | Update Cadence (`proposal`) |
 |----------|----------|----------|---------------|----------------|
 | **P1 — Critical** | Critical | Active data breach, ransomware, complete service outage, active exploitation of critical vulnerability | Immediate (< 15 min) | Every 30 minutes |
 | **P2 — High** | High | Significant security event affecting production systems, partial data exposure, privilege escalation | < 1 hour | Every 2 hours |
@@ -325,8 +325,6 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 2. {{Factor 2}}
 3. {{Factor 3}}
 
-**Root cause:** {{The underlying systemic issue}}
-
 ### What Went Well
 
 1. {{Positive outcome or effective response action}}
@@ -341,7 +339,7 @@ For inquiries: {{MEDIA_CONTACT_EMAIL}}
 
 | # | Action | Owner | Priority | Due Date | Status |
 |---|--------|-------|----------|----------|--------|
-| 1 | {{Action description}} | {{Name}} | P1/P2/P3 | {{Date}} | Open |
+| 1 | {{Action description}} | {{Role}} | P1/P2/P3 | {{Date}} | Open |
 | 2 | | | | | |
 
 ### Metrics

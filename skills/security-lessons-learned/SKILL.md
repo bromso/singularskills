@@ -1,6 +1,6 @@
 ---
 name: security-lessons-learned
-description: Conduct a blameless review of one security incident — timeline with detection and response times, 5 Whys root cause, contributing factors, owned corrective actions at three levels, playbook updates. Use when an incident is resolved and the user wants to know why it happened and what to change. Not for patterns across many incidents; see /security-resilience-improvement.
+description: Conduct a blameless review of one security incident — timeline with detection and response times, contributing factors, owned corrective actions at three levels, playbook updates. Use when an incident is resolved and the user wants to know why it happened and what to change. Not for patterns across many incidents; see /security-resilience-improvement.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: security
@@ -10,7 +10,7 @@ metadata:
 
 # Lessons Learned
 
-Conduct a blameless post-incident review for "$ARGUMENTS" with incident timeline, root cause analysis, contributing factors, and corrective actions at three levels.
+Conduct a blameless post-incident review for "$ARGUMENTS" with incident timeline, contributing factors, and corrective actions at three levels.
 
 **If this is happening now** (someone is in the systems, data has leaked, files are being encrypted) and the first actions are not yet taken, follow **If an incident may be happening now** in the `security-incident-response` skill first; if you cannot invoke it, read `../security-incident-response/SKILL.md`. If you cannot read that either: talk outside the affected systems, lock a stolen account and end its sessions at once, isolate affected machines without switching them off, and save memory and logs before anything is cleaned. While it is going on, write only in `.singularskills/security/<project>/incidents/`, as that section says: no phase file and no line in `.singularskills/log.jsonl`, also when you go on here.
 
@@ -34,6 +34,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -54,15 +56,13 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Document each event chronologically with timestamps (UTC)
    - Key milestones: initial trigger, detection, first response, containment, eradication, recovery, closure
    - Note time gaps between milestones (detection delay, response delay, escalation delay)
-   - Identify who did what at each stage
-   - Calculate key metrics: time to detect (TTD), time to respond (TTR), time to contain (TTC), time to recover
+   - Identify which role did what at each stage
+   - Times only from the timeline, otherwise `not known`: time to detect (TTD), time to respond (TTR), time to contain (TTC), time to recover
 
-4. **Apply 5 Whys for root cause analysis:**
+4. **Ask why, several times:**
    - Start with the incident symptom and ask "Why?" iteratively
-   - Continue until reaching the systemic root cause (typically 3–5 levels deep)
+   - Look for several contributing factors, not one root cause
    - Document each level with supporting evidence
-   - Identify both the technical root cause and the process root cause
-   - Validate root cause: if this cause were fixed, would the incident have been prevented?
 
 5. **Identify contributing factors:**
    - **Process factors** — missing runbooks, unclear escalation paths, insufficient monitoring coverage
@@ -77,8 +77,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Each action must have: description, owner, deadline, priority, and success criteria
 
 7. **Assign owners and track completion:**
-   - Assign each corrective action to a named owner
-   - Set realistic deadlines (immediate fixes: 1 week, prevent recurrence: 1 month, systemic: 1 quarter)
+   - Assign each corrective action to a role
+   - Set deadlines, as proposals
    - Define tracking mechanism (ticket system, review meetings)
    - Schedule follow-up review to verify completion
    - Escalate overdue actions
@@ -98,7 +98,6 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 ## Output
 
 The lessons learned review appended to `.singularskills/security/<project>/04-respond.md`. Present a summary to the user highlighting:
-- Root cause identified through 5 Whys analysis
 - Key contributing factors by category
 - Corrective actions at all three levels with owners
 - Playbook and process updates recommended

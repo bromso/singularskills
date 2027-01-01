@@ -36,7 +36,13 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 When a review of accounts is all the user asked for, do that and stop; the reply offers the rest in one line.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
 ## Process
+
+When the user gives a list of accounts, review that first: compare it with the list of who works there, one row per account that needs a decision (left, unknown, too much access, no second factor, unused, shared), with the evidence and who decides.
 
 1. **Define access control model:**
    - Evaluate RBAC (Role-Based Access Control) — recommended for most organizations, simpler to manage and audit
@@ -73,7 +79,7 @@ When a review of accounts is all the user asked for, do that and stop; the reply
    - Disable interactive login for service accounts where possible
 
 6. **Define access review and emergency procedures:**
-   - Set access review cadence (quarterly for privileged access, semi-annual for standard)
+   - Set access review cadence, as a proposal
    - Define access certification process (managers attest to direct reports' access)
    - Design break-glass procedure for emergency access (pre-provisioned, heavily monitored, time-limited)
    - Define offboarding procedure (immediate access revocation, credential rotation for shared resources)

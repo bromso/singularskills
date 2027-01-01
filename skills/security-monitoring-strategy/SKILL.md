@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the systems, the alerts in place and who answers them. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Define what to monitor:**
@@ -41,10 +43,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Application-level events** — error rate spikes, request pattern changes, resource exhaustion
 
 2. **Set alert thresholds and severity levels:**
-   - **Critical (P1)** — active breach indicators, data exfiltration detected, privilege escalation confirmed (response: immediate, 24/7)
-   - **High (P2)** — multiple failed login attempts from single source, unauthorized configuration change, known malware signature (response: within 1 hour)
-   - **Medium (P3)** — unusual access pattern, new admin account created, certificate expiring soon (response: within 4 hours)
-   - **Low (P4)** — informational security events, policy compliance drift, minor configuration anomaly (response: next business day)
+   - Use the levels P1 to P4 in section 1 of `references/incident-response-template.md`; its times are proposals
    - Define alert deduplication and correlation to reduce noise
 
 3. **Define on-call rotation and escalation:**
@@ -55,7 +54,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define communication channels per severity (PagerDuty, Slack, phone)
 
 4. **Choose monitoring stack:**
-   - Evaluate monitoring platforms (Datadog, Splunk, Elastic, CloudWatch, Grafana + Prometheus)
+   - Platform: what the team has; otherwise look up two or three and name the page
    - Define integration requirements with existing infrastructure
    - Plan metric collection, log aggregation, and trace correlation
    - Design dashboard hierarchy (executive overview, team-specific, service-specific)
@@ -68,10 +67,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Link runbooks to alert configurations for quick access during incidents
 
 6. **Define SLOs for detection and response:**
-   - Mean time to detect (MTTD) targets by threat category
-   - Mean time to respond (MTTR) targets by severity level
-   - Alert accuracy targets (minimize false positive rate)
-   - Coverage targets (percentage of critical systems monitored)
+   - Targets for detection, response, accuracy and coverage are the user's or a proposal; today's figures are measured or `not measured`
    - Define measurement and reporting cadence
 
 7. **Write the artifact** — append to `.singularskills/security/<project>/03-detect.md` under a `## Monitoring Strategy` section. Create the file with a `# Detect — <project>` heading if it does not exist; if a `## Monitoring Strategy` section already exists, replace only that section. The section contains:

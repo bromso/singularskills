@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: which logs exist, and what normal use looks like. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Establish behavioral baselines:**
@@ -38,7 +40,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Data access patterns** — normal query volumes, data export sizes, access to sensitive resources
    - **Network patterns** — expected traffic volumes, destination IPs/domains, protocol distribution
    - **System patterns** — normal CPU/memory usage, process lists, file system activity
-   - Define baseline measurement period (minimum 30 days of data, accounting for business cycles)
+   - Define baseline measurement period, long enough for a business cycle
 
 2. **Define anomaly detection rules:**
    - **Impossible travel** — login from geographically distant locations within an impossible timeframe
@@ -62,10 +64,9 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define attack chain correlations (reconnaissance -> initial access -> lateral movement -> exfiltration)
    - Implement time-windowed correlation (related events within a defined time period)
    - Create entity-based correlation (aggregate anomalies per user, per IP, per service)
-   - Assign composite risk scores based on correlated signals
 
 5. **Define automated response actions:**
-   - **High confidence** — automatic containment (account lockout, session termination, network isolation)
+   - **High confidence** — automatic blocking: first in alert-only mode, never the emergency account, and a named role can undo it
    - **Medium confidence** — step-up authentication (require MFA re-verification), increase logging verbosity
    - **Low confidence** — flag for analyst review, add to watchlist for enhanced monitoring
    - Define rollback procedures if automated response was a false positive
@@ -77,7 +78,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Behavioral Baselines** — patterns measured, data sources, and measurement methodology
    - **Detection Rules** — each anomaly rule with logic, data source, and threshold
    - **Threshold Configuration** — statistical methods, tuning approach, and false positive targets
-   - **Correlation Rules** — multi-signal correlations and composite risk scoring
+   - **Correlation Rules** — multi-signal correlations
    - **Automated Responses** — actions by confidence level with rollback procedures
    - **Tuning Plan** — ongoing threshold adjustment and false positive reduction process
 

@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: what data the organisation holds and where. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Define classification levels:**
@@ -66,7 +68,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **PHI (Protected Health Information)** — HIPAA, HITECH
    - **PCI (Payment Card Industry data)** — PCI DSS requirements
    - **Financial data** — SOX, GLBA requirements
-   - Map each regulated data type to: applicable regulations, specific requirements, compliance deadlines, penalties for non-compliance
+   - Map each regulated data type to the rules that apply to it; a duty or deadline set by law comes from the law's own page, otherwise `not checked`
 
 6. **Write the artifact** — append to `.singularskills/security/<project>/01-identify.md` under a `## Data Classification` section. Create the file with a `# Identify — <project>` heading if it does not exist; if a `## Data Classification` section already exists, replace only that section. The section contains:
 

@@ -28,6 +28,10 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a Phase 0 Govern skill.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**Only a person accepts a risk.** Record their role, the date, the reason and when it ends. Without these, write `not decided`. No score, level or cost accepts a risk by itself.
+
 ## Process
 
 1. **Define risk categories:**
@@ -40,20 +44,20 @@ None — this is a Phase 0 Govern skill.
 
 2. **Set tolerance thresholds per category:**
    - For each risk category, define four threshold levels:
-     - **Critical** — unacceptable; immediate action required, escalate to executive leadership
+     - **Critical** — never accepted without a written decision by whoever runs the company; immediate action, escalate to executive leadership
      - **High** — requires mitigation plan within defined timeframe, senior management approval to accept
      - **Medium** — managed through standard controls, department-level acceptance
-     - **Low** — accepted as cost of doing business, monitored through routine processes
+     - **Low** — a person decides; monitored through routine processes
    - Express thresholds in measurable terms where possible (financial impact ranges, downtime limits, data record counts)
 
 3. **Define acceptance criteria and authority levels:**
    - **Who can accept what level** — map risk levels to required approval authority:
-     - Critical: board/executive committee only
+     - Critical: whoever runs the company, in writing
      - High: CISO or CTO with documented justification
      - Medium: department head or risk owner
      - Low: team lead or security champion
    - **Required documentation** — what must be recorded for each acceptance (risk description, justification, compensating controls, review date)
-   - **Time-bound acceptance** — maximum duration before re-evaluation (critical: 30 days, high: 90 days, medium: 180 days, low: 365 days)
+   - **Time-bound acceptance** — maximum duration before re-evaluation
 
 4. **Create risk acceptance workflow:**
    - Define the end-to-end process: identification, assessment, escalation, approval, documentation, monitoring

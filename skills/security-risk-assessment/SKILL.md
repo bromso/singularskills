@@ -34,6 +34,12 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**Only a person accepts a risk.** Record their role, the date, the reason and when it ends. Without these, write `not decided`. No score, level or cost accepts a risk by itself.
+
+**Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
+
 ## Process
 
 1. **Identify risks from available sources:**
@@ -56,29 +62,25 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
      - 3 = Moderate — noticeable business disruption or data exposure
      - 4 = Major — significant financial, reputational, or operational damage
      - 5 = Catastrophic — existential threat, massive data breach, regulatory shutdown
-   - **Risk score** = likelihood x impact (range: 1-25)
+   - **Risk score** = likelihood x impact (range: 1-25); it is a judgement: say what it rests on
 
 3. **Categorize risks:**
-   - **Critical** (20-25) — requires immediate executive attention and action
-   - **High** (12-19) — requires mitigation plan within 30 days
+   - **Critical** (20-25) — never accepted without a written decision by whoever runs the company
+   - **High** (12-19) — requires a mitigation plan
    - **Medium** (6-11) — managed through standard security controls and monitoring
-   - **Low** (1-5) — accepted and monitored through routine processes
+   - **Low** (1-5) — a person decides; monitored through routine processes
    - Plot risks on a 5x5 risk matrix for visual representation
 
 4. **Define treatment strategy per risk:**
    - **Mitigate** — implement controls to reduce likelihood or impact (most common)
    - **Transfer** — shift risk to third party via insurance, outsourcing, or contractual terms
-   - **Accept** — acknowledge and monitor, used when cost of mitigation exceeds potential impact
+   - **Accept** — acknowledge and monitor, when a person has decided it
    - **Avoid** — eliminate the activity or technology creating the risk
    - For each risk, document the chosen strategy with specific actions and expected residual risk
 
 5. **Assign risk owners and set review dates:**
-   - Assign a named owner for each risk (individual, not team)
-   - Set review dates based on risk level:
-     - Critical: reviewed weekly until mitigated
-     - High: reviewed monthly
-     - Medium: reviewed quarterly
-     - Low: reviewed annually
+   - Give each risk an owner by role, or `not assigned`
+   - Set review dates
    - Define escalation criteria: when does a risk get re-scored or escalated?
 
 6. **Write the artifact** — append to `.singularskills/security/<project>/01-identify.md` under a `## Risk Assessment` section. Create the file with a `# Identify — <project>` heading if it does not exist; if a `## Risk Assessment` section already exists, replace only that section. The section contains:

@@ -28,6 +28,8 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a Phase 0 Govern skill.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Inventory third-party vendors and dependencies:**
@@ -49,13 +51,13 @@ None — this is a Phase 0 Govern skill.
      - **Certifications** — SOC 2 Type II, ISO 27001, PCI DSS, FedRAMP
      - **Security questionnaires** — SIG, CAIQ, or custom questionnaire responses
      - **Penetration test reports** — third-party test results and remediation status
-     - **Incident history** — known breaches, response quality, disclosure transparency
+     - **Incident history** — known breaches only with a page
      - **Security policies** — published security practices and commitments
-   - Score each vendor's posture: Strong, Adequate, Weak, Unknown
+   - Each vendor's posture is `Unknown` until something shows otherwise; then Strong, Adequate or Weak
 
 4. **Define vendor security requirements:**
    - Establish minimum security requirements by vendor tier:
-     - Critical vendors: SOC 2 Type II, annual pen test, incident notification SLA, right to audit
+     - Critical vendors: an independent audit report, a pen test, incident notification SLA, right to audit
      - High vendors: SOC 2 or equivalent certification, security questionnaire, incident notification
      - Medium vendors: security questionnaire, data processing agreement
      - Low vendors: standard terms review, basic security assessment
@@ -76,7 +78,7 @@ None — this is a Phase 0 Govern skill.
    Include sections:
    - **Vendor Inventory** — complete list with purpose, data access, and integration type
    - **Criticality Assessment** — criticality and data classification per vendor
-   - **Security Posture Evaluation** — evidence reviewed and posture score per vendor
+   - **Security Posture Evaluation** — evidence reviewed and rating per vendor
    - **Vendor Risk Tiers** — tier assignment with rationale
    - **Security Requirements** — minimum requirements by tier
    - **Monitoring Plan** — ongoing assessment schedule and triggers for re-evaluation

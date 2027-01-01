@@ -43,13 +43,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 | GV.OV | Oversight | Results of cybersecurity risk management are used to inform and adjust strategy |
 | GV.SC | Cybersecurity Supply Chain Risk Management | Supply chain risks are identified, assessed, and managed |
 
-### Success Metrics
-
-- Risk appetite statement formally documented and board-approved
-- 100% of cybersecurity roles mapped with named accountable owners
-- Policy review cycle established (at least annually)
-- Supply chain risk assessment completed for all critical vendors
-
 ---
 
 ## Function 2: Identify (ID)
@@ -71,13 +64,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 | ID.AM | Asset Management | Assets that enable the organization's business are identified and managed |
 | ID.RA | Risk Assessment | The organization understands cybersecurity risks to operations, assets, and individuals |
 | ID.IM | Improvement | Improvements to cybersecurity risk management are identified from evaluations, testing, and operational experience |
-
-### Success Metrics
-
-- Asset inventory coverage >= 95% of known infrastructure
-- Risk assessments completed for all critical systems (quarterly)
-- Threat intelligence feeds integrated and reviewed weekly
-- Vulnerability backlog age < 30 days for critical findings
 
 ---
 
@@ -103,13 +89,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 | PR.PS | Platform Security | Hardware, software, and services are managed consistently with risk strategy |
 | PR.IR | Technology Infrastructure Resilience | Security architectures support asset and system resilience |
 
-### Success Metrics
-
-- MFA enforced for 100% of privileged and remote access accounts
-- Security awareness training completion rate >= 95% annually
-- Data classification applied to all repositories containing sensitive data
-- Mean time to patch critical vulnerabilities < 72 hours
-
 ---
 
 ## Function 4: Detect (DE)
@@ -129,13 +108,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 |----|----------|-------------|
 | DE.CM | Continuous Monitoring | Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events |
 | DE.AE | Adverse Event Analysis | Anomalies, indicators of compromise, and other potentially adverse events are analyzed to characterize the events and detect cybersecurity incidents |
-
-### Success Metrics
-
-- Mean time to detect (MTTD) < 24 hours for critical threats
-- Security event correlation coverage >= 90% of critical assets
-- False positive rate < 5% for high-severity alerts
-- Detection rules reviewed and updated monthly
 
 ---
 
@@ -160,13 +132,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 | RS.CO | Incident Response Reporting & Communication | Response activities are coordinated with internal and external stakeholders |
 | RS.MI | Incident Mitigation | Activities are performed to prevent expansion of an event and to mitigate its effects |
 
-### Success Metrics
-
-- Mean time to respond (MTTR) < 4 hours for P1 incidents
-- Incident response plan tested via tabletop exercise at least semi-annually
-- All P1/P2 incidents have documented post-incident reviews
-- Stakeholder communication initiated within defined SLA windows
-
 ---
 
 ## Function 6: Recover (RC)
@@ -187,13 +152,6 @@ The NIST CSF 2.0 organizes cybersecurity activities into a structured hierarchy:
 |----|----------|-------------|
 | RC.RP | Incident Recovery Plan Execution | Restoration activities are performed to ensure operational availability of systems and services affected by cybersecurity incidents |
 | RC.CO | Incident Recovery Communication | Restoration activities are coordinated with internal and external parties |
-
-### Success Metrics
-
-- Recovery time objective (RTO) met for all critical systems
-- Recovery point objective (RPO) met with < 1 hour of data loss for Tier 1 systems
-- Recovery plans tested at least annually with documented results
-- Lessons learned incorporated into updated procedures within 30 days
 
 ---
 

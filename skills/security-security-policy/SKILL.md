@@ -28,6 +28,8 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a Phase 0 Govern skill.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Identify policy areas needed:**
@@ -56,7 +58,7 @@ None — this is a Phase 0 Govern skill.
    - Identify conflicts between security requirements and business operations; propose balanced solutions
 
 5. **Set review cadence and governance:**
-   - Define review frequency per policy (annual minimum, triggered by major changes)
+   - Define review frequency per policy as a proposal, and after major changes
    - Assign policy owners responsible for maintenance
    - Establish approval workflow (draft, review, legal sign-off, executive approval, communication)
    - Define version control and change tracking requirements

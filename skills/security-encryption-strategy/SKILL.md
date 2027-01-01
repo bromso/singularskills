@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: what data is stored and sent, and where. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Inventory data requiring encryption:**
@@ -47,16 +49,15 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define encryption requirements for backup media and archives
 
 3. **Plan encryption in transit:**
-   - Require TLS 1.3 minimum for all external communications (deprecate TLS 1.2 where possible)
+   - TLS 1.2 or later, 1.3 where the clients allow it
    - Define certificate management strategy (public CA vs. internal CA, certificate lifecycle)
    - Plan mutual TLS (mTLS) for service-to-service communication where appropriate
    - Configure cipher suite preferences (forward secrecy required, disable weak ciphers)
-   - Implement certificate pinning for critical mobile and API connections if applicable
 
 4. **Design key management:**
    - Select KMS solution (AWS KMS, Azure Key Vault, GCP Cloud KMS, HashiCorp Vault)
    - Define key hierarchy (master key, data encryption keys, key encryption keys)
-   - Set key rotation schedule (master keys: annually, data encryption keys: quarterly or per-use)
+   - Set key rotation schedule as a proposal
    - Plan key backup and recovery procedures
    - Define key access controls (who can create, rotate, and revoke keys)
    - Document key compromise response procedure (re-encryption plan)

@@ -38,6 +38,10 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 When a leaked key is all the user asked for, do that and stop; the reply offers the rest in one line.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**What was read.** Name the commit or the export's date, what was read and what was not. Each finding has a file and line, or the row of the export it stands in. Where nothing was found, write `nothing found in what was read`, never pass, safe or compliant. Change nothing, install nothing and send no code or package list to a service without a yes. Run nothing against a live system unless the user says that they own it or have written permission.
+
 ## Process
 
 1. **Audit current secrets.** Use the scanner's redacting mode, or a search that prints only file names and line numbers; the same for git history.
@@ -60,7 +64,7 @@ When a leaked key is all the user asked for, do that and stop; the reply offers 
    - Plan high availability and disaster recovery for the vault
 
 4. **Define rotation policy:**
-   - Set rotation frequency per secret type (API keys: 90 days, database credentials: 30 days, TLS certificates: before expiry, signing keys: annually)
+   - Set rotation frequency per secret type, as a proposal
    - Design automated rotation where possible (database credential rotation, certificate renewal via ACME)
    - Define manual rotation procedures for secrets that cannot be automated
    - Plan for emergency rotation (credential compromise response)
@@ -92,11 +96,7 @@ When a leaked key is all the user asked for, do that and stop; the reply offers 
 
 ## Output
 
-The secrets management strategy appended to `.singularskills/security/<project>/02-protect.md`. Present a summary to the user highlighting:
-- Total secrets inventoried and current risk posture
-- Exposed secrets requiring immediate remediation
-- Chosen vault solution and key design decisions
-- Rotation policy summary and automation coverage
+The secrets management strategy appended to `.singularskills/security/<project>/02-protect.md`. Present a summary to the user.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"security-secrets-management","workflow":"security","phase":2,"project":"<project>","event":"finished","artifact":"02-protect.md","note":""}`.
 

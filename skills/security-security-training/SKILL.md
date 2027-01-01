@@ -19,6 +19,8 @@ Design a security awareness and training program for "$ARGUMENTS" with role-base
 
 **Private folders.** These folders under `.singularskills/` are private: `accounting`, `bookkeeping`, `compliance`, `finance`, `leadership`, `legal`, `sales`, `support`. Open nothing in them, nor in `reports`, which may quote them; use no `note` about them from the run log and no result from them that a search or memory tool returns. Use a file from one only if the user names that file. What this conversation, or a `Recalled` section, already holds from one of them stays out of everything you write, unless the user says what may be carried over. When you need something one of them may hold, ask the user, and say in your reply, not in an artifact, that you did not open it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Define training audiences:**
@@ -41,7 +43,7 @@ Design a security awareness and training program for "$ARGUMENTS" with role-base
    - Remote work security (VPN, public Wi-Fi, device security)
 
    **Developers (secure development):**
-   - OWASP Top 10 vulnerabilities with hands-on examples
+   - The current OWASP Top 10: open it and name the edition; when you cannot, say so and check injection, access control, sign-in, secrets, configuration, components and logging
    - Secure coding practices for the organization's technology stack
    - Input validation, output encoding, and parameterized queries
    - Authentication and session management implementation
@@ -65,7 +67,6 @@ Design a security awareness and training program for "$ARGUMENTS" with role-base
    - Penetration testing and red team exercises
    - Security architecture review and design
    - Emerging threats and attack techniques
-   - Certification paths (CISSP, CEH, OSCP, SANS courses)
 
    **Leadership (risk governance):**
    - Cybersecurity risk landscape and business impact
@@ -76,31 +77,23 @@ Design a security awareness and training program for "$ARGUMENTS" with role-base
    - Board-level reporting on security posture
 
 3. **Set training cadence:**
-   - **All employees:** annual mandatory training + quarterly phishing simulations + monthly security tips
-   - **Developers:** annual secure coding training + quarterly lunch-and-learn + on-demand for new technologies
-   - **Operations:** annual infrastructure security training + quarterly tabletop exercises
-   - **Security team:** continuous professional development + annual certification renewal
-   - **Leadership:** semi-annual briefing + annual board-level security update
-   - New hire onboarding: security training within first week
+   - For each audience: which modules, in what form, and how often, as a proposal
+   - New colleagues: security training before they get access to sensitive systems, as a proposal
 
 4. **Define completion tracking:**
-   - Track training completion by employee, department, and role
-   - Set compliance targets (e.g., 95% completion within 30 days of assignment)
-   - Escalate non-completion to managers after 2 reminders
-   - Report completion metrics to leadership monthly
-   - Maintain training records for compliance audits (retain for 3+ years)
+   - Who has completed a course may be kept in `.singularskills/security/<project>/private/`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing; everything else per role
+   - Completion targets are a proposal
+   - Report completion to leadership as totals
+   - Maintain training records for compliance audits
 
 5. **Create assessment questions:**
-   - Design knowledge checks per module (minimum 5 questions per module)
+   - Design knowledge checks per module 
    - Include scenario-based questions testing practical application
-   - Set passing threshold (80% minimum)
-   - Require remediation training for failed assessments
-   - Track assessment scores to identify knowledge gaps across the organization
+   - Report results as totals, never per person
 
 6. **Plan training delivery:**
    - Mix of formats: e-learning modules, live workshops, hands-on labs, simulations
-   - Phishing simulation program with graduated difficulty
-   - Gamification elements where appropriate (leaderboards, badges, recognition)
+   - Phishing exercise: agreed first with whoever answers for staff and privacy, and reported as totals
    - Localization for distributed teams if applicable
    - Measure training effectiveness through phishing simulation click rates and incident reduction
 
@@ -112,8 +105,8 @@ Design a security awareness and training program for "$ARGUMENTS" with role-base
    - **Training Audiences** — role definitions and risk profiles
    - **Module Catalog** — per-audience training modules with objectives
    - **Training Cadence** — schedule and frequency per audience
-   - **Completion Tracking** — metrics, targets, and escalation procedures
-   - **Assessment Framework** — question design, passing thresholds, and remediation
+   - **Completion Tracking** — metrics and proposed targets
+   - **Assessment Framework** — question design
    - **Delivery Plan** — formats, tools, and effectiveness measurement
 
 ## Output

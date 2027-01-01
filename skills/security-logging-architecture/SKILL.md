@@ -30,6 +30,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the systems, and how long logs are kept today. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Define log sources:**
@@ -48,17 +50,14 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define log level conventions (ERROR, WARN, INFO, DEBUG) with usage guidelines
 
 3. **Design centralized log aggregation:**
-   - Evaluate aggregation platforms (ELK/OpenSearch, Splunk, CloudWatch Logs, Datadog, Sumo Logic)
+   - Platform: what the team has; otherwise look up two or three and name the page
    - Design collection architecture (agents, sidecars, log forwarding, direct API ingestion)
-   - Plan for log volume estimation and capacity planning
+   - Plan capacity from the volume measured in the user's own system
    - Implement log parsing and enrichment (geo-IP, threat intelligence lookup)
    - Design search and query capabilities for incident investigation
 
 4. **Define retention policy:**
-   - **Security logs** — 1 year minimum (authentication, authorization, access control events)
-   - **Audit logs** — 7 years for compliance (SOX, PCI DSS, HIPAA as applicable)
-   - **Application logs** — 90 days hot storage, 1 year cold storage
-   - **Infrastructure logs** — 30 days hot storage, 6 months cold storage
+   - Periods per log type are the user's or a proposal; a period set by law comes from the law's own page, otherwise `not checked`
    - Define storage tiers (hot/warm/cold/archive) with cost optimization
    - Set automated lifecycle policies for tier transitions and deletion
 
@@ -78,7 +77,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 7. **Write the artifact** — append to `.singularskills/security/<project>/03-detect.md` under a `## Logging Architecture` section. Create the file with a `# Detect — <project>` heading if it does not exist; if a `## Logging Architecture` section already exists, replace only that section. The section contains:
 
    - When the section exists, read it first and keep what this request does not change.
-   - **Log Sources** — all sources with type, volume estimate, and sensitivity
+   - **Log Sources** — all sources with type, measured volume, and sensitivity
    - **Log Format Standard** — mandatory fields, correlation ID strategy, and sanitization rules
    - **Aggregation Architecture** — platform selection, collection design, and capacity plan
    - **Retention Policy** — retention periods by log type with storage tier strategy
@@ -88,7 +87,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 ## Output
 
 The logging architecture appended to `.singularskills/security/<project>/03-detect.md`. Present a summary to the user highlighting:
-- Log sources to be aggregated and estimated volume
+- Log sources to be aggregated
 - Chosen aggregation platform and architecture
 - Retention periods by log type and compliance alignment
 - Log integrity and access control measures

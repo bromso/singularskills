@@ -36,6 +36,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 When one notice is all the user asked for, do that and stop; the reply offers the rest in one line.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -55,7 +57,6 @@ When one notice is all the user asked for, do that and stop; the reply offers th
    - Actions taken: what the team has done so far
    - Next steps: planned actions with estimated timelines
    - Time of repair only when established, otherwise "not known yet"; time of the next update
-   - Cadence: P1 every 30 minutes, P2 every 2 hours
 
 4. **Create customer notification template:**
    - What happened: clear, honest description in plain language

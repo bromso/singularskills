@@ -36,6 +36,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Read context files:**
@@ -55,7 +57,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Hourly** — transaction logs, high-change-rate data stores
    - **Daily** — application data, file systems, configuration snapshots
    - **Weekly** — full database backups, complete system images
-   - **On change** — infrastructure-as-code (version-controlled); secrets and certificates in the vault's own backup, with what opens the vault kept somewhere else, offline; never in clear text in version control
+   - **On change** — infrastructure-as-code (version-controlled); secrets and certificates as in step 2
    - Align frequency with RPO targets from recovery plan
 
 4. **Define backup types:**
@@ -63,7 +65,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Incremental backups** — only changes since last backup (daily, reduces storage and time)
    - **Differential backups** — changes since last full backup (mid-week, balances recovery speed and storage)
    - **Snapshots** — point-in-time snapshots for cloud resources (EBS, RDS, managed disks)
-   - Define retention periods per backup type (daily: 30 days, weekly: 90 days, monthly: 1 year)
+   - Define retention periods per backup type, as proposals
 
 5. **Define storage locations:**
    - **On-site** — local storage for fastest recovery (hot standby)
@@ -74,12 +76,12 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Encrypt all backups at rest with keys stored separately from backup data
 
 6. **Define test restoration schedule:**
-   - **Critical systems (Tier 1)** — monthly restoration test to isolated environment
-   - **Important systems (Tier 2)** — quarterly restoration test
-   - **Supporting systems (Tier 3)** — semi-annual restoration test
+   - **Critical systems (Tier 1)** — restoration test most often, to an isolated environment
+   - **Important systems (Tier 2)** — restoration test less often
+   - **Supporting systems (Tier 3)** — restoration test least often
    - Test procedure: restore to isolated environment, verify data integrity, verify application functionality, measure restoration time
    - Document test results: success/failure, restoration time, issues encountered, corrective actions
-   - Annual full disaster recovery exercise simulating complete environment restoration
+   - Full disaster recovery exercise simulating complete environment restoration
 
 7. **Define backup monitoring and alerting:**
    - Monitor backup job completion (success/failure/partial)
@@ -100,18 +102,14 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **Backup Inventory** — what is backed up; how many systems are not, or have a restore that failed or was never tried, with the list in `private/`
    - **Backup Frequency** — per data type aligned with RPO targets
    - **Backup Types** — full, incremental, differential, snapshots with retention periods
-   - **Storage Locations** — on-site, off-site, cloud, air-gapped with 3-2-1 compliance
+   - **Storage Locations** — on-site, off-site, cloud, air-gapped and, per system, what a backup report shows of 3-2-1
    - **Test Restoration Schedule** — testing cadence and procedures per tier
    - **Monitoring and Alerting** — backup job monitoring and anomaly detection
    - **Restoration Procedures** — step-by-step per system type
 
 ## Output
 
-The backup validation plan appended to `.singularskills/security/<project>/05-recover.md`. Present a summary to the user highlighting:
-- Backup inventory coverage and identified gaps
-- Backup frequency aligned with RPO targets
-- Storage strategy following 3-2-1 rule
-- Test restoration schedule and monitoring approach
+The backup validation plan appended to `.singularskills/security/<project>/05-recover.md`. Present a summary to the user.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"security-backup-validation","workflow":"security","phase":5,"project":"<project>","event":"finished","artifact":"05-recover.md","note":""}`.
 

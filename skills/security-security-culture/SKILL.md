@@ -1,6 +1,6 @@
 ---
 name: security-security-culture
-description: Design a security culture program — awareness maturity, a security champions program, gamification and incentives, and behavior metrics such as phishing click and reporting rates. Use when security is seen as a blocker, staff rarely report problems, or the user wants security champions in teams. Not for the training curriculum itself; see /security-security-training.
+description: Design a security culture program — how people handle security today, a security champions program, incentives for reporting, and measures as totals, such as how many report a suspicious mail. Use when security is seen as a blocker, staff rarely report problems, or the user wants security champions in teams. Not for the training curriculum itself; see /security-security-training.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: security
@@ -28,12 +28,14 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a Phase 0 Govern skill.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Assess current security awareness level:**
    - Evaluate existing training programs, completion rates, and effectiveness
    - Review recent security incident data for human-factor trends (phishing clicks, credential sharing, data mishandling)
-   - Identify the organization's security maturity stage: reactive, compliant, proactive, or embedded
+   - Say what the material shows about how people handle security today
    - Note cultural factors: is security seen as a blocker or an enabler?
 
 2. **Outline the training approach (themes per audience):**
@@ -52,19 +54,17 @@ None — this is a Phase 0 Govern skill.
    - Create champion development path: training curriculum, certification support, community of practice
    - Plan regular champion meetups for knowledge sharing and escalation
 
-4. **Define gamification and incentives:**
-   - **Recognition programs** — security hero of the month, bug bounty leaderboard, responsible disclosure acknowledgments
-   - **Competitions** — capture-the-flag events, phishing simulation contests, secure coding challenges
-   - **Career incentives** — security certifications as professional development, champion role on performance reviews
-   - **Team metrics** — security scorecard per team (vulnerability fix rate, training completion, incident response time)
+4. **Define incentives:**
+   - **Recognition programs** — thanks for a good report, without a contest
+   - **Exercises** — capture-the-flag events and secure coding challenges, without ranking people
+   - **Career incentives** — security certifications as professional development
    - Ensure incentives reward reporting, not just prevention (avoid blame culture)
 
 5. **Set measurement criteria:**
-   - **Phishing simulation results** — click rate trend over time (target: <5% click rate)
-   - **Training completion rates** — percentage of staff completing required modules on time (target: >95%)
+   - **Phishing simulation results** — totals only; agreed first with whoever answers for staff and privacy
+   - **Training completion rates** — percentage of staff completing required modules on time
    - **Incident reporting rates** — number of security concerns reported by staff (higher is better; indicates trust)
    - **Time to report** — average time between suspicious activity and report submission
-   - **Security champion engagement** — champion activity metrics (reviews conducted, issues raised, training delivered)
    - Define reporting cadence and dashboard requirements
 
 6. **Write the artifact** — append to `.singularskills/security/<project>/00-govern.md` under a `## Security Culture` section. Create the file with a `# Govern — <project>` heading if it does not exist; if a `## Security Culture` section already exists, replace only that section. The section contains:
@@ -74,16 +74,16 @@ None — this is a Phase 0 Govern skill.
    ### Security Culture Program
 
    Include sections:
-   - **Current State Assessment** — awareness maturity and key gaps
+   - **Current State** — what the material shows, and key gaps
    - **Training Approach** — themes, cadence and audiences; the role-based curriculum is produced by `/security-security-training`
    - **Security Champions Program** — structure, responsibilities, and development path
-   - **Gamification & Incentives** — recognition, competitions, and career incentives
+   - **Incentives** — recognition, exercises, and career incentives
    - **Measurement Framework** — KPIs, targets, and reporting cadence
 
 ## Output
 
 The security culture program appended to `.singularskills/security/<project>/00-govern.md`. Present a summary to the user highlighting:
-- Current awareness maturity assessment
+- Current state
 - Training approach — themes, cadence and audiences (curriculum via `/security-security-training`)
 - Security champions program structure
 - Key metrics and measurement targets

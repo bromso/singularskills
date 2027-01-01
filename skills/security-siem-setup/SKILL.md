@@ -30,10 +30,12 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the log sources, their volume, and the tool in use or wanted. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Select SIEM platform:**
-   - Evaluate platforms based on requirements (Splunk, Elastic SIEM, Microsoft Sentinel, Sumo Logic, Google Chronicle, IBM QRadar)
+   - Platform: what the team has; otherwise look up two or three and name the page
    - Consider: log volume capacity, query performance, built-in detection rules, integration ecosystem, cost model (per-GB vs. per-user vs. capacity-based)
    - Assess cloud-native vs. on-premises vs. hybrid deployment
    - Evaluate managed SIEM services vs. self-hosted for operational overhead
@@ -42,7 +44,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 2. **Define data sources and ingestion:**
    - Map all data sources to be ingested (firewalls, endpoints, cloud providers, applications, identity providers, network devices)
    - Define ingestion methods per source (agent-based, syslog, API, cloud-native connectors)
-   - Estimate daily log volume per source for capacity planning
+   - Daily log volume per source, as measured in the user's system
    - Design data normalization and enrichment pipelines (common schema, geo-IP, threat intelligence)
    - Plan for data quality monitoring (detect ingestion gaps, parsing failures, delayed logs)
 
@@ -56,7 +58,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Map each rule to MITRE ATT&CK techniques for coverage analysis
 
 4. **Build dashboards:**
-   - **Security posture** — overall risk score, open alerts by severity, detection coverage, SLA compliance
+   - **Security posture** — open alerts by severity, detection coverage, SLA compliance
    - **Active incidents** — current incident timeline, affected systems, response status, assigned responders
    - **Compliance status** — control effectiveness, audit findings, policy compliance metrics
    - **Threat trends** — attack frequency over time, top threat categories, geographic distribution
@@ -64,10 +66,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Design dashboard hierarchy (executive summary, SOC analyst view, detailed investigation view)
 
 5. **Define retention and storage tiers:**
-   - **Hot tier** (0-30 days) — full-speed search, real-time correlation, active investigation
-   - **Warm tier** (30-90 days) — reduced search speed, historical investigation, trend analysis
-   - **Cold tier** (90 days - 1 year) — archived, compliance retention, restored on-demand
-   - **Frozen/archive** (1-7 years) — long-term compliance, minimal access, lowest cost
+   - Hot, warm, cold and archive tiers: periods are the user's or a proposal; a period set by law comes from the law's own page, otherwise `not checked`
    - Define automated tier transition policies
    - Plan storage cost optimization (compression, deduplication, selective retention)
 
@@ -86,7 +85,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
    Include sections:
    - **Platform Selection** — chosen SIEM with evaluation criteria and justification
-   - **Data Sources** — all sources with ingestion method and volume estimate
+   - **Data Sources** — all sources with ingestion method and measured volume
    - **Correlation Rules** — detection rules with MITRE ATT&CK mapping
    - **Dashboards** — dashboard inventory with audience and key metrics
    - **Retention Strategy** — storage tiers, retention periods, and cost optimization
@@ -97,7 +96,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 The SIEM architecture appended to `.singularskills/security/<project>/03-detect.md`. Present a summary to the user highlighting:
 - Chosen SIEM platform and key decision factors
-- Data sources to be ingested and estimated daily volume
+- Data sources to be ingested 
 - Correlation rules and MITRE ATT&CK coverage
 - Dashboard hierarchy and key operational views
 

@@ -33,6 +33,8 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 **When it is missing,** use what the user gives instead: a file, an export, a description or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what would change the result: the repositories, and the checks that run today. List what is missing under **Open questions** and never fill it with a guess. Ask first only when nothing useful can be written without the answer; if none comes, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, and say so.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
 ## Process
 
 1. **Define testing types and scope:**
@@ -40,14 +42,11 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - **DAST (Dynamic Application Security Testing)** — test running application by sending crafted requests; run against staging environment
    - **SCA (Software Composition Analysis)** — analyze dependencies for known vulnerabilities and license issues; run in CI on every commit
    - **IAST (Interactive Application Security Testing)** — instrument running application during testing to detect vulnerabilities in real-time
-   - **Penetration testing** — manual and automated testing by security experts; annual minimum plus after major architectural changes
+   - **Penetration testing** — manual and automated testing by security experts; after major architectural changes
    - Define scope per testing type (which repositories, applications, environments)
 
 2. **Select tools per testing type:**
-   - **SAST** — evaluate Semgrep, CodeQL, SonarQube, Checkmarx, Snyk Code (consider language support, custom rule capability, false positive rate)
-   - **DAST** — evaluate OWASP ZAP, Burp Suite, Nuclei, HCL AppScan (consider API testing support, authentication handling)
-   - **SCA** — evaluate Snyk, Dependabot, Renovate, OWASP Dependency-Check (consider advisory database coverage, license detection)
-   - **IAST** — evaluate Contrast Security, Hdiv (consider language support, performance overhead)
+   - What the team has; otherwise look up two or three per type and name the page
    - **Pen testing** — define in-house vs. third-party engagement model, scope, and frequency
    - Document selection criteria and chosen tools with justification
 
@@ -60,7 +59,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
    - Define which checks are blocking (fail the build) vs. advisory (warn but allow)
 
 4. **Establish finding triage process:**
-   - Define severity-based SLAs: critical (fix within 48 hours), high (1 week), medium (1 sprint), low (next quarter)
+   - Deadlines per severity are the user's, otherwise a proposal
    - Assign finding ownership (the team that owns the code owns the fix)
    - Create triage workflow: new finding -> validate (true/false positive) -> assign -> fix -> verify -> close
    - Define escalation path for SLA breaches
@@ -74,10 +73,7 @@ Read `.singularskills/security/<project>/00-govern.md` when it exists.
 
 6. **Define testing cadence:**
    - SAST and SCA: every commit (automated in CI)
-   - DAST: weekly against staging, plus on-demand for new features
-   - Penetration testing: annually minimum, plus after major changes (new auth system, new data flow, major architecture change)
-   - Red team exercises: annually for mature organizations
-   - Tabletop exercises: quarterly to test incident response
+   - DAST, penetration tests and exercises: how often is a proposal
 
 7. **Write the artifact** — append to `.singularskills/security/<project>/03-detect.md` under a `## Security Testing` section. Create the file with a `# Detect — <project>` heading if it does not exist; if a `## Security Testing` section already exists, replace only that section. The section contains:
 

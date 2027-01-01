@@ -1,6 +1,6 @@
 ---
 name: security-security-checklist
-description: Generate a security checklist for one situation — new service, API launch, migration, release, vendor onboarding — scoring auth, data, logging, dependency, secrets and infrastructure items, with go-live blockers. Use when the user is about to launch, deploy or migrate something and wants a quick go/no-go security check. Not for an in-depth API audit; see /security-api-security.
+description: Generate a security checklist for one situation — new service, API launch, migration, release, vendor onboarding — going through auth, data, logging, dependency, secrets and infrastructure items, with go-live blockers. Use when the user is about to launch, deploy or migrate something and wants a quick go/no-go security check. Not for an in-depth API audit; see /security-api-security.
 metadata:
   argument-hint: "[project] [--skip-checks]"
 ---
@@ -21,6 +21,10 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
 
 **Open weaknesses stay out of git.** Write open weaknesses and named accounts to `.singularskills/security/<project>/private/<this skill>-<what was looked at>-<YYYY-MM-DD>.md`, after writing `.singularskills/security/<project>/private/.gitignore` with the single line `*` if it is missing. Never change another day's file; add to today's. Compare with the newest list of the same scope, there or in an older phase file. A weakness is fixed only when the same check has covered the same place again, or a person confirms it. When that list is named but not here, ask for it and call nothing new or fixed. The phase file, or the skill's own, names no system, place or account beside a weakness: it holds counts per severity and, under **Decisions**, the list's name and the role that has it. Leave an older list there until the user agrees to move it. Tell the user what git still holds, and that the new list exists only in this folder and needs a copy where only the right people can read it.
 
+**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.
+
+**Only a person accepts a risk.** Record their role, the date, the reason and when it ends. Without these, write `not decided`. No score, level or cost accepts a risk by itself.
+
 ## Process
 
 1. **Determine context from <project>:**
@@ -39,7 +43,7 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
    **Data protection:**
    - [ ] Data classification applied to all data types
    - [ ] Encryption at rest enabled for sensitive data
-   - [ ] Encryption in transit enforced (TLS 1.2+ minimum)
+   - [ ] Encryption in transit enforced (TLS 1.2 or later, 1.3 where the clients allow it)
    - [ ] PII handling compliant with applicable regulations
    - [ ] Data retention and deletion policies defined
 
@@ -78,13 +82,13 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
    - [ ] Third-party risk assessment completed (if vendor involved)
 
 3. **Score each item:**
-   - Mark each item as: Done, Not Done, N/A, or Partial
-   - Calculate completion percentage overall and per category
-   - Identify items that are blockers for go-live vs. items that can be addressed post-launch with accepted risk
+   - Mark each item as: Done (something shows it), Said by the user, Not Done, N/A, or Partial
+   - Count the items per mark
+   - Identify items that are blockers for go-live vs. items that can wait, if a person decides so
 
 4. **Prioritize by risk:**
    - Rank not-done items by risk impact (what is the worst-case scenario if this is missing?)
-   - Identify must-fix items before proceeding vs. acceptable-risk items
+   - Identify must-fix items before proceeding vs. items waiting for a decision
    - Provide remediation guidance for each not-done item
 
 5. **Write the artifact** to `.singularskills/security/<project>/security-checklist.md`. When the file exists, read it first and keep what this request does not change. Its heading:
@@ -93,18 +97,18 @@ Generate a context-specific security checklist for "$ARGUMENTS" covering applica
 
    Include sections:
    - **Context** — scenario and scope of checklist
-   - **Checklist** — the items that are done or not applicable, with status
-   - **Score Summary** — completion percentage per category and overall
-   - **Not done** — how many, and how many of them are blockers; the items, the blockers, what waits for a decision and how to address each in `private/`
+   - **Checklist** — the items that are done, said by the user or not applicable, with their mark
+   - **Counts** — items per mark and category
+   - **Not done** — how many, and how many of them are blockers; the items, the blockers, what waits for a decision, with what a person has accepted, and how to address each in `private/`
 
    Alternatively, present the checklist directly to the user if no output file is appropriate.
 
 ## Output
 
 The security checklist written to `.singularskills/security/<project>/security-checklist.md` or presented directly. Present a summary to the user highlighting:
-- Overall completion score
+- Counts per mark
 - Critical blockers that must be addressed
-- Items deferred with risk acceptance
+- Items waiting for a decision
 - Top priority remediation actions
 
 End the artifact with this paragraph, verbatim:

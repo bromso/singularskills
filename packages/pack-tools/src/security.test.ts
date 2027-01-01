@@ -237,3 +237,83 @@ describe("secrets, open weaknesses and order in a breach", () => {
 		expect(body("compliance-compliance-questionnaire")).toMatch(/\bgit\b/);
 	});
 });
+
+const FACTS =
+	"**Known, proposed or not checked.** State as fact only what the user's material, or a page you opened, shows. A CVE number, a severity score, a patch, a known attack, a law or a standard's clause that you did not open is marked `not checked`. A deadline, target, frequency or budget is the user's own; otherwise mark it `proposal`, in a policy or a plan once for all, under **Open questions**. A figure nobody has measured is `not measured`. What the material settles is used, not asked or hedged.";
+const READ =
+	"**What was read.** Name the commit or the export's date, what was read and what was not. Each finding has a file and line, or the row of the export it stands in. Where nothing was found, write `nothing found in what was read`, never pass, safe or compliant. Change nothing, install nothing and send no code or package list to a service without a yes. Run nothing against a live system unless the user says that they own it or have written permission.";
+const ACCEPT =
+	"**Only a person accepts a risk.** Record their role, the date, the reason and when it ends. Without these, write `not decided`. No score, level or cost accepts a risk by itself.";
+
+describe("nothing invented", () => {
+	test("FACTS, READ and ACCEPT stand where they belong", () => {
+		expect(skillsWith(FACTS)).toEqual(the38);
+		expect(skillsWith(READ)).toEqual(
+			s([
+				"secure-coding",
+				"api-security",
+				"iac-security",
+				"container-security",
+				"dependency-scan",
+				"secrets-management",
+				"vulnerability-assessment",
+				"attack-surface",
+			]),
+		);
+		expect(skillsWith(ACCEPT)).toEqual(
+			s([
+				"risk-appetite",
+				"risk-assessment",
+				"security-checklist",
+				"compliance-gap",
+				"vulnerability-assessment",
+				"iac-security",
+			]),
+		);
+	});
+	test("no invented score, assurance or outdated list", () => {
+		const gone =
+			/multiplier|effective risk|0\.5 x|maturity level|completion percentage|coverage percentage|pass\/fail|leaderboard|performance reviews|XML External Entities|A\.5 through A\.18|PR\.AC-1|security-controls-matrix|pip safety|7 years|maturity stage|awareness maturity|posture score|scorecard|overall risk score|composite risk|overall threat level|estimated effort|5 whys|gamif|pinning/i;
+		const files = [
+			...security.flatMap((n) => [
+				`skills/${n}/SKILL.md`,
+				...(existsSync(path.join(skillsRoot, n, "references"))
+					? readdirSync(path.join(skillsRoot, n, "references"), {
+							recursive: true,
+							encoding: "utf8",
+						})
+							.filter((f) => f.endsWith(".md"))
+							.map((f) => `skills/${n}/references/${f}`)
+					: []),
+			]),
+			...readdirSync(path.join(repoRoot, "references/security")).map(
+				(f) => `references/security/${f}`,
+			),
+		];
+		expect(
+			files.flatMap((f) =>
+				read(f)
+					.split("\n")
+					.filter((l) => gone.test(l))
+					.map((l) => `${f}: ${l}`),
+			),
+		).toEqual([]);
+	});
+	test("no copy of the controls matrix is left", () => {
+		expect(
+			allSkills.filter((n) =>
+				existsSync(path.join(skillsRoot, n, "references/security-controls-matrix.md")),
+			),
+		).toEqual([]);
+	});
+	test("security-training writes to private/ and makes it ignore itself", () => {
+		expect(body("security-security-training")).toContain("private/.gitignore");
+	});
+	test("the two framework skills lead on", () => {
+		expect(body("security-compliance-gap")).toMatch(/^ {2}replaced-by: compliance-assess$/m);
+		expect(body("security-compliance-map")).toMatch(
+			/^ {2}replaced-by: compliance-cross-regulation-map$/m,
+		);
+		expect(body("security-compliance-map")).not.toContain("## Process");
+	});
+});
