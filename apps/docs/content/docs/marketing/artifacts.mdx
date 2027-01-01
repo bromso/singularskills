@@ -9,12 +9,10 @@ kind: overview
 | Phase | File | What It Contains |
 |-------|------|-----------------|
 | Strategy | `00-strategy.md` | Buyer personas (demographics, JTBD, pain points), competitor profiles and positioning matrices, pricing analysis (models, tiers, psychology), value propositions, messaging frameworks, go-to-market context |
-| Reach | `01-reach.md` | Content pillars and editorial calendars, SEO audit results and keyword opportunities, AI search optimization strategy, programmatic SEO templates, site architecture plans, social content templates and schedules, community strategy, directory submission plans, launch playbooks |
+| Reach | `01-reach.md` | Content pillars and editorial calendars, SEO audit results and keywords by relevance, AI search optimization strategy, programmatic SEO templates, site architecture plans, social content templates and schedules, community strategy, directory submission plans, launch playbooks |
 | Act | `02-act.md` | Copywriting (headlines, body, CTAs per surface), marketing psychology recommendations, landing page CRO analysis, form optimization, lead magnet concepts, free tool strategies, schema markup (JSON-LD templates) |
 | Convert | `03-convert.md` | Email drip sequences (full copy per email), paid ad campaign structures and budgets, ad copy variants and creative briefs, cold email templates, signup flow analysis, A/B test designs (hypothesis, variants, sample size), sales battle cards and objection handling |
 | Engage | `04-engage.md` | Onboarding flow optimization, churn signal identification and intervention playbooks, referral program designs, paywall/upgrade CRO, popup strategies |
-
-A bypassed prerequisite (`--skip-checks`) is recorded as a `skipped` line in `.singularskills/log.jsonl`.
 
 ## Utility Artifacts
 
@@ -38,11 +36,18 @@ All artifacts are Markdown. Strategy work uses tables for matrices and compariso
 - **Ad creative** — Copy variants across platforms with character limits and A/B test plans
 - **Analytics plans** — Event taxonomies, attribution models, dashboard specifications
 
+## Text to Publish
+
+Copy, ads, emails, posts, listings and popups stand apart from the notes about them. Name a file, and the text goes there alone; otherwise it stands in the phase file and last in the reply. What was left out, the other variants and the questions to you come before it.
+
 ## Cross-Domain References
 
-Marketing artifacts connect to several other domains:
+These domains read marketing's files when they exist:
 
-- **Branding** reads `00-strategy.md` for positioning and messaging alignment
-- **Research** provides insights that feed into buyer personas and competitor analysis
-- **Development** reads `02-act.md` for schema markup and technical SEO requirements
-- **Legal** reviews ad copy and email sequences for compliance
+- **Analytics** reads `00-strategy.md`, `03-convert.md` and `analytics-tracking.md` for the questions, the A/B tests and what is measured
+- **Branding** reads marketing's text when it audits the brand
+- **Coaching** reads `00-strategy.md` when it reviews a strategy
+- **Sales** reads `00-strategy.md` for the audience, the positioning and the battle cards
+- **Support** reads `00-strategy.md` for the customer journey
+
+Marketing does not open the files of research or branding by itself. Name a file, such as the brand voice or the research findings, and it is used.

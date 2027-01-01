@@ -300,3 +300,55 @@ describe("task 3", () => {
 		).toEqual([]);
 	});
 });
+
+describe("the docs", () => {
+	const dir = "apps/docs/content/docs";
+	const pages = () =>
+		readdirSync(path.join(repoRoot, dir, "marketing"))
+			.filter((f) => f.endsWith(".mdx"))
+			.map((f): [string, string] => [f, read(`${dir}/marketing/${f}`)]);
+	test("no invented figures, no fear and no rule the skills dropped", () => {
+		const gone =
+			/monthly searches|880 searches|500\+|15%|40%|85%|viral coefficient: 0|4U|60 seconds|what you'll lose|Unlike generic|enforce phase ordering|scripts\/gate\.sh|5-8 competitors|rich search results — FAQ|personalization, and compliance/;
+		expect(
+			pages()
+				.filter(([, t]) => gone.test(t))
+				.map(([f]) => f),
+		).toEqual([]);
+	});
+	test("the example shows what a missing source looks like", () => {
+		const t = read(`${dir}/marketing/examples.mdx`);
+		for (const s of ["`proof missing`", "`not known`", "`proposal`"]) expect(t).toContain(s);
+	});
+	test("the overview says what each phase reads", () => {
+		const t = read(`${dir}/marketing/index.mdx`);
+		expect(t).toContain("## Order");
+		expect(t).not.toContain("## Quality Gates");
+	});
+	test("the artifacts page names the domains that do read marketing's files, and no other", () => {
+		const t = read(`${dir}/marketing/artifacts.mdx`).split("## Cross-Domain References")[1];
+		const named = [...t.matchAll(/^- \*\*(\w+)\*\*/gm)].map((x) => x[1].toLowerCase()).sort();
+		const readers = new Set(
+			allSkills
+				.filter(
+					(n) => !n.startsWith("marketing-") && body(n).includes(".singularskills/marketing/"),
+				)
+				.map((n) => n.split("-")[0]),
+		);
+		expect(named).toEqual([...readers].sort());
+	});
+	test("no page says that marketing reads research or branding by itself", () => {
+		const claims =
+			/\*\*Marketing\*\* reads|read by Design, Marketing|read by Marketing|referenced by Marketing|Marketing (validates|checks) brand compliance/;
+		for (const f of [
+			"research/artifacts.mdx",
+			"branding/artifacts.mdx",
+			"branding/storage.mdx",
+			"overview/artifacts.mdx",
+			"overview/comparisons.mdx",
+			"overview/storage.mdx",
+			"overview/what-is-singularskills.mdx",
+		])
+			expect(read(`${dir}/${f}`), f).not.toMatch(claims);
+	});
+});
