@@ -28,7 +28,9 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
-**When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: what a reward may cost, and what a customer is worth. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
+**When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what the material leaves open and would change the text: what a reward may cost, and what a customer is worth. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
+
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
 
 ## Process
 

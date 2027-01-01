@@ -10,7 +10,7 @@ metadata:
 
 # Social Content
 
-Develop a social media content strategy for "$ARGUMENTS". Plan content themes, formats, posting schedule, and platform-specific tactics.
+Develop a social media content strategy for "$ARGUMENTS".
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"marketing-social-content","workflow":"marketing","phase":1,"project":"<project>","event":"skipped","artifact":"01-reach.md","note":"<reason or \"none given\">"}`.
 
@@ -28,13 +28,15 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
-**When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: who it is for, the channels in use, and what has been posted. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
+**When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, and ask there, once, only for what the material leaves open and would change the text: who it is for, the channels in use, and what has been posted. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
 **Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
 
-**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened for this work, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
+**Text for publication says only what has a source.** Every feature, offer, guarantee, number, result, name, rating, deadline and limit, and every claim about a competitor, comes from something the user gave, or from a page you opened, named in your reply with the day you opened it. An offer, a guarantee, a figure, a proof, a quotation or a claim about a competitor in an earlier phase file counts only with the source it names; a feature from there is listed in your reply for the user to confirm, and what is marked `proposal` is not published. Who it is for, what problem it solves and why that matters may be said vividly without proof, as long as no result is promised. Leave the rest out, never fill the place with an example that looks real, and say in your reply what was left out and the quickest way to get it. A condition stands with its claim in every line that can be read alone; where both do not fit, make a smaller claim that is true by itself. Words given as someone's are copied exactly. A quotation, a customer's name or a logo that is not already on the user's own public page needs the user's word that it may be published. No false urgency, no fake scarcity.
 
-**The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle, and name the page behind any claim the user did not give you.
+**The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle.
+
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
 
 ## Process
 
@@ -44,14 +46,11 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 2. **Platform selection:**
    - Where is the target audience most active? (LinkedIn, X/Twitter, Instagram, TikTok, YouTube, Reddit)
-   - Match platforms to audience personas and content types
    - Recommend primary (1-2) and secondary (1-2) platforms
 
 3. **Content themes and formats:**
-   - Map content pillars to social-native formats
    - Per platform: what formats perform best (carousels, threads, short video, images, text)? A suggestion unless the user's figures show it
    - Content mix: educational, entertaining, promotional, community (suggest a ratio, unless the user's figures show one)
-   - User-generated content and community engagement opportunities
 
 4. **Create content templates:**
    - 3-5 repeatable content templates per primary platform
@@ -59,8 +58,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Hashtag and keyword strategy per platform
 
 5. **Scheduling and cadence:**
-   - Recommended posting frequency per platform
-   - Best posting times for the audience: a suggestion unless the user's figures show them
+   - Posting frequency and times per platform: a suggestion unless the user's figures show them
    - Content batching and repurposing workflow
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Social Content` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Social Content` section already exists, replace only that section. The section contains:

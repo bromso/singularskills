@@ -21,6 +21,8 @@ Plan analytics and event tracking for "$ARGUMENTS". Design measurement framework
 
 None — this is a utility skill that works across all phases.
 
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
+
 ## Process
 
 1. **Read context** (if available):
