@@ -75,12 +75,6 @@
 		"03": ["00-assess.md"],
 		"04": ["00-assess.md"]
 	},
-	"marketing": {
-		"01": ["00-strategy.md"],
-		"02": ["00-strategy.md"],
-		"03": ["00-strategy.md"],
-		"04": ["00-strategy.md"]
-	},
 	"ops": {
 		"02": ["01-inventory.md"],
 		"03": ["02-slos.md"],
