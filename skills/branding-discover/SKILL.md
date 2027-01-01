@@ -14,6 +14,10 @@ Research the brand landscape for "$ARGUMENTS". Gather insights about the busines
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"branding-discover","workflow":"branding","phase":1,"project":"<project>","event":"skipped","artifact":"01-discover.md","note":"<reason or \"none given\">"}`.
 
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the brand, a client's too, never a competitor, an agency or a person. When the first word typed is not its name, use the only folder in `.singularskills/branding/` if the request is about the same one; otherwise give it a short name yourself and say so. Ask only when several folders fit.
+
+A new identity for a brand that has a folder gets a folder of its own, such as `<project>-rebrand`, also outside a workflow; say so. Read the old folder's five files as the current brand and change nothing in them.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 1 (Discover) of the Brand Identity Process workflow (`branding`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `branding` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole Brand Identity Process workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.
@@ -26,7 +30,7 @@ None — this is the first phase.
 
 ## Process
 
-1. **Ask the user key discovery questions:**
+1. Read `.singularskills/research/<project>/` when it exists. **Ask the user key discovery questions:**
    - What does the business do? What problem does it solve?
    - Who is the target audience? (demographics, psychographics)
    - Who are the main competitors?
@@ -48,7 +52,7 @@ None — this is the first phase.
    - Use WebSearch to understand the target audience's preferences, behaviors, and expectations
    - Document audience personas with needs and pain points
 
-5. **Write the artifact** to `.singularskills/branding/<project>/01-discover.md` with sections:
+5. **Write the artifact** to `.singularskills/branding/<project>/01-discover.md`. When the file exists, read it first and keep what this request does not change. Sections:
    - **Business Overview** — what the business does, its goals
    - **Existing Brand Audit** — current assets, strengths, weaknesses (if applicable)
    - **Competitive Landscape** — competitor brand analysis

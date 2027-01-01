@@ -2,14 +2,14 @@
 name: coaching-strategy
 description: Review a business plan, positioning or product strategy as a business strategist — value proposition, positioning, moat, problem fit, growth, pricing, risks and metrics — in a scored coaching report. Use when the user wants a critical second opinion on their strategy document or pitch before acting on it. Not for creating a brand platform; see /branding-strategy.
 metadata:
-  argument-hint: "<file-or-topic> [--skip-checks]"
+  argument-hint: "[file-or-topic]"
 ---
 
 # Strategy Coaching
 
 Review "$ARGUMENTS" through the lens of a business strategist. Provide mentorship feedback on market positioning, competitive differentiation, value proposition, and growth strategy.
 
-**Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Derive `<project>` from the argument by taking its basename without extension and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"coaching-strategy","workflow":"coaching","phase":null,"project":"<project>","event":"skipped","artifact":"<artifact file>","note":"<reason or \"none given\">"}`.
+**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead.
 
 ## Prerequisites
 
@@ -21,8 +21,9 @@ None — this is a utility skill that can run anytime.
 
 1. **Read the target:**
    - Read the business plan, strategy document, product spec, or positioning doc specified in "$ARGUMENTS"
-   - If marketing artifacts exist (`.singularskills/marketing/`), read relevant strategy docs
-   - If branding artifacts exist (`.singularskills/branding/`), read the brand platform
+   - If marketing artifacts exist (`.singularskills/marketing/`), read relevant strategy docs, only of the same brand or product; when it is not clear whose they are, leave them and say so
+   - If branding artifacts exist (`.singularskills/branding/`), read the brand platform, only of the same brand or product; when it is not clear whose they are, leave them and say so
+   - Read the project in `.singularskills/research/` that is about the same product
 
 2. **Read reference material:**
    - Read `references/feedback-format.md` for output structure
@@ -38,6 +39,8 @@ None — this is a utility skill that can run anytime.
    - **Metrics:** Are success metrics defined and measurable?
 
 4. **Write the coaching report** to `.singularskills/coaching/<project>/strategy-review.md` following the feedback format.
+
+   **The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path or address>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it. In a file the user named, say only whether git takes that file.
 
 ## Output
 

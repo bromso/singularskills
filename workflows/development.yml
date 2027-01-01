@@ -10,7 +10,7 @@ phases:
   - phase: 2
     title: Build
     artifact: 02-build.md
-    requires: [01-plan.md]
+    requires: []
     skills: [development-build]
   - phase: 3
     title: Test

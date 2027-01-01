@@ -15,6 +15,8 @@ Map what "$ARGUMENTS" runs in production, who depends on it, and how it is watch
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"ops-service-inventory","workflow":"ops","phase":1,"project":"<project>","event":"skipped","artifact":"01-inventory.md","note":"<reason or \"none given\">"}`.
 
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the system that is run; a service or a journey that belongs to a system with a folder goes in that folder. When the first word typed is not its name, use the only folder in `.singularskills/ops/` if the request is about the same one; otherwise give it a short name yourself and say so. Ask only when several folders fit.
+
 **Compute with code.** Perform every calculation (totals, balances, ratios, variances, projections) with a script — Bash, Python or a spreadsheet formula written to a file — and include the computation alongside the result. Never do arithmetic mentally.
 
 ## Prerequisites
@@ -47,7 +49,7 @@ None — this is the first phase.
 
 8. **Never touch live systems.** Do not run any command against a live system, and never say a command, alert or runbook was tested or verified; you write them for people to apply.
 
-9. **Write the artifact** to `.singularskills/ops/<project>/01-inventory.md` with sections **Services**, **Critical journeys**, **Dependencies**, **Tiers**, **Current state** and **Tooling**.
+9. **Write the artifact** to `.singularskills/ops/<project>/01-inventory.md` with sections **Services**, **Critical journeys**, **Dependencies**, **Tiers**, **Current state** and **Tooling**. When the file exists, read it first and keep what this request does not change.
 
 
 ## References

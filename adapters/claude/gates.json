@@ -35,12 +35,6 @@
 		"03": ["02-categorize.md"],
 		"04": ["03-reconcile.md"]
 	},
-	"branding": {
-		"02": ["01-discover.md"],
-		"03": ["01-discover.md", "02-strategy.md"],
-		"04": ["02-strategy.md", "03-verbal.md"],
-		"05": ["04-visual.md"]
-	},
 	"compliance": {
 		"01": ["00-scope.md"],
 		"02": ["00-scope.md"],
@@ -52,9 +46,6 @@
 		"03": ["02-define.md"],
 		"04": ["02-define.md", "03-ideate.md"],
 		"05": ["04-prototype.md"]
-	},
-	"development": {
-		"02": ["01-plan.md"]
 	},
 	"finance": {
 		"02": ["01-assess.md"],
@@ -74,13 +65,6 @@
 		"02": ["00-assess.md"],
 		"03": ["00-assess.md"],
 		"04": ["00-assess.md"]
-	},
-	"ops": {
-		"02": ["01-inventory.md"],
-		"03": ["02-slos.md"],
-		"04": ["03-alerting.md"],
-		"05": ["03-alerting.md", "04-runbooks.md"],
-		"06": ["02-slos.md"]
 	},
 	"project-management": {
 		"01": ["00-initiate.md"],

@@ -15,6 +15,8 @@ Create a detailed implementation plan for "$ARGUMENTS". Break the work into bite
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"development-plan","workflow":"development","phase":1,"project":"<project>","event":"skipped","artifact":"01-plan.md","note":"<reason or \"none given\">"}`.
 
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the feature or the change, never the repository. When the first word typed is not its name, use the only folder in `.singularskills/development/` if the request is about the same one; otherwise give it a short name yourself and say so. Ask only when several folders fit.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 1 (Plan) of the Plan-Build-Test-Ship workflow (`development`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `development` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise, unless the user named this skill, ask one question, since this is the first phase of its workflow: "Just this step, or the whole Plan-Build-Test-Ship workflow?" End your turn and wait; on the whole workflow, hand off the same way; on just this step, continue here.
@@ -53,7 +55,7 @@ None — this is the first phase of any development effort.
 
 5. **Write the plan** using the template from `references/plan-template.md`
 
-6. **Write the artifact** to `.singularskills/development/<project>/01-plan.md`
+6. **Write the artifact** to `.singularskills/development/<project>/01-plan.md`. When the file exists, read it first and keep what this request does not change. When `01-plan.md` is the plan for something else, give this feature a project name of its own; in a workflow, keep the old plan as `01-plan-<old feature>.md` and its log as `02-build-<old feature>.md` first.
 
 ## References
 
