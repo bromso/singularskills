@@ -42,7 +42,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md`. This skill works best
    - Test it against: Is it specific? Defensible? Meaningful to the audience?
 
 3. **Build the messaging framework:**
-   - Define 3-5 key messages, each with proof points
+   - Define 3-5 key messages, each with its proof and where that proof comes from, or `proof missing`
    - Map messages to personas (which message resonates with which audience?)
    - Define tone and voice guidelines for this product/campaign
    - Create a message hierarchy: primary → supporting → proof points
@@ -55,7 +55,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md`. This skill works best
 5. **Go-to-market context:**
    - What channels will be used? (informed by competitor analysis)
    - What is the launch or growth motion?
-   - What are the key milestones and success metrics?
+   - What are the key milestones and success metrics? From the user, or marked `proposal`
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/00-strategy.md` under a `## Product Marketing Context` section. Create the file with a `# Strategy — <project>` heading if it does not exist; if a `## Product Marketing Context` section already exists, replace only that section. Also compile the full strategy into a marketing brief using the template structure:
    - **Positioning Statement** — the core positioning

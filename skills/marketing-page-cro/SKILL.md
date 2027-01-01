@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the page, and its figures if there are any. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
@@ -39,7 +41,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 2. **Page audit (if URL provided):**
    - Use WebFetch to analyze the page
    - Evaluate: headline clarity, value proposition visibility, CTA prominence, social proof, objection handling
-   - Check page speed and mobile experience
+   - Page speed and mobile experience from the user's report
    - Identify friction points in the conversion path
 
 3. **Analyze page structure:**
@@ -58,8 +60,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **A/B test suggestions:**
    - Identify the highest-impact elements to test
-   - For each: hypothesis, variant description, expected impact
-   - Prioritize by potential uplift and ease of implementation
+   - For each: hypothesis, variant description, what you expect to change and why
+   - Order by how many visitors a change touches and how easy it is
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/02-act.md` under a `## Page CRO` section. Create the file with a `# Act — <project>` heading if it does not exist; if a `## Page CRO` section already exists, replace only that section. The section contains:
    - One `### <name>` part for each page, form, popup, ad set, sequence or batch, holding the points below. When the section already holds a text, with or without such a heading, keep it word for word, with its decisions and open questions; change it only when the request is about it, and say what you changed. A file the user names that already holds another text is not overwritten: write beside it under a new name and say so.
@@ -67,7 +69,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - **Recommendations** — prioritized by impact
    - **A/B Test Suggestions** — with hypotheses
    - **Wireframe Notes** — suggested layout changes
-   - **Expected Impact** — estimated conversion lift per change
 
 ## Output
 

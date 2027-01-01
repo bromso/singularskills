@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the steps a new user meets, and the figures if there are any. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
@@ -39,11 +41,11 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 2. **Define the "aha moment":**
    - What action or outcome makes users understand the product's value?
    - How quickly can a new user reach it?
-   - What's the current time-to-value?
+   - What's the current time-to-value? From the user's figures, otherwise `not measured`
 
 3. **Map the onboarding flow:**
    - Current onboarding steps (if URL or flow provided)
-   - Where do users drop off? (identify the biggest leak)
+   - Where do users drop off? From the user's figures, otherwise likely obstacles seen in the flow
    - Which steps are essential vs. optional?
    - Progressive disclosure: what can be deferred?
 
@@ -57,7 +59,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/04-engage.md` under a `## Onboarding CRO` section. Create the file with a `# Engage — <project>` heading if it does not exist; if a `## Onboarding CRO` section already exists, replace only that section. The section contains:
    - **Aha Moment Definition** — the activation event
-   - **Current Flow Assessment** — steps and drop-off points
+   - **Current Flow Assessment** — steps, and drop-off points or likely obstacles
    - **Recommended Flow** — optimized onboarding design
    - **In-App + Email Coordination** — how both channels work together
    - **Activation Metrics** — what to track

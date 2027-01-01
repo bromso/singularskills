@@ -21,6 +21,8 @@ Design revenue operations processes for "$ARGUMENTS". Plan pipeline management, 
 
 None — this is a utility skill. Works best with strategy and analytics context.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context** (if available):
@@ -30,7 +32,7 @@ None — this is a utility skill. Works best with strategy and analytics context
 2. **Define the revenue funnel:**
    - Map stages: visitor → lead → MQL → SQL → opportunity → customer
    - Define stage criteria: what qualifies a lead for each stage?
-   - Conversion rate benchmarks per stage
+   - The user's own rates per stage, or `not measured`
    - Handoff process between marketing and sales
 
 3. **Lead scoring model:**
@@ -52,7 +54,7 @@ None — this is a utility skill. Works best with strategy and analytics context
    - Tech stack recommendations: CRM, marketing automation, BI tools
 
 6. **Write the artifact** — write to `.singularskills/marketing/<project>/revops.md`. When the file exists, read it first and keep what this request does not change. It holds:
-   - **Revenue Funnel** — stages, criteria, benchmarks
+   - **Revenue Funnel** — stages, criteria, the user's own rates per stage, or `not measured`
    - **Lead Scoring Model** — scoring framework
    - **Attribution & Reporting** — model, dashboards, cadence
    - **Processes** — routing, SLAs, feedback loops
@@ -61,6 +63,6 @@ None — this is a utility skill. Works best with strategy and analytics context
 ## Output
 
 RevOps plan written to `.singularskills/marketing/<project>/revops.md`. Present a summary highlighting:
-- Funnel stages with conversion benchmarks
+- Funnel stages with the user's own rates per stage, or `not measured`
 - Lead scoring model overview
 - Key reports to build

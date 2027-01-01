@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: what would change, today's rate and the traffic. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
@@ -38,7 +40,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 2. **Define the test:**
    - What are you testing? (headline, CTA, layout, pricing, flow)
-   - Hypothesis format: "If we [change], then [metric] will [improve/decrease] by [amount], because [rationale]"
+   - Hypothesis format: "If we [change], then [metric] will [improve/decrease] by at least [the smallest effect worth finding], because [rationale]"
    - Primary metric (one clear success metric)
    - Secondary metrics (guard-rail metrics to watch)
 
@@ -51,8 +53,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 4. **Statistical planning:**
    - Current baseline metric (conversion rate, click rate, etc.)
    - Minimum detectable effect (MDE): what improvement is meaningful?
-   - Required sample size calculation
-   - Expected test duration based on traffic
+   - Required sample size and days, computed with a script for two or three effect sizes, so that the user can choose
+   - Without a baseline and traffic, write the hypothesis and the variants, put `not known` for size and days, and ask for the two figures. A variant claims nothing the user has not given
    - Statistical significance threshold (typically 95%)
 
 5. **Implementation plan:**
@@ -71,7 +73,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 ## Output
 
-A/B test plan appended to `.singularskills/marketing/<project>/03-convert.md`. Present the hypothesis and expected timeline to the user.
+A/B test plan appended to `.singularskills/marketing/<project>/03-convert.md`. Present the hypothesis, the variants, and the days or the two figures still needed to the user.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-ab-test-setup","workflow":"marketing","phase":3,"project":"<project>","event":"finished","artifact":"03-convert.md","note":""}`.
 

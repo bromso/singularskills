@@ -1,2 +1,2 @@
-description = "Plan directory and review-site submissions — G2, Capterra, Product Hunt, niche directories — ranked by traffic and backlink value, with listing copy and a review plan. Use when the user wants the product listed on software directories or needs more reviews on them."
+description = "Plan directory and review-site submissions — G2, Capterra, Product Hunt, niche directories — ranked by who reads them and what a listing takes, with listing copy and a review plan. Use when the user wants the product listed on software directories or needs more reviews on them."
 prompt = "Use the marketing-directory-submissions skill with these arguments: {{args}}"

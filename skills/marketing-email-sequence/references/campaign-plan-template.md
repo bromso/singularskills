@@ -6,7 +6,7 @@
 
 ## Target Segment
 - **Audience:** [Who]
-- **Segment size:** [Estimated reach]
+- **Segment size:** [with its source, or *unknown*]
 - **Current behavior:** [What they do now]
 - **Desired behavior:** [What we want them to do]
 
@@ -28,12 +28,12 @@
 
 ## Measurement Plan
 ### Primary Metrics
-| Metric | Baseline | Target | Measurement Method |
+| Metric | Baseline (with its source, or *unknown*) | Target (with its source, or *unknown*) | Measurement Method |
 |--------|----------|--------|--------------------|
 | | | | |
 
 ### Secondary Metrics
-| Metric | Baseline | Target | Measurement Method |
+| Metric | Baseline (with its source, or *unknown*) | Target (with its source, or *unknown*) | Measurement Method |
 |--------|----------|--------|--------------------|
 | | | | |
 

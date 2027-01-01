@@ -2,7 +2,7 @@
 
 ## Technical SEO
 - [ ] Site loads in under 3 seconds (Core Web Vitals: LCP < 2.5s)
-- [ ] Mobile-responsive design (passes Google Mobile-Friendly Test)
+- [ ] Mobile-responsive design
 - [ ] HTTPS enabled across all pages
 - [ ] XML sitemap submitted to Google Search Console
 - [ ] robots.txt properly configured
@@ -15,8 +15,8 @@
 - [ ] Proper 301 redirects for moved content
 
 ## On-Page SEO
-- [ ] Unique title tag per page (50-60 characters)
-- [ ] Unique meta description per page (150-160 characters)
+- [ ] Unique title tag per page (50-60 characters, a rule of thumb)
+- [ ] Unique meta description per page (150-160 characters, a rule of thumb)
 - [ ] One H1 per page containing primary keyword
 - [ ] Logical heading hierarchy (H1 → H2 → H3)
 - [ ] Primary keyword in first 100 words
@@ -29,8 +29,7 @@
 - [ ] Content matches search intent (informational, transactional, navigational)
 - [ ] Comprehensive topic coverage (vs. top-ranking competitors)
 - [ ] Original research, data, or insights where possible
-- [ ] Updated publication date on refreshed content
-- [ ] FAQ section for "People Also Ask" targeting
+- [ ] Publication date updated only when the content changed
 - [ ] Clear calls to action
 
 ## AI Search Optimization
@@ -43,5 +42,4 @@
 ## Off-Page SEO
 - [ ] Google Business Profile (if applicable)
 - [ ] Consistent NAP across directories (if local)
-- [ ] Quality backlink profile (no toxic links)
-- [ ] Social signals (shareable content, social profiles linked)
+- [ ] Quality backlink profile

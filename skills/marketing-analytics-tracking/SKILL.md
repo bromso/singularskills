@@ -1,6 +1,6 @@
 ---
 name: marketing-analytics-tracking
-description: Plan analytics and event tracking — measurement framework, event naming taxonomy, attribution model, UTM strategy and tool setup. Use when the user does not know what to track, is setting up GA4, Mixpanel or PostHog, or cannot tell which channels drive signups. Not for pipeline stages, lead scoring and revenue reporting; see /marketing-revops.
+description: Plan analytics and event tracking — measurement framework, event naming taxonomy, attribution model, UTM strategy and tool setup. Use when the user does not know what to track, is setting up GA4, Mixpanel or PostHog, or cannot tell which channels drive signups. Not for reading results you already have or for lead scoring; see /analytics-analysis or /marketing-revops.
 metadata:
   argument-hint: "[project] [--skip-checks]"
 ---
@@ -44,7 +44,7 @@ None — this is a utility skill that works across all phases.
    - First-touch vs. last-touch vs. multi-touch attribution
    - UTM parameter strategy
    - Cross-device and cross-session tracking considerations
-   - Privacy and consent requirements (GDPR, CCPA)
+   - Privacy and consent: name the countries; whoever answers for privacy settles what applies; list no requirement from memory
 
 5. **Tool recommendations:**
    - Analytics platform (GA4, Mixpanel, Amplitude, PostHog)

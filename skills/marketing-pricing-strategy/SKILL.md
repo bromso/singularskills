@@ -28,9 +28,12 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 Read `.singularskills/marketing/<project>/00-strategy.md` when it exists; otherwise work from what the user gives and the competitors' own pages.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
+   - The user's own price list and sales first
    - Read `.singularskills/marketing/<project>/00-strategy.md` for audience and competitor data
    - Read `references/race-framework-guide.md` for methodology reference
 
@@ -46,7 +49,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists; otherw
    - Annual vs. monthly pricing and discount strategy
 
 4. **Design tier structure:**
-   - Recommend tier names, price points, and feature allocation
+   - Recommend tier names, price points (proposals), and feature allocation
    - Apply the "good-better-best" framework
    - Identify the anchor tier (where most users should land)
    - Define upgrade triggers between tiers

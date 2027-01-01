@@ -60,7 +60,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - **Upgrade Trigger Design** — when and where to prompt
    - **Pricing Page Recommendations** — layout, copy, social proof
    - **A/B Test Ideas** — highest-impact tests
-   - **Expected Impact** — estimated conversion lift
 
 ## Output
 

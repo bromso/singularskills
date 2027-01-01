@@ -57,7 +57,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Recommend transparent use of urgency/scarcity
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/02-act.md` under a `## Marketing Psychology` section. Create the file with a `# Act — <project>` heading if it does not exist; if a `## Marketing Psychology` section already exists, replace only that section. The section contains:
-   - **Applicable Principles** — ranked by expected impact
+   - **Applicable Principles** — ranked: a judgement, marked so
    - **Implementation Recommendations** — specific, actionable per principle
    - **Ethical Considerations** — guardrails and transparency notes
    - **Priority Actions** — top 3 psychology-driven changes to make

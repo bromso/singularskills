@@ -190,3 +190,48 @@ describe("task 1", () => {
 			expect(read(f), f).not.toMatch(/marketing-[a-z-]+ · [^\n]*gate: passed/);
 	});
 });
+
+describe("task 2", () => {
+	const texts = (): [string, string][] => [
+		...marketing.flatMap((n): [string, string][] => [
+			[n, body(n)],
+			...(existsSync(path.join(skillsRoot, n, "references"))
+				? readdirSync(path.join(skillsRoot, n, "references"))
+						.filter((f) => f.endsWith(".md"))
+						.map((f): [string, string] => [`${n}/${f}`, read(`skills/${n}/references/${f}`)])
+				: []),
+		]),
+		...readdirSync(path.join(repoRoot, "references/marketing")).map((f): [string, string] => [
+			f,
+			read(`references/marketing/${f}`),
+		]),
+	];
+	const hits = (re: RegExp) =>
+		texts().flatMap(([n, t]) =>
+			t
+				.split("\n")
+				.filter((l) => re.test(l))
+				.map((l) => `${n}: ${l}`),
+		);
+	test("FIGURES in exactly the 19", () => {
+		expect(FIGURES_IN).toHaveLength(19);
+		expect(skillsWith(FIGURES)).toEqual(m(FIGURES_IN));
+	});
+	test("no line asks for a figure nobody can know", () => {
+		expect(
+			hits(
+				/expected (impact|cpc|cpa|conversion|viral|traffic|lead)|estimated (impact|reach|conversion|completion)|benchmarks? per stage|volume estimates|traffic potential|AI-generated\)/i,
+			),
+		).toEqual([]);
+	});
+	test("customer research answers first what customers say", () => {
+		const text = body("marketing-customer-research");
+		expect(text.match(/What customers say/g)).toHaveLength(2);
+		expect(text.indexOf("**What customers say**")).toBeLessThan(text.indexOf("**Personas**"));
+	});
+	test("no advice Google has retired", () => {
+		expect(
+			hits(/Mobile-Friendly Test|HowTo|SearchAction|FAQ snippets|toxic links|Social signals/),
+		).toEqual([]);
+	});
+});

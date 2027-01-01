@@ -28,16 +28,18 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is typically the first Strategy skill to run.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
-1. **Web research** to understand the target audience:
-   - Use WebSearch to find audience research, surveys, forum discussions, and industry reports about "<project>"
-   - Use WebFetch to read the most relevant sources in depth (aim for 5-8 quality sources)
+1. **Research the target audience.** Start from what the user has: interviews, survey answers, reviews, tickets, win and loss notes. Search the web for the category; use the product's name only when it is public. When the user has customers' own words, answer first what they say: each theme, how many of how many say it, and the phrases that come back. Then only the personas and the journey that the material supports; the web only for what it does not answer.
+   - Use WebSearch to find audience research, surveys, forum discussions, and industry reports about the category
+   - Use WebFetch to read the most relevant sources in depth
    - Look for: demographic data, behavioral patterns, purchase motivations, common objections
 
 2. **Build personas:**
-   - Create 2-3 detailed buyer personas based on findings
-   - For each: demographics, goals, frustrations, current solutions, decision-making process
+   - Create one for each clearly different kind of buyer the sources show, even if that is only one
+   - For each: demographics, goals, frustrations, current solutions, decision-making process; every trait names its source or says `assumed`
    - Identify the primary persona (highest value / most common)
 
 3. **Map jobs-to-be-done:**
@@ -57,7 +59,8 @@ None — this is typically the first Strategy skill to run.
    - Note where they research, who influences them, and what content they consume
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/00-strategy.md` under a `## Customer Research` section. Create the file with a `# Strategy — <project>` heading if it does not exist; if a `## Customer Research` section already exists, replace only that section. The section contains:
-   - **Personas** — 2-3 detailed buyer personas
+   - **What customers say** — each theme, how many of how many, and the phrases (only with customers' own words)
+   - **Personas** — one for each clearly different kind of buyer the sources show, even if that is only one
    - **Jobs to Be Done** — functional, social, emotional jobs
    - **Pain Points & Objections** — frustrations, barriers, common questions
    - **Buyer Journey** — stages, touchpoints, information needs
@@ -66,6 +69,7 @@ None — this is typically the first Strategy skill to run.
 ## Output
 
 Customer research appended to `.singularskills/marketing/<project>/00-strategy.md`. Present a summary highlighting:
+- What customers say: each theme and how many of how many
 - Primary persona profile
 - Top pain points discovered
 - Most important insight for messaging

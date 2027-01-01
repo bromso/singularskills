@@ -67,7 +67,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 Free tool strategy appended to `.singularskills/marketing/<project>/02-act.md`. Present a summary highlighting:
 - Recommended tool to build
-- Expected traffic and conversion potential
 - Connection to paid product
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-free-tool-strategy","workflow":"marketing","phase":2,"project":"<project>","event":"finished","artifact":"02-act.md","note":""}`.

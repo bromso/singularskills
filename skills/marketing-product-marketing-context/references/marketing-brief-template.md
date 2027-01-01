@@ -20,9 +20,9 @@
 - **We** [key differentiator]
 
 ## Messaging Framework
-| Audience | Key Message | Proof Points | Tone |
-|----------|-------------|--------------|------|
-| | | | |
+| Audience | Key Message | Proof Points | Source of the proof | Tone |
+|----------|-------------|--------------|---------------------|------|
+| | | | | |
 
 ## Competitive Positioning
 | Competitor | Strengths | Weaknesses | Our Advantage |
@@ -30,7 +30,7 @@
 | | | | |
 
 ## Success Metrics (KPIs)
-| RACE Phase | KPI | Current | Target | Timeline |
+| RACE Phase | KPI | Current (the user's figure or *not measured*) | Target (proposal unless the user set it) | Timeline |
 |------------|-----|---------|--------|----------|
 | Reach | | | | |
 | Act | | | | |

@@ -48,7 +48,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
      - Format (PDF, spreadsheet, tool, email course, quiz)
      - Value proposition (what problem it solves)
      - Effort to create (low/medium/high)
-     - Lead quality expectation (how qualified are leads this attracts?)
+     - Who it attracts and who it does not
 
 4. **Landing page and delivery:**
    - Recommended landing page structure for the lead magnet
@@ -67,7 +67,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 Lead magnet strategy appended to `.singularskills/marketing/<project>/02-act.md`. Present a summary highlighting:
 - Top lead magnet recommendation
-- Expected lead quality
+- Who it attracts and who it does not
 - Effort to create
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-lead-magnets","workflow":"marketing","phase":2,"project":"<project>","event":"finished","artifact":"02-act.md","note":""}`.

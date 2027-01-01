@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: who it is for, the channels in use, and what has been posted. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
@@ -43,8 +45,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 3. **Content themes and formats:**
    - Map content pillars to social-native formats
-   - Per platform: what formats perform best? (carousels, threads, short video, images, text)
-   - Content mix: educational, entertaining, promotional, community (recommend ratio)
+   - Per platform: what formats perform best (carousels, threads, short video, images, text)? A suggestion unless the user's figures show it
+   - Content mix: educational, entertaining, promotional, community (suggest a ratio, unless the user's figures show one)
    - User-generated content and community engagement opportunities
 
 4. **Create content templates:**
@@ -54,7 +56,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **Scheduling and cadence:**
    - Recommended posting frequency per platform
-   - Best posting times for the audience
+   - Best posting times for the audience: a suggestion unless the user's figures show them
    - Content batching and repurposing workflow
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Social Content` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Social Content` section already exists, replace only that section. The section contains:

@@ -62,7 +62,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - **Field Recommendations** — what to keep, remove, add
    - **UX Improvements** — layout, validation, copy
    - **Multi-Step Recommendation** — if applicable
-   - **Expected Impact** — estimated completion rate improvement
 
 ## Output
 

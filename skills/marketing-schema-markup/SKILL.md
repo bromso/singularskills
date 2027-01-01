@@ -1,6 +1,6 @@
 ---
 name: marketing-schema-markup
-description: Generate schema.org JSON-LD for a site's page types — Product, FAQ, Article, Breadcrumb and more — with an audit of existing markup and a testing plan. Use when the user wants rich results such as stars or FAQ snippets in Google, or asks for structured data code.
+description: Generate schema.org JSON-LD for a site's page types — Product, Article, Breadcrumb and more — with an audit of existing markup and a testing plan. Use when the user wants structured data code, or richer results in Google where Google still shows them.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: marketing
@@ -38,18 +38,19 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 2. **Identify applicable schema types:**
    - Organization, Product, SoftwareApplication, WebSite
-   - Article, BlogPosting, HowTo, FAQ, Review
-   - BreadcrumbList, SearchAction, VideoObject
+   - Article, BlogPosting, Review
+   - BreadcrumbList, VideoObject
    - Match schema types to page types
+   - Which types give rich results changes: check Google's current list, and say so when you could not.
 
 3. **Audit current markup (if URL provided):**
-   - Use WebFetch to check existing structured data
+   - Existing structured data from the page's source; when you see only its text, say that existing markup was not checked
    - Test with Google Rich Results Test patterns
    - Identify missing or incorrect markup
 
 4. **Generate schema markup:**
    - Write JSON-LD for each identified page type
-   - Include all recommended properties (not just required)
+   - Only properties whose value stands on the page or was given by the user. Leave out rating and review unless real customers' ratings stand on that page; Google shows no stars on pages marked up as a company or local business that controls the reviews of itself.
    - Ensure accuracy — schema must match visible page content
    - Validate against schema.org specification
 

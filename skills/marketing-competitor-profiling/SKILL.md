@@ -1,6 +1,6 @@
 ---
 name: marketing-competitor-profiling
-description: Analyze five to eight competitors — positioning, pricing, audience, strengths and weaknesses — and map the landscape to find market gaps and a differentiation angle. Use when the user asks who they compete with, how rivals position themselves or where the gap in the market is. Not for comparison pages against a named rival; see /marketing-competitor-alternatives.
+description: Analyze the main competitors — positioning, pricing, audience, strengths and weaknesses — and map the landscape to find market gaps and a differentiation angle. Use when the user asks who they compete with, how rivals position themselves or where the gap in the market is. Not for comparison pages against a named rival; see /marketing-competitor-alternatives.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: marketing
@@ -31,13 +31,14 @@ None — can be run independently or after customer-research.
 ## Process
 
 1. **Identify competitors:**
-   - Use WebSearch to find direct and indirect competitors for "<project>"
+   - Use WebSearch to find direct and indirect competitors. Search for the category; use the product's name only when it is public
    - Categorize: direct competitors, indirect competitors, potential future competitors
-   - Aim for 5-8 competitors to analyze
+   - As many competitors as the pages found support
 
 2. **Profile each competitor:**
    - Use WebFetch to read their website, pricing page, and key marketing pages
    - Document: value proposition, target audience, pricing model, key features, market position
+   - Each fact about a competitor names the page and the day it was opened; what no page shows is `not known`. What reviewers say is summed up, not quoted.
    - Note their messaging tone, brand positioning, and content strategy
 
 3. **Analyze strengths and weaknesses:**

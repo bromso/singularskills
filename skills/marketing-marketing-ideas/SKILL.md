@@ -21,6 +21,8 @@ Generate creative marketing campaign and growth ideas for "$ARGUMENTS". Brainsto
 
 None — this is a utility skill. Works best with strategy context but can run standalone.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context** (if available):
@@ -41,13 +43,13 @@ None — this is a utility skill. Works best with strategy context but can run s
    - **Data & tools:** free tools, reports, benchmarks that attract attention
 
 4. **Evaluate and rank:**
-   - For each idea: expected impact, effort, cost, risk, timeline
-   - Score by ICE (Impact, Confidence, Ease) framework
+   - For each idea: impact, effort, cost, risk, timeline
+   - Score by ICE (Impact, Confidence, Ease) framework: a judgement, marked so
    - Identify the "unfair advantage" ideas — things only "<project>" could do
 
 5. **Present to the user:**
    - Top 10 ideas ranked by ICE score
-   - For each: one-paragraph description, expected outcome, first step to execute
+   - For each: one-paragraph description, what it should lead to, first step to execute
    - Highlight the top 3 recommendations
 
 ## Output

@@ -1,6 +1,6 @@
 ---
 name: marketing-ai-seo
-description: Optimize a brand's visibility in AI search — ChatGPT, Perplexity, Google AI Overviews — by checking where it is cited and planning LLM-friendly content and entity signals. Use when the user asks why AI assistants do not mention their product or how to get cited in AI answers. Not for classic Google rankings; see /marketing-seo-audit.
+description: Optimize a brand's visibility in AI search — ChatGPT, Perplexity, Google AI Overviews — from the answers the user has seen, by planning LLM-friendly content and entity signals. Use when the user asks why AI assistants do not mention their product or how to get cited in AI answers. Not for classic Google rankings; see /marketing-seo-audit.
 metadata:
   argument-hint: "[project] [--skip-checks]"
   workflow: marketing
@@ -30,6 +30,8 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **When it is missing or does not hold what you need,** use what the user gives instead: a page, a file, an export or an answer. Write what can be written now, say in your reply what you took for granted, such as who the reader is, and ask there, once, for what would change the text: the address, the questions buyers ask, and answers the user has seen from AI tools. Ask first only when nothing useful can be written without the answer. List what is missing under **Open questions** and never fill it with a guess. When there is still nothing to build on after you asked, write no file, append the `finished` line of **Record the run** with `"artifact":null` and `"note":"no material; nothing written"`, say so and stop.
 
+**Figures.** In a plan or a review, a figure about the future, the market or someone's traffic is the user's own, or read from a source you name with its date or the day you opened it, or computed with a script from figures the user gave, with the inputs shown. Otherwise write `not known` and say what would show it. A target, a budget or a price that you suggest is marked `proposal`, with what it rests on. Opening a page shows its text, not its code, speed, ranking, traffic or conversion: take those from the user's report or the page's source, or write `not measured` and name the tool that measures it.
+
 ## Process
 
 1. **Read context:**
@@ -38,11 +40,10 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Read `references/seo-checklist.md` for AI search section
 
 2. **Audit current AI visibility:**
-   - Use WebSearch to check if "<project>" appears in AI-generated answers
-   - Test key queries in multiple AI search tools
+   - Ask the user for answers they have seen, or give them five questions to try. A web search does not show what an AI tool answers.
    - Note which competitors are being cited by AI
 
-3. **Analyze AI citation patterns:**
+3. **Analyze AI citation patterns**, stated as a hypothesis:
    - What content structure gets cited by LLMs? (lists, definitions, comparisons, data)
    - Which domains are most frequently cited in the category?
    - What makes content "LLM-friendly"? (clear structure, authoritative sources, direct answers)
@@ -51,7 +52,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
    - Content structure recommendations (clear H2s, direct answers, FAQ format)
    - Entity optimization (be clearly identifiable as an entity with consistent naming)
    - E-E-A-T signals (experience, expertise, authority, trust markers)
-   - Structured data to aid AI understanding
    - Citation-worthy content types (original research, data, tools, definitions)
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## AI SEO` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## AI SEO` section already exists, replace only that section. The section contains:

@@ -64,7 +64,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 Referral program design appended to `.singularskills/marketing/<project>/04-engage.md`. Present a summary highlighting:
 - Recommended incentive structure
-- Expected viral coefficient
 - Launch plan
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-referral-program","workflow":"marketing","phase":4,"project":"<project>","event":"finished","artifact":"04-engage.md","note":""}`.
