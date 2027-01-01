@@ -36,13 +36,13 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle.
 
-**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing. Look up each question in the material before you ask it: what is settled there is used, not asked again.
 
 ## Process
 
 1. **Read context:**
    - Read `.singularskills/marketing/<project>/00-strategy.md`, when it exists, for audience personas and messaging
-   - Read `.singularskills/marketing/<project>/01-reach.md` if it exists (for content pillars)
+   - Read `.singularskills/marketing/<project>/01-reach.md` if it exists
 
 2. **Platform selection:**
    - Where is the target audience most active? (LinkedIn, X/Twitter, Instagram, TikTok, YouTube, Reddit)
@@ -59,7 +59,6 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 5. **Scheduling and cadence:**
    - Posting frequency and times per platform: a suggestion unless the user's figures show them
-   - Content batching and repurposing workflow
 
 6. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Social Content` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Social Content` section already exists, replace only that section. The section contains:
    - One `### <name>` part for each page, form, popup, ad set, sequence or batch, holding the points below. When the section already holds a text, with or without such a heading, keep it word for word, with its decisions and open questions; change it only when the request is about it, and say what you changed. A file the user names that already holds another text is not overwritten: write beside it under a new name and say so.
@@ -71,12 +70,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 ## Output
 
-Social content strategy appended to `.singularskills/marketing/<project>/01-reach.md`. Present a summary highlighting:
-- Recommended platforms and why
-- Content mix ratio
-- Other hooks and your choice
-
-Then the posts.
+Social content strategy appended to `.singularskills/marketing/<project>/01-reach.md`. Present the platforms and why, the other hooks and your choice, then the posts.
 
 **Record the run.** After you have written your section, append this line to `.singularskills/log.jsonl` (the `started` line of Prerequisites, with `"event":"finished"`): `{"ts":"<ISO timestamp>","skill":"marketing-social-content","workflow":"marketing","phase":1,"project":"<project>","event":"finished","artifact":"01-reach.md","note":""}`.
 

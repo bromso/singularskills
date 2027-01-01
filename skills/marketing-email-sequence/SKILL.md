@@ -36,13 +36,13 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle.
 
-**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing. Look up each question in the material before you ask it: what is settled there is used, not asked again.
 
 ## Process
 
 1. **Read context:**
-   - Read `.singularskills/marketing/<project>/00-strategy.md`, when it exists, for audience and messaging
-   - Read `.singularskills/marketing/<project>/02-act.md` if it exists (for copy context)
+   - Read `.singularskills/marketing/<project>/00-strategy.md`, when it exists
+   - Read `.singularskills/marketing/<project>/02-act.md` if it exists 
    - Read `references/campaign-plan-template.md` for structure
 
 2. **Define sequence type:**
@@ -51,20 +51,18 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 3. **Design the sequence:**
    - Number of emails and days between
-   - For each: preview text, goal, key message, CTA
+   - For each: preview text, goal, key message
    - Trigger, entry and exit conditions; branches, if any
 
 4. **Write email copy:**
-   - 2-3 subject lines and the full body for each email
+   - 2-3 subject lines and the full body for each
    - Before a trial ends, say plainly when and how much will be charged and how to stop it
    - Marketing mail goes only to people who agreed to it, and every such mail has a way out; when the user does not know, ask
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/03-convert.md` under a `## Email Sequence` section. Create the file with a `# Convert — <project>` heading if it does not exist; if a `## Email Sequence` section already exists, replace only that section. The section contains:
    - One `### <name>` part for each page, form, popup, ad set, sequence or batch, holding the points below. When the section already holds a text, with or without such a heading, keep it word for word, with its decisions and open questions; change it only when the request is about it, and say what you changed. A file the user names that already holds another text is not overwritten: write beside it under a new name and say so.
-   - **Sequence Overview** — type, trigger, goal, timing
-   - **Flow Diagram** — visual sequence with branches
+   - **Sequence Overview** — type, trigger, goal, timing, branches
    - **Email Details** — per email: subject, body, CTA, timing
-   - **Personalization** — variables and segmentation
    - **Success Metrics** — clicks and orders first, then opens; targets marked `proposal`
 
 ## Output

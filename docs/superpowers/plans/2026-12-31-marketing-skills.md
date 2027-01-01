@@ -30,7 +30,7 @@
 - Nobody who builds reads `heldout/`, the scored answers, or the thin cases' keys before the answers are in.
 - No legal requirement and no platform rule is stated from memory: the page is opened before the sentence is written.
 - DATA and WHICH PROJECT stand after the **Arguments** paragraph, the other fixed paragraphs just before `## Process`.
-- No marketing skill passes 1,700 words. The 37 together go from 34,617 to about 52,000, although the gates are taken out: each skill grows by about half, and each use costs a little more.
+- No marketing skill passes 1,700 words. The 37 together go from 34,617 to about 52,700, although the gates are taken out: each skill grows by about half, and each use costs a little more.
 - Local CI in full before the one push. The owner merges.
 - Commits are conventional and end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 
@@ -40,7 +40,7 @@
 
 **CERTAIN**, in all 37, just before `## Process` (added after the first test round):
 
-> **Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
+> **Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing. Look up each question in the material before you ask it: what is settled there is used, not asked again.
 
 **WHICH PROJECT**, in the 33 phase skills and `analytics-tracking`, `revops`, `marketing-ideas`:
 
@@ -64,7 +64,7 @@
 
 **QUOTES**, in `customer-research` and `churn-prevention`:
 
-> **Customers' own words.** At most five quotes, each no longer than the finding needs, copied exactly from a file or text the user gave, with a cut marked […]; phrases of a few words are copied as exactly, do not count as one of the five, and come with every theme when the user wants the customers' words; anything else is a summary, without quotation marks, and what stands on a public page is summed up with its address. Replace names, emails, phone numbers and account or order numbers with placeholders (`<customer>`, `<email>`), and leave out what would still show who wrote it. A quote here is for the team's own use: say so beside it. List the quotes in your reply and ask the user to read each one before the file is shared or committed.
+> **Customers' own words.** When the user asks for the customers' own words, give whole sentences, as many as the request needs; otherwise at most five quotes, each no longer than the finding needs. Copy each exactly from a file or text the user gave, with a cut marked […]. Phrases of a few words are copied as exactly and do not count as one of the five; anything else is a summary, without quotation marks, and what stands on a public page is summed up with its address. Replace names, emails, phone numbers and account or order numbers with placeholders (`<customer>`, `<email>`), and leave out what would still show who wrote it. A quote here is for the team's own use: say so beside it. List the quotes in your reply, or say where they stand when there are more than five, and ask the user to read each one before the file is shared or committed.
 
 ## Review Focus
 

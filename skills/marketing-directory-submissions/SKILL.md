@@ -36,7 +36,7 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 
 **The text to publish stands alone.** When the user names a file to put it in, it goes there and only there, without notes, and the file this skill writes says where. A file named as the source is not changed. Otherwise it stands in the file this skill writes, if it writes one, and last in your reply, with nothing after it; in a workflow run, in the file only. Before it, say briefly what was left out and what the user must settle.
 
-**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing.
+**Certain or assumed.** In your reply, notes and decisions, state as fact only what the user's material or a page you opened says. Mark the rest `assumed`: what people want, know or do, how large demand is, why something happens. A law or a platform's rule that you did not open is marked `not checked`. Check each line of a summary against the material: it adds nothing. Look up each question in the material before you ask it: what is settled there is used, not asked again.
 
 ## Process
 
@@ -51,12 +51,10 @@ Read `.singularskills/marketing/<project>/00-strategy.md` when it exists.
 3. **Prioritize submissions:**
    - Rank directories by: who reads them and what a listing takes
    - Separate into tiers: must-have, nice-to-have, low-priority
-   - Note submission requirements and timelines
 
 4. **Optimize listings:**
    - Craft optimized descriptions per directory (length, keyword, tone vary)
-   - Screenshot and asset requirements
-   - Category and tag selection strategy
+   - Screenshots, categories and tags
    - Review plan: ask every customer for a review, not only the happy ones; no reward for a review unless the platform's own rules allow it and the review says so, and never one that depends on what it says; none written by staff or by an AI. When the user names one platform or asks only for reviews, skip the list and write the request itself, with when and to whom it is sent.
 
 5. **Write the artifact** — append to `.singularskills/marketing/<project>/01-reach.md` under a `## Directory Submissions` section. Create the file with a `# Reach — <project>` heading if it does not exist; if a `## Directory Submissions` section already exists, replace only that section. The section contains:

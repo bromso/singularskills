@@ -22,6 +22,8 @@ Five made-up companies with one request each: a landing page "with social proof"
 
 **What the scorers still found in the corrected answers of round 2:** a fact asked back (twice); a detail in the text to publish that the reply asks about; a feeling in the signer's name; a legal rule stated as certain; silence in a source read as a fact; and, in both interview answers, quotations cut to fragments although the user wanted words to use, because of the limit of five quotes.
 
+**After round 2, decided by the owner on 1 January 2027 and not scored:** each question is looked up in the material before it is asked; and when the user asks for the customers' own words, the summary gives whole sentences, as many as the request needs, in place of at most five. Otherwise the limit of five stands. Personal details are still replaced, and the user is still asked to read the quotes before the file is shared. Both are looked at in the ten sessions below.
+
 ## What the test does not show
 
 - **Round 1 was not blind:** file paths in the replies gave the version away. In round 2 paths, folders and skill names were gone, but both scorers still told the versions apart in 20 of 20 answers, by their wording. The figures rest on counted statements, not on a general impression, but the scorers' expectations may have played in.
@@ -32,7 +34,7 @@ Five made-up companies with one request each: a landing page "with social proof"
 
 ## Words
 
-The 37 skills hold 52,028 words, against 34,617 before: about 50% more. None passes 1,700.
+The 37 skills hold 52,725 words, against 34,617 before: about 52% more. None passes 1,700.
 
 ## Cost of the sessions
 
