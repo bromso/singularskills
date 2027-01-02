@@ -18,12 +18,12 @@ The Review phase checks how reliable the service was and states what the error b
 
 ## Prerequisites
 
-Requires `.singularskills/ops/<project>/02-slos.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/ops/<project>/02-slos.md` when it exists. Without it, it works from what you give it, asks only for what would change the result (the targets, what was agreed to happen when they are missed, and counts of good and valid events), and lists what is missing.
 
 ## What It Does
 
 <Steps>
-<Step>Computes attainment and budget consumed per SLO</Step>
+<Step>Computes attainment and budget used per SLO, against the whole window's volume; with data for a part of it the figure is marked `incomplete`</Step>
 <Step>States the policy action, such as a freeze</Step>
 <Step>Computes alert actionable ratio and pages per shift</Step>
 <Step>Tracks incidents and their action items</Step>

@@ -8,40 +8,29 @@ kind: overview
 
 | Phase | File | What It Contains |
 |-------|------|-----------------|
-| Discover | `01-discover.md` | Business overview, existing brand audit, competitive brand analysis, target audience personas, market positioning insights |
-| Strategy | `02-strategy.md` | Positioning statement, brand values (3-5 with descriptions), personality archetypes, brand promise, differentiation strategy, brand story |
-| Verbal | `03-verbal.md` | Brand voice definition (attributes, do/don't examples), tone variations by context (formal, casual, urgent, celebratory), messaging pillars, tagline options, naming conventions, language guidelines |
-| Visual | `04-visual.md` | Color palette with rationale, typography system, logo concept descriptions, imagery style guidelines, iconography direction |
-| Guidelines | `05-guidelines.md` | Complete brand manual, usage rules, consistency standards, compliance checklist, quick-reference guide |
+| Discover | `01-discover.md` | Business overview, audit of the brand as it is, competitors, audiences, market insights, key takeaways |
+| Strategy | `02-strategy.md` | Purpose, vision and mission, values, positioning statement, personality traits, what sets the brand apart |
+| Verbal | `03-verbal.md` | Voice, tone per context, messaging pillars, tagline options, language guidelines |
+| Visual | `04-visual.md` | Logo usage, colors with computed contrast ratios, typography, imagery style |
+| Guidelines | `05-guidelines.md` | The agreed rules in one document, and a list of what is still a proposal |
+| Audit | `audit-reports/<date>-<subject>.md` | Score per facet, or a comparison without a score when there are no agreed rules; issues, recommendations, strengths |
 
-A bypassed prerequisite (`--skip-checks`) is recorded as a `skipped` line in `.singularskills/log.jsonl`.
+## Found, Decided or Proposed
 
-## Brand Assets (`assets/` directory)
+What a file states is marked as one of three:
 
-| Directory | What It Contains |
-|-----------|-----------------|
-| `assets/logo/` | Logo variations: logomark (icon only), wordmark (text only), brandmark (combined), favicon (16x16, 32x32), app icon (1024x1024), social avatar, monochrome versions, reversed versions — with clear space and minimum size rules |
-| `assets/fonts/` | Typography files: primary typeface (headings), secondary typeface (body), monospace (code), font weight files, web font formats (WOFF2) |
-| `assets/imagery/` | Visual assets: photography style examples, illustration samples, pattern/texture files, background assets |
+- **A finding**, with the file and place it comes from, or `told by the user`
+- **A decision**, with who made it and when, or the brand's own book as its source
+- **`proposal`**, which nobody has decided yet
+
+What you pick, or approve as a phase, is a decision from then on. What nobody has said is `not known`. The guidelines hold only what is decided.
 
 ## Artifact Format
 
-Phase artifacts are Markdown. Brand assets in `assets/` are binary files (SVG, PNG, WOFF2, JPG). The `04-visual.md` file contains specifications and rationale; the actual asset files live in `assets/`.
-
-## Key Artifact Types
-
-- **Color palette** — Primary, secondary, accent, and neutral colors with hex, HSL, RGB values and CSS custom properties. Includes contrast ratios for accessibility.
-- **Typography system** — Font families, type scale (h1-h6, body, caption), line heights, font weights, letter spacing. Both print and digital specifications.
-- **Logo variations** — Logomark, wordmark, brandmark, favicon, app icon, social avatar. Each with usage rules, clear space requirements, minimum sizes, and backgrounds where each version should be used.
-- **Brand voice** — Tone attributes (e.g., "confident but not arrogant"), vocabulary lists (preferred terms, avoided terms), writing examples per context.
-- **Brand elements** — Patterns, textures, dividers, motion/animation guidelines, sound/audio branding if applicable.
-- **Brand guidelines** — Complete usage manual covering all elements with do/don't examples.
+All artifacts are Markdown. Logos, fonts and pictures stay where you keep them: the files give their paths. An `assets/` folder from an earlier version is still read.
 
 ## Cross-Domain References
 
-Branding artifacts are consumed across many domains:
-
-- **Design** reads `04-visual.md` for color tokens, typography, and visual direction
-- **Marketing** uses `03-verbal.md` for voice, tone, and messaging guidelines when you name the file
-- **Coaching** reads brand artifacts when reviewing copy for brand voice consistency
-- **Development** reads `04-visual.md` for design token definitions
+- **Support** reads `03-verbal.md` for the voice of its replies. After a rebrand it keeps the old voice until somebody moves the new one
+- **Marketing** uses `03-verbal.md` and `05-guidelines.md` when you name the file
+- **Coaching** reads the verbal identity and the guidelines when it reviews copy for the same brand

@@ -24,7 +24,7 @@ Your team runs a checkout service on Kubernetes, monitored with Prometheus. It p
 /ops-slos checkout
 ```
 
-> **SLO:** 99.9% of checkout requests succeed over 30 days. **Budget (computed):** 43.2 minutes. **Policy (draft):** freeze all but P0 and security fixes once the budget is spent.
+> **SLO:** 99.9% of checkout requests succeed over 30 days. **Budget (computed):** 43.2 minutes. **Policy (draft):** freeze everything but fixes of the highest severity and security fixes once the budget is spent.
 
 ### Phases 3–5
 
@@ -34,8 +34,16 @@ Your team runs a checkout service on Kubernetes, monitored with Prometheus. It p
 /ops-on-call checkout
 ```
 
-> **Page:** error rate above 1.44% over 1 hour and 5 minutes (14.4× burn), runbook "Checkout failing". **Deleted:** CPU > 80%, never acted on.
-> **Runbook step 2 — changes production:** `kubectl rollout undo deployment/checkout` — expected: `deployment.apps/checkout rolled back`, then `kubectl rollout status deployment/checkout` reports "successfully rolled out"; impact: about 60 seconds of mixed versions.
+> **Page:** error rate above 1.44% over 1 hour and 5 minutes (14.4× burn), runbook "Checkout failing". **Delete, once its owner confirms:** CPU > 80%, fired 41 times in 90 days and never acted on.
+> **Runbook step 2 — changes production:** first check whether the last deploy changed the database; if it did, do not roll back, and call whoever owns the service. Otherwise `kubectl rollout undo deployment/checkout` — expected: `deployment.apps/checkout rolled back`, then `kubectl rollout status deployment/checkout` reports "successfully rolled out"; impact: `not known`, ask the team. **Draft:** nobody has tried it yet.
+
+### When Checkout Is Down
+
+```
+/ops-incident-response checkout payments fail since the 14:05 deploy
+```
+
+> **Now:** say "I have this" and note the time. The 14:05 deploy is the latest change, and it added a column to the orders table. Check that the old code works with the new table before you roll back. Turning off the new payment form is the smaller step; it **changes production**, and turning it on again undoes it.
 
 ### Phase 6 and after an incident
 
@@ -44,4 +52,6 @@ Your team runs a checkout service on Kubernetes, monitored with Prometheus. It p
 /ops-incident-review checkout
 ```
 
+> **Budget used:** 62% of the 30-day window (computed from failed requests). The policy's level from 50% applies.
+>
 > **Contributing factor:** the deploy tool used the same command for staging and prod with no confirmation. **Action item (platform team):** require an explicit confirmation for prod migrations.

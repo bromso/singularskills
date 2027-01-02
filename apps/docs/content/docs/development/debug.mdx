@@ -7,7 +7,7 @@ kind: utility
 
 ## Purpose
 
-The Debug skill investigates bugs using systematic root cause analysis. No guessing — it finds the cause before attempting fixes, following a four-phase scientific method.
+The Debug skill finds the cause of a bug before it changes anything. When you only ask why something fails, it stops at the cause and a proposed fix, and leaves your files as they were. If production is down now, start with [`/ops-incident-response`](/docs/ops/incident-response).
 
 ## Usage
 
@@ -20,7 +20,7 @@ The Debug skill investigates bugs using systematic root cause analysis. No guess
 
 ### Phase 1: Investigation
 - Reads error messages and stack traces carefully
-- Reproduces the issue reliably
+- Reproduces the issue, never against production or with real customers' data without a yes
 - Checks recent changes (git log, git diff)
 
 ### Phase 2: Analysis
@@ -29,15 +29,16 @@ The Debug skill investigates bugs using systematic root cause analysis. No guess
 
 ### Phase 3: Hypothesis
 - Forms a single, specific hypothesis
-- Tests with the smallest possible change
+- Tests with the smallest possible change, and takes back its own lines when it didn't help
 
 ### Phase 4: Fix
 - Writes a failing test reproducing the bug
 - Implements the root cause fix
-- Verifies all tests pass
+- Verifies that nothing else broke
+- Commits only when you ask for it or say yes
 
 ## Output
 
 <Output>
-No sequential artifact — fixes are committed directly. Presents findings to the user: root cause, fix applied, commit hash, and related issues discovered.
+No file. The reply gives the cause, what was changed if anything, what was run with its result, and related issues.
 </Output>

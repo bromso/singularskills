@@ -15,13 +15,14 @@ Artifacts are the structured Markdown files that each singularskills domain prod
 | Design | `.singularskills/design/` | `01-empathize.md` through `05-test.md` | Component contracts, variant matrices, token references, WCAG audits |
 | Research | `.singularskills/research/` | `01-discover.md` through `04-deliver.md` | Source bibliographies, problem statements, solution evaluations, validated recommendations |
 | Marketing | `.singularskills/marketing/` | `00-strategy.md` through `04-engage.md` | Buyer personas, campaign plans, email sequences, ad creative, analytics plans |
-| Branding | `.singularskills/branding/` | `01-discover.md` through `05-guidelines.md` | Color palettes, typography systems, brand voice, logo variations, brand guidelines |
+| Branding | `.singularskills/branding/` | `01-discover.md` through `05-guidelines.md` | Findings with sources, positioning, voice and taglines, colors and typography, guidelines, audits |
 | Project Management | `.singularskills/project-management/` | `00-initiate.md` through `04-improve.md` | Project charters, sprint backlogs, user stories, velocity data, retrospectives |
 | Legal | `.singularskills/legal/` | `00-assess.md` through `04-govern.md` | Contract drafts, compliance assessments, risk matrices, clause libraries |
-| Coaching | `.singularskills/coaching/` | `ux-review.md`, `code-review.md`, etc. | Scored reviews, issue inventories, improvement suggestions, learning references |
+| Coaching | `.singularskills/coaching/` | `ux-review.md`, `code-review.md`, etc. | Scored reviews with quoted passages; ignored by git |
 | Leadership | `.singularskills/leadership/` | `01-assess.md` through `05-sustain.md` | Team assessments, vision/values, RACI matrices, growth plans, OKRs |
 | Accessibility | `.singularskills/accessibility/` | `01-scope.md` through `05-retest.md` | WCAG issue inventories, conformance matrices, remediation logs, conformance statements |
 | Development | `.singularskills/development/` | `01-plan.md` through `04-review.md` | Implementation plans, build logs, test reports, review reports |
+| Operations | `.singularskills/ops/` | `01-inventory.md` through `06-review.md` | SLOs and error budgets, alert rules, runbooks, on-call setup, incident reviews |
 
 ## Artifact Format
 
@@ -33,16 +34,16 @@ Every phase artifact opens with a frontmatter block (`skill`, `workflow`, `phase
 - **Blockquotes** for direct source quotes (Research domain)
 - **Checkboxes** for compliance checklists (Legal domain)
 
-Binary assets (images, fonts, SVGs) are only used in the Branding domain's `assets/` subdirectory.
+Logos, fonts and pictures stay where you keep them; branding files give their paths.
 
 ## Cross-Domain References
 
 Artifacts are designed to be read across domains. Common patterns:
 
-- **Design** `02-define.md` is read by Development for component implementation
+- **Design** `02-define.md`: Development uses it for the component when you name the file
 - **Research** `04-deliver.md` is read by Design and Project Management for validated findings; Marketing uses it when you name the file
-- **Branding** `03-verbal.md` and `04-visual.md` are read by Development for brand consistency; Marketing uses them when you name the files
-- **Project Management** `01-plan.md` is read by Development for sprint backlogs and priorities
+- **Branding** `03-verbal.md` is read by Support and Coaching for the brand's voice; Marketing uses it when you name the file
+- **Project Management** `01-plan.md`: Development uses it for backlog and priorities when you name the file
 
 Some domains, such as Legal and Sales, are [private](/docs/overview/storage#private-folders): other domains open nothing in their folders.
 

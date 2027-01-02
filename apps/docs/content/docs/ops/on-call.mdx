@@ -18,12 +18,12 @@ The On-call phase makes sure pages get answered and the people answering them st
 
 ## Prerequisites
 
-Requires `.singularskills/ops/<project>/03-alerting.md` and `04-runbooks.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/ops/<project>/03-alerting.md` and `04-runbooks.md` when they exist. Without them, it works from what you give it, asks only for what would change the result (how many are in the rotation, in which time zones, and the hours to cover), and lists what is missing.
 
 ## What It Does
 
 <Steps>
-<Step>Sets the rotation and swaps</Step>
+<Step>Sets the rotation and swaps, and says where the rota is; names and phone numbers stay in the paging tool</Step>
 <Step>Writes the handoff checklist</Step>
 <Step>Defines severities, roles and escalation</Step>
 <Step>Sets load limits and recovery time</Step>

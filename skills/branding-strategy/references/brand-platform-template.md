@@ -29,13 +29,11 @@ For [target audience] who [need/want], [brand name] is the [category] that [key 
 
 ## Target Audience
 ### Primary
-- Demographics:
-- Psychographics:
+- As the sources show:
 - Needs:
 - Pain points:
 
 ### Secondary
-- Demographics:
-- Psychographics:
+- As the sources show:
 - Needs:
 - Pain points:

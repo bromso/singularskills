@@ -7,7 +7,7 @@ kind: utility
 
 ## Purpose
 
-The Alert Audit skill computes each alert's actionable ratio and decides keep, tune, demote or delete.
+The Alert Audit skill goes through the alerts you have and says for each: keep, tune, demote or delete.
 
 ## Usage
 
@@ -18,14 +18,15 @@ The Alert Audit skill computes each alert's actionable ratio and decides keep, t
 
 ## Prerequisites
 
-An alert export with firings and actions taken.
+An export of past alerts. If it has no field for what was done about them, the actionable ratio is `not measured` and nothing is deleted on it: the skill then makes proposals from what the alert is about, how often it fires and how soon it clears.
 
 ## What It Does
 
 <Steps>
+<Step>Groups alerts about the same thing before it counts</Step>
 <Step>Computes firings, actionable ratio and after-hours share per alert</Step>
-<Step>Computes pages per shift against the target</Step>
-<Step>Decides each alert</Step>
+<Step>Computes pages per shift for the team, never per person</Step>
+<Step>Decides each alert; a rare one for something serious is kept, and whoever owns an alert confirms before it is deleted</Step>
 <Step>Flags pages with no runbook</Step>
 </Steps>
 

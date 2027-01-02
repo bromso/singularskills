@@ -1,94 +1,79 @@
 ---
 title: Examples
-description: End-to-end walkthrough of building a brand identity for a fintech startup.
+description: A made-up company goes from interviews to brand guidelines.
 kind: overview
 ---
 
-## Scenario: Building a Brand for a Fintech Startup
+## Scenario: A Brand for a Repair Service
 
-You're a brand designer hired to create the brand identity for "PayFlow" — a new fintech startup offering payment infrastructure for SaaS companies. They have a working product but no brand beyond a placeholder logo and default system fonts.
+Fernbrook is a made-up company that repairs e-bikes at the customer's workplace. It has a logo, a style sheet and a website, and somebody has interviewed four people: two customers and two colleagues. You want a brand the whole team can use.
 
 ### Phase 1: Discover
 
 ```
-/branding-discover PayFlow
+/branding-discover fernbrook the interviews are in notes/, the style sheet is site/main.css
 ```
 
-Research the fintech brand landscape, audit what PayFlow currently has, and understand the target audience (SaaS founders and CTOs who integrate payment systems).
-
 **Sample output snippet:**
-> **Competitive audit:** Stripe uses a minimalist, developer-focused aesthetic. Square is warm and approachable. Adyen is enterprise and corporate. Opportunity: no fintech brand combines technical credibility with startup energy.
-> **Audience insight:** CTOs choosing payment infrastructure value reliability above all — the brand must signal trust and stability without feeling like a bank.
+> **Strength:** customers say the repair is done the same day (interviews, 2 of 4).
+> **Price compared with a shop:** `not known`. No source says it.
+> **Audience, employers who offer bikes as a benefit:** wants one invoice a month (`notes/`, interviews, 1 of 4); decides once a year (`assumed`).
 
 ### Phase 2: Strategy
 
 ```
-/branding-strategy PayFlow
+/branding-strategy fernbrook
 ```
 
-Define brand positioning, values, and personality.
-
 **Sample output snippet:**
-> **Positioning:** For SaaS companies who need payment infrastructure that scales, PayFlow is the developer-first payment platform that makes complex billing simple. Unlike legacy payment processors, we're built by developers, for developers.
-> **Brand values:** Clarity, Reliability, Speed
-> **Personality archetype:** The Sage (knowledgeable, trustworthy) with Explorer energy (innovative, forward-thinking)
+> **Positioning (`proposal`):** For employers who offer e-bikes, Fernbrook is the repair service that comes to the workplace, because repairs are done the same day (interviews, 2 of 4).
+> **Values:** *Plain* (decision, the owner, 12 January). *Close by* (`proposal`).
 
 ### Phase 3: Verbal
 
 ```
-/branding-verbal PayFlow
+/branding-verbal fernbrook
 ```
 
-Define brand voice, tone, and messaging.
-
 **Sample output snippet:**
-> **Voice attributes:** Clear (not clever), Confident (not arrogant), Technical (not jargon-heavy)
-> **Tone by context:** Documentation: precise and helpful. Marketing: bold and benefit-focused. Support: warm and solution-oriented.
-> **Tagline options:** "Payments, simplified." / "Build billing, not billing systems." / "The payment layer for modern SaaS."
+> **Tone in a booking mail.** Before, from `site/booking.html`: "Your request has been received and will be processed." After: "We have your booking. We'll come to you on the day you chose."
+> **Taglines (`proposal`):** "Your bike, back today." / "We come to the bike." / "Repairs where you work." Recommended: the second. Nobody has searched for earlier use or trademarks.
 
 ### Phase 4: Visual
 
 ```
-/branding-visual PayFlow
+/branding-visual fernbrook
 ```
 
-Design the visual identity system — colors, typography, logo concepts, imagery.
-
 **Sample output snippet:**
-> **Color palette:**
-> - Primary: `#2D5BFF` (Electric Blue — trust + innovation)
-> - Secondary: `#0D1B3E` (Deep Navy — stability)
-> - Accent: `#00D4AA` (Mint — success/money association)
-> - Neutral: `#F7F8FA` to `#1A1A2E` (light/dark scale)
->
-> **Typography:** Inter (headings — geometric, modern), Source Sans Pro (body — readable, professional), JetBrains Mono (code)
->
-> **Logo concept:** Abstract "P" formed by flowing payment arrows — suggests movement and flow. Works as logomark (icon), wordmark (PayFlow text), and combined brandmark.
+> **Green `#1F6F54` on white `#FFFFFF`:** contrast 6.07:1 (computed). **Yellow:** `read from image`, to be confirmed.
+> **Smallest logo size:** 24 px (`proposal`).
 
 ### Phase 5: Guidelines
 
 ```
-/branding-guidelines PayFlow
+/branding-guidelines fernbrook
 ```
 
-Compile everything into a comprehensive brand manual.
+The guidelines hold what is decided. What is still a proposal stands in one list at the end, and the reply names it first.
+
+### Audit
+
+```
+/branding-audit site/index.html
+```
 
 **Sample output snippet:**
-> **Brand Guidelines v1.0** — 24-page document covering: logo usage (clear space: 1x logo height, minimum size: 32px), color specifications (hex, HSL, RGB, Pantone), typography scale (h1: 48px/Inter Bold through caption: 12px/Source Sans), imagery style (abstract data visualizations, clean product screenshots, no stock photos of people pointing at screens), do/don't examples for every element.
+> **16 of 20, four facets judged (80%, Good).** Relationship and self-image: `not judged`, one page cannot show them.
 
 ## What You End Up With
 
 ```
-.singularskills/branding/PayFlow/
-  01-discover.md       ← Market research, competitive audit, audience insights
-  02-strategy.md       ← Positioning, values, personality, brand story
-  03-verbal.md         ← Voice, tone variations, messaging, taglines
-  04-visual.md         ← Colors, typography, logo concepts, imagery style
-  05-guidelines.md     ← Complete brand manual with usage rules
-  assets/
-    logo/              ← Logomark, wordmark, brandmark, favicon SVGs
-    fonts/             ← Inter, Source Sans Pro, JetBrains Mono
-    imagery/           ← Style examples and brand patterns
+.singularskills/branding/fernbrook/
+  01-discover.md
+  02-strategy.md
+  03-verbal.md
+  04-visual.md
+  05-guidelines.md
+  audit-reports/
 ```
-
-A complete brand identity — from strategy to guidelines — ready for a design system and marketing implementation.

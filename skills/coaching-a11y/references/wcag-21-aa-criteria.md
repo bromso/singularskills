@@ -80,6 +80,6 @@
 ## 4. Robust
 
 ### 4.1 Compatible
-- **4.1.1 Parsing (A):** Deprecated in WCAG 2.2 but still relevant for older content
+- **4.1.1 Parsing (A)**
 - **4.1.2 Name, Role, Value (A):** UI components have accessible name, role, and value
-- **4.1.3 Status Messages (AA):** Status messages are programmatically determinable via ARIA live regions
+- **4.1.3 Status Messages (AA)**

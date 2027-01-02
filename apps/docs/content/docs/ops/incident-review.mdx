@@ -18,14 +18,14 @@ The Incident Review skill finds what in the system let an incident happen. Peopl
 
 ## Prerequisites
 
-The timeline, chat log, alerts and notes.
+The timeline, chat log, alerts and notes, as files or pasted. When a source gives no time zone, the review says `zone not stated` and goes on.
 
 ## What It Does
 
 <Steps>
 <Step>Checks it is not a security incident</Step>
-<Step>Rewrites people to roles</Step>
-<Step>Computes impact from the record</Step>
+<Step>Rewrites people to roles, and leaves out customers' names and any password or token</Step>
+<Step>Computes impact and budget used from the record, or says `not measured`</Step>
 <Step>Lists contributing factors and where the system misled the responders</Step>
 <Step>Writes action items on the system, with owners</Step>
 </Steps>

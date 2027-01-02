@@ -1,13 +1,13 @@
 ---
 title: "Phase 5: Guidelines"
-description: Package all brand elements into a complete brand guidelines document.
+description: Put the agreed rules of the brand in one document.
 command: "/branding-guidelines <brand-name>"
 kind: phase
 ---
 
 ## Purpose
 
-The Guidelines phase compiles all brand work into a single, comprehensive brand guidelines document — the source of truth for anyone using the brand.
+The Guidelines phase puts what has been decided about the brand in one document that others can follow.
 
 ## Usage
 
@@ -18,15 +18,15 @@ The Guidelines phase compiles all brand work into a single, comprehensive brand 
 
 ## Prerequisites
 
-Requires all prior phase artifacts, especially `.singularskills/branding/<brand>/04-visual.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `01-discover.md` to `04-visual.md` when they exist. Without them, it works from what you give it, asks only for what would change the result (the brand's own rules, wherever they are written), and lists what is missing.
 
 ## What It Does
 
 <Steps>
-<Step>Reads all prior phase artifacts (Discover through Visual)</Step>
-<Step>Compiles into a structured brand guidelines document</Step>
-<Step>Adds compliance rules (must-do, must-not-do, common mistakes)</Step>
-<Step>References all assets in `.singularskills/branding/<brand>/assets/`</Step>
+<Step>Reads the earlier files, or your own brand book</Step>
+<Step>Takes in what is decided, and lists what is still a proposal at the end</Step>
+<Step>Adds what must always and what must never be done</Step>
+<Step>Gives the paths of logos, fonts and pictures, and says which were not found</Step>
 <Step>Writes the guidelines to `.singularskills/branding/<brand>/05-guidelines.md`</Step>
 </Steps>
 
@@ -41,10 +41,13 @@ Creates `.singularskills/branding/<brand>/05-guidelines.md` containing:
 - Typography system
 - Imagery guidelines
 - Voice and tone summary
-- Compliance rules
-- Asset inventory
+- What must always and never be done
+- Where the logos, fonts and pictures are
+- What is still a proposal
 </Output>
+
+Before the file goes to someone outside, cut the frontmatter, the marks and sources, the list of proposals, **Decisions** and **Open questions**. The reply reminds you.
 
 ## After Guidelines
 
-Use [Audit](/docs/branding/audit) to score any content against these guidelines.
+Use [Audit](/docs/branding/audit) to measure a page or a text against these guidelines.

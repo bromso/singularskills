@@ -15,6 +15,8 @@ Analyze and improve test coverage for "$ARGUMENTS". Write tests for untested cod
 
 **Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Take the first token as `<project>` and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"development-test","workflow":"development","phase":3,"project":"<project>","event":"skipped","artifact":"03-test.md","note":"<reason or \"none given\">"}`.
 
+**Which project.** Settle this before you write anything, the run log included. When a workflow runs this skill, the project is the run's. Otherwise it is the feature or the change, never the repository. When the first word typed is not its name, use the only folder in `.singularskills/development/` if the request is about the same one; otherwise give it a short name yourself and say so. Ask only when several folders fit.
+
 ## Prerequisites
 
 **Part of a workflow.** This skill is phase 3 (Test) of the Plan-Build-Test-Ship workflow (`development`); cross-domain workflows run it too. First check `.singularskills/log.jsonl` for an open run for this project: a `run-started` line with `"project":"<project>"` and no later `run-finished` line for the same `workflow` and `project`. If one exists, the conductor is running you: continue here. Otherwise, if the user asked to start, run, continue or resume a process or workflow rather than this one step, do not continue here: invoke the `workflow` skill with the workflow the user asked for, or `development` when they named none, followed by `<project>`; it runs this phase in order, asks before it writes and records the run. Otherwise continue here: a later phase runs on its own; this one has no gate, since it needs no earlier artifact.
@@ -27,6 +29,8 @@ Before you start work, append this line to `.singularskills/log.jsonl` (create t
 
 None — this is a utility skill that can run anytime.
 
+**Files you leave.** When the user names a file for the result, write it there, without frontmatter, **Decisions** and **Open questions**; what that file already holds stays. Those stand in this skill's own file, which keeps what it already holds, or is created, and adds the line `This part stands in <path>`. In your reply the answer comes first. Last, in a few lines, stand what you took for granted, the files you wrote, scripts included, and, in a git repository, that git takes what lies in `.singularskills/`, unless it ignores that folder (in a workflow, say this once).
+
 ## Process
 
 1. **Analyze existing code:**
@@ -37,6 +41,7 @@ None — this is a utility skill that can run anytime.
 2. **Assess current test coverage:**
    - Read existing tests for "<project>"
    - Identify what's tested and what's not
+   - A percentage only from a coverage tool, with its command
    - Note tests that are shallow (only happy path) or brittle (testing implementation, not behavior)
 
 3. **Write missing tests:**
@@ -44,13 +49,15 @@ None — this is a utility skill that can run anytime.
    - Each test should verify behavior, not implementation
    - Use descriptive test names that explain what's being verified
    - Follow the project's existing test patterns and framework
+   - A test that shows a bug is never bent to fit the code: mark it as an expected failure by the framework's own means, and list it under **Remaining Gaps**
+   - Made-up data, never real customers'
 
-4. **Run the full test suite:**
+4. **Run the full test suite.** If the tests use a database or service that may be live, run nothing and ask.
    - Verify all new tests pass
    - Verify no existing tests broke
    - Note any flaky or slow tests discovered
 
-5. **Write the artifact** to `.singularskills/development/<project>/03-test.md` with sections:
+5. **Write the artifact** to `.singularskills/development/<project>/03-test.md`. When the file exists, read it first and keep what this request does not change. Sections:
    - **Coverage Assessment** — what was already tested, what wasn't
    - **Tests Added** — list of new tests with what they verify
    - **Remaining Gaps** — what still needs testing (if any)

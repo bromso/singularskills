@@ -10,20 +10,20 @@ phases:
   - phase: 2
     title: Strategy
     artifact: 02-strategy.md
-    requires: [01-discover.md]
+    requires: []
     skills: [branding-strategy]
   - phase: 3
     title: Verbal
     artifact: 03-verbal.md
-    requires: [01-discover.md, 02-strategy.md]
+    requires: []
     skills: [branding-verbal]
   - phase: 4
     title: Visual
     artifact: 04-visual.md
-    requires: [02-strategy.md, 03-verbal.md]
+    requires: []
     skills: [branding-visual]
   - phase: 5
     title: Guidelines
     artifact: 05-guidelines.md
-    requires: [04-visual.md]
+    requires: []
     skills: [branding-guidelines]

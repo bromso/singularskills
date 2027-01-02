@@ -9,23 +9,23 @@ kind: overview
 | Phase | File | What It Contains |
 |-------|------|-----------------|
 | Inventory | `01-inventory.md` | Services, critical journeys, dependencies, tiers, current state, tooling |
-| SLOs | `02-slos.md` | SLIs, SLOs, error budgets, the error budget policy and who agreed it |
+| SLOs | `02-slos.md` | SLIs, SLOs, error budgets, the error budget policy, and who agreed it and when |
 | Alerting | `03-alerting.md` | Burn-rate alerts, symptom alerts, rules, existing alerts, pages per shift |
-| Runbooks | `04-runbooks.md` | One checklist per paging alert and common incident type |
+| Runbooks | `04-runbooks.md` | One checklist per paging alert and common incident type, each a draft until the team has tried it |
 | On-call | `05-on-call.md` | Rotation, handoff checklist, severities, roles, escalation, load limits |
 | Review | `06-review.md` | Attainment and budget, policy actions, alert health, incidents and follow-up |
 
-Re-running the review first keeps the previous file as `06-review-<date>.md`.
+Running a phase again keeps what your request doesn't change. The review first keeps the previous file as `06-review-<date>.md`. A change to an agreed error budget policy is a draft beside it until somebody agrees.
 
 ## Utility Artifacts
 
 | Skill | File | What It Contains |
 |-------|------|-----------------|
 | Incident Review | `incidents/<date>-<slug>.md` | Impact, timeline, contributing factors, where the system misled the responders, action items |
-| Alert Audit | `alerts/<date>-<slug>.md` | Per-alert actionable ratio and decision, load, missing runbooks |
+| Alert Audit | `alerts/<date>-<slug>.md` | Per alert: firings, actionable ratio or `not measured`, decision; load, missing runbooks |
 
 `/ops-incident-response`, `/ops-error-budget` and `/ops-change-review` write no file.
 
 ## People
 
-Incident reviews name people by role, never by name. Inventories name owning teams, not individuals' contact details.
+Incident reviews name people by role, never by name, and say how many customers were affected, not which. Inventories name owning teams. The on-call file says where the rota is; names and phone numbers stay in the paging tool. No password or token is written down.

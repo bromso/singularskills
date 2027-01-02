@@ -11,7 +11,7 @@
 - Prohibited uses (stretching, recoloring, busy backgrounds)
 
 ### Logo Files
-- Location: `.singularskills/branding/[brand]/assets/logo/`
+- The path of each file, from `04-visual.md` or `01-discover.md`
 
 ## 3. Color Palette
 ### Primary Colors
@@ -30,7 +30,7 @@
 ## 4. Typography
 ### Primary Typeface
 - Name, weights, usage (headings, body, UI)
-- Font files: `.singularskills/branding/[brand]/assets/fonts/`
+- The path of each font file, when there is one
 
 ### Secondary Typeface
 - Name, weights, usage
@@ -43,12 +43,12 @@
 ## 5. Imagery & Photography
 - Style description (mood, composition, color treatment)
 - Do's and don'ts
-- Sample images: `.singularskills/branding/[brand]/assets/imagery/`
+- The path of each sample image, when there is one
 
 ## 6. Voice & Tone
 - Summary of verbal identity (from Phase 3)
 - Writing do's and don'ts
-- Example phrases for different contexts
+- Example phrases from material that exists
 
 ## 7. Application Examples
-- How the brand appears across key touchpoints
+- From material that exists, otherwise leave this part out

@@ -1,13 +1,13 @@
 ---
 title: Strategy Coaching
-description: Business strategist mentorship — feedback on positioning, growth, and competitive advantage.
+description: "Feedback on a plan: what it shows, what it only claims, and whether its sums hold."
 command: "/coaching-strategy <target>"
 kind: overview
 ---
 
 ## Purpose
 
-Get feedback from a business strategist's perspective. The Strategy coaching skill evaluates business plans, product strategies, and positioning for market viability and competitive strength.
+Get feedback from a business strategist's perspective. The Strategy coaching skill asks of each part of a plan what the plan shows for it. What it doesn't show is `not shown`. The sums are computed again and compared with the files they rest on.
 
 ## Usage
 
@@ -28,13 +28,16 @@ Get feedback from a business strategist's perspective. The Strategy coaching ski
 | **Pricing** | Value reflection, competitiveness |
 | **Risk** | Key risks identified, mitigation plans |
 | **Metrics** | Success metrics defined and measurable |
+| **Sums and promises** | Computed again, and checked against the plan's own files |
 
 ## Cross-Domain
 
-Reads marketing artifacts from `.singularskills/marketing/` and brand platform from `.singularskills/branding/` if they exist, providing feedback in context of the project's established strategy.
+Reads the files in `.singularskills/research/`, `marketing/` and `branding/` that are about the same product. When it isn't clear whose they are, it leaves them and says so.
 
 ## Output
 
 <Output>
-Creates `.singularskills/coaching/<target>/strategy-review.md` with score, strengths, issues, suggestions, and strategic references.
+Creates `.singularskills/coaching/<target>/strategy-review.md` with score, strengths, issues and suggestions.
 </Output>
+
+The report is yours: git ignores the folder, and [it exists in one place](/docs/coaching/storage#where-a-report-is).

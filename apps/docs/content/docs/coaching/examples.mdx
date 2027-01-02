@@ -1,69 +1,56 @@
 ---
 title: Examples
-description: End-to-end walkthrough of reviewing a landing page across multiple coaching disciplines.
+description: A made-up landing page reviewed for UX, copy and accessibility.
 kind: overview
 ---
 
-## Scenario: Reviewing a Landing Page Across Disciplines
+## Scenario: A Landing Page in Three Reviews
 
-You've just built a landing page for a new feature launch. Before going live, you want expert feedback across UX, copy, and accessibility — the three disciplines that make or break a landing page.
+You have built a landing page for Fernbrook, a made-up e-bike repair service. Before it goes live you want feedback on its UX, copy and accessibility. The page is one file, `site/repairs.html`.
 
 ### UX Coaching
 
 ```
-/coaching-ux feature-launch-landing-page
+/coaching-ux site/repairs.html
 ```
 
-Reviews the landing page's user experience — information hierarchy, visual flow, interaction patterns, and conversion design.
-
 **Sample output snippet:**
-> **Score: 7/10**
-> **Strengths:** Clear value proposition above the fold, strong visual hierarchy, CTA is prominent and benefit-oriented.
-> **Issues:**
-> - **Major:** Social proof section is below the fold on mobile — 68% of visitors won't scroll that far. Move testimonials above the CTA.
-> - **Minor:** Three different button styles create visual inconsistency. Standardize to primary and secondary only.
-> **Suggestion:** Add a "How it works" section with 3 steps between the hero and pricing — reduces cognitive load for complex products.
+> **Read as code, not seen in a browser.**
+> **Score: 7/10.** It rests on the page's structure and texts; the style sheet was not read.
+> **Change first:** the page has three buttons with the same weight, "Book", "Prices" and "Call us" (lines 18-24). Make "Book" the main one.
+> **Not seen:** whether the button is visible without scrolling on a phone. Open the page on one and look.
 
 ### Copy Coaching
 
 ```
-/coaching-copy feature-launch-landing-page
+/coaching-copy site/repairs.html
 ```
 
-Reviews the copy for clarity, persuasiveness, and brand voice alignment.
-
 **Sample output snippet:**
-> **Score: 6/10**
-> **Strengths:** Headline is specific and benefit-focused. CTA copy uses action verbs.
-> **Issues:**
-> - **Major:** Body copy averages 28 words per sentence — aim for 15-20. Readers scan, they don't read.
-> - **Major:** Features section describes what the product does, not why users should care. Reframe as benefits.
-> - **Minor:** "Leverage" and "utilize" are corporate jargon. Use "use" and "with."
-> **Suggestion:** Replace "Our platform leverages AI to optimize your workflow" with "Ship 2x faster with AI that handles the busywork."
+> **Score: 6/10.** Average sentence length: 24 words (computed).
+> **Important:** "We leverage a network of certified technicians" (line 31). Say what the customer gets: "A mechanic comes to your workplace."
+> **Claim without proof:** "the fastest repair in town" (line 12). Show what it rests on, or leave it out.
 
 ### Accessibility Coaching
 
 ```
-/coaching-a11y feature-launch-landing-page
+/coaching-a11y site/repairs.html
 ```
 
-Reviews the page for accessibility barriers.
-
 **Sample output snippet:**
-> **Score: 5/10**
-> **Strengths:** Heading hierarchy is correct (h1 → h2 → h3). Images have alt text.
-> **Issues:**
-> - **Critical:** Pricing toggle (monthly/annual) is a custom div with no keyboard support and no ARIA role. Screen reader users can't switch plans.
-> - **Major:** Hero background video has no pause button and no `prefers-reduced-motion` check.
-> - **Minor:** "Learn more" links lack context — screen reader announces "Learn more, Learn more, Learn more." Add `aria-label="Learn more about [feature]"`.
+> **Critical:** the switch between monthly and yearly prices is a `div` with a click handler (line 52). It can't be reached with the keyboard.
+> **Try by hand:** tab through the page, and listen to the price table with a screen reader.
+
+### After Your Changes
+
+Run a review again on the same file. The new report starts with what you have taken up and what has come back, and the earlier one stays below it.
 
 ## What You End Up With
 
 ```
-.singularskills/coaching/feature-launch-landing-page/
-  ux-review.md       ← UX score, hierarchy issues, conversion suggestions
-  copy-review.md     ← Copy score, clarity issues, rewrite suggestions
-  a11y-review.md     ← A11y score, WCAG barriers, ARIA fix examples
+.singularskills/coaching/repairs/
+  ux-review.md
+  copy-review.md
+  a11y-review.md
+  .gitignore         ← keeps the reports out of git
 ```
-
-Three expert perspectives on the same page — fixing the critical issues before launch means better conversion and fewer support tickets.

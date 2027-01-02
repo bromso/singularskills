@@ -1,32 +1,34 @@
 ---
 title: Coaching Domain Overview
-description: Domain-specific mentorship and feedback across UX, code, copy, accessibility, and strategy.
+description: Feedback on your work in UX, code, copy, accessibility and strategy.
 kind: overview
 ---
 
-The Coaching plugin gives you domain coaching: feedback from an expert in UX, code, copy, accessibility or strategy. Its skills are utilities, not phases, so you run them on any piece of work at any time. Each review lands in `.singularskills/coaching/<subject>/`.
+The Coaching plugin gives you domain coaching: feedback from an expert in UX, code, copy, accessibility or strategy. Its skills are utilities, not phases, so you run them on any piece of work at any time. Each report lands in `.singularskills/coaching/<subject>/`, a folder git ignores: feedback on somebody's work belongs to them.
 
-Each skill acts as a senior mentor reviewing your work, providing a score, highlighting strengths, identifying issues, and suggesting improvements with concrete examples.
+Each skill quotes the passages it comments on, says what it did not read, and puts at most three things first. It changes nothing in the work itself.
 
 ## Coaching Skills
 
 | Skill | Expert Lens | Evaluates |
 |-------|-------------|-----------|
 | `/coaching-ux` | Senior UX/UI designer | UX laws, visual hierarchy, readability, cognitive load |
-| `/coaching-code` | Senior engineer | SOLID, clean code, security, performance, testing |
+| `/coaching-code` | Senior engineer | Your project's rules, structure, security, performance, testing |
 | `/coaching-copy` | Content strategist | Readability, tone, messaging, brand alignment |
-| `/coaching-a11y` | Accessibility specialist | WCAG compliance, inclusive design, assistive tech |
-| `/coaching-strategy` | Business strategist | Positioning, competitive advantage, growth, pricing |
+| `/coaching-a11y` | Accessibility specialist | What the code settles against WCAG, and what to try by hand |
+| `/coaching-strategy` | Business strategist | What the plan shows for its offer, market, pricing and sums |
 
 ## Feedback Format
 
 Every coaching review produces a structured report:
 
-1. **Score (1-10)** — overall quality assessment
-2. **Strengths** — what's done well (reinforcement)
-3. **Issues** — specific problems by severity (critical, important, minor)
-4. **Suggestions** — actionable improvements with examples
-5. **Learn More** — references to relevant principles
+1. **Score (1-10)** — with one sentence on what it rests on and what was not read
+2. **Strengths** — what's done well
+3. **Issues** — by severity (critical, important, minor), each with the passage quoted
+4. **Suggestions** — at most three things to change first, then the rest
+5. **Learn More** — the principles by name
+
+From the second review on, the report begins with what you have taken up since last time.
 
 ## Coaching Reports
 
@@ -40,13 +42,15 @@ Reports are stored in `.singularskills/coaching/<subject>/`:
   copy-review.md      ← Content feedback
 ```
 
+They exist in one folder on one computer. [Storage](/docs/coaching/storage#where-a-report-is) says how to keep or share one.
+
 ## Cross-Domain Integration
 
 Coaching skills are aware of other singularskills domains:
 
-- `/coaching-copy` reads brand guidelines from `.singularskills/branding/` if they exist
-- `/coaching-a11y` references the Accessibility plugin's WCAG criteria
-- `/coaching-strategy` reads marketing and branding artifacts for context
+- `/coaching-copy` reads the guidelines of the same brand from `.singularskills/branding/`
+- `/coaching-a11y` uses the accessibility domain's WCAG criteria
+- `/coaching-strategy` reads research, marketing and branding files about the same product
 
 ## Skills in this domain
 

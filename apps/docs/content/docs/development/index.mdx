@@ -4,7 +4,9 @@ description: A process-oriented software development workflow for structured pla
 kind: overview
 ---
 
-The Development plugin is a development workflow: plan, build and test. Plan breaks a feature into small tasks, and build works through them with TDD. Plan, build, test and review write numbered files to `.singularskills/development/<feature>/`. Debug and ship run whenever you need them.
+The Development plugin is a development workflow: plan, build, test and review. Each writes a numbered file to `.singularskills/development/<feature>/`, and a missing earlier file stops nothing. Debug and ship run whenever you need them.
+
+The skills do what you chose and no more: a local merge pushes nothing, debug commits only on a yes, and nothing is discarded before you have seen the list.
 
 All skills are tech-stack-agnostic — they work with any language, framework, or toolchain by following process-oriented patterns and using the project's native tooling.
 
@@ -14,15 +16,15 @@ All skills are tech-stack-agnostic — they work with any language, framework, o
 |-------|---------|---------|
 | Plan | `/development-plan` | Break a feature into bite-sized implementation tasks |
 | Build | `/development-build` | Execute the plan task-by-task with TDD discipline |
-| Test | `/development-test` | Write tests and validate coverage |
+| Test | `/development-test` | Find what is untested and write the tests |
+| Review | `/development-review` | Review the changes before a merge |
 
 ## Utility Skills
 
 | Skill | Command | Purpose |
 |-------|---------|---------|
-| Debug | `/development-debug` | Systematic root cause investigation |
-| Review | `/development-review` | Pre-merge code review |
-| Ship | `/development-ship` | Finish branch — merge, PR, or cleanup |
+| Debug | `/development-debug` | Find the cause of a bug, and fix it if you want |
+| Ship | `/development-ship` | Finish a branch: merge, pull request, keep or discard |
 
 ## Artifact Flow
 
@@ -32,7 +34,7 @@ Workflow skills produce sequential artifacts in `.singularskills/development/<fe
 .singularskills/development/auth-system/
   01-plan.md      ← Implementation plan with tasks
   02-build.md     ← Execution log with commits
-  03-test.md      ← Test coverage report
+  03-test.md      ← Tests added and remaining gaps
   04-review.md    ← Review findings
 ```
 

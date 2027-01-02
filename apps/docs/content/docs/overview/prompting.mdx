@@ -77,20 +77,20 @@ If you have existing work, mention it. Skills can read files you point them to.
 Skill: "Are there existing brand elements?"
 
 # Helpful answer
-Yes — we have a logo in .singularskills/branding/acme/assets/logo/
+Yes — we have a logo in design/logo/
 and a color palette defined in the Figma file. The current
 brand feels too corporate, we want to be more approachable.
 ```
 
 ## Skip Checks
 
-Skills enforce phase ordering — you can't run Phase 3 without completing Phase 2. If you need to bypass this:
+In some domains, such as design, a phase stops when an earlier file is missing. To go on without it:
 
 ```
 /design-ideate button --skip-checks
 ```
 
-Use sparingly. Phase ordering exists because later phases depend on earlier artifacts.
+Use it sparingly: later phases build on earlier files. In the other domains nothing stops you. The skill works from what you give it and lists what is missing.
 
 ## Tips
 

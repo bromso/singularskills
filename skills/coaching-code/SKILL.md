@@ -2,7 +2,7 @@
 name: coaching-code
 description: Review code as a senior engineer would — SOLID, clean code, security, performance, database and testing — in a scored coaching report with top suggestions. Use when the user wants mentoring feedback on a file or module they wrote to learn how to make it better. Not for a pre-merge review of a feature; see /development-review.
 metadata:
-  argument-hint: "<file-or-topic> [--skip-checks]"
+  argument-hint: "[file-or-topic]"
   stack-aware: true
 ---
 
@@ -12,7 +12,7 @@ Review "$ARGUMENTS" through the lens of a senior software engineer. Provide ment
 
 See also `/development-review` for a pre-merge approve/request-changes verdict on a feature's changes, rather than mentoring feedback to learn from.
 
-**Arguments.** `$ARGUMENTS` may contain the project name and optional flags. Derive `<project>` from the argument by taking its basename without extension and treat `--skip-checks` as a flag; never include flags in file paths. All paths below use `<project>`. If `--skip-checks` is present, skip the prerequisite check and, **before writing any artifact**, append one line to `.singularskills/log.jsonl`: `{"ts":"<ISO timestamp>","skill":"coaching-code","workflow":"coaching","phase":null,"project":"<project>","event":"skipped","artifact":"<artifact file>","note":"<reason or \"none given\">"}`.
+**What is reviewed, and where the report goes.** When neither the request nor this conversation says what to review, ask once. In a workflow `<project>` is the run's project, and a new report goes above the old one, whatever that was about. Otherwise it is the name of the file, folder or page, without its ending; for text in the chat, what it is about, or the name of the report already there on the same text. When the report already there is about another path (its `Reviewed:` line tells, otherwise its text), leave it alone and put as many parent folders first as it takes to tell them apart (`auth-index`). A new date or commit of the same path is the same report. When the user names a file for the report, write it there instead; what that file already holds stays.
 
 ## Prerequisites
 
@@ -22,18 +22,22 @@ See also `/development-review` for a pre-merge approve/request-changes verdict o
 
 None — this is a utility skill that can run anytime.
 
+**No secret is written down.** Never write the value of a password, key, token or webhook address, whole or in part, in a file, a reply or a command: give its type and where it stands or is kept. Look for them only with commands that print no value. In a line you quote, or an earlier text you keep, put `[key]` in its place and say so.
+
 ## Process
 
 1. **Read the target:**
    - Read the source code files specified in "$ARGUMENTS"
-   - If it's a directory, read the key files
+   - If it's a folder, read the key files and name what you did not read
    - Understand the context: what does this code do?
 
 2. **Read reference material:**
    - Read `references/code-principles.md` for engineering principles
    - Read `references/feedback-format.md` for output structure
 
-3. **Evaluate against engineering principles:**
+**Feedback that can be used.** Quote each passage you comment on, with its place. Put at most three points under what to change first, one change in each; the rest follow by weight. A rewrite adds no fact, figure or promise. Say in one sentence what the score rests on, and name what you did not read. Link only a page you opened. Change nothing in the work under review.
+
+3. **Evaluate against engineering principles.** The project's own rules win over these principles.
    - **SOLID:** Single responsibility, open/closed, Liskov, interface segregation, dependency inversion
    - **Clean code:** Naming clarity, function size, abstraction levels, self-documenting code
    - **DRY/YAGNI/KISS:** Appropriate abstraction level, no premature optimization
@@ -44,6 +48,8 @@ None — this is a utility skill that can run anytime.
    - **Error handling:** Appropriate error types, no swallowed errors, graceful degradation
 
 4. **Write the coaching report** to `.singularskills/coaching/<project>/code-review.md` following the feedback format.
+
+   **The report belongs to the author.** Before you write under `.singularskills/coaching/<project>/`, write `.gitignore` there with the single line `*` if it is missing, also when older reports already lie there. Open an earlier report by its path, since a search may not list it. Begin with `Reviewed: <path, address, or text in the chat>, <date>, <commit or version, if it has one>`, then what has been taken up since last time and what has come back, then the new review; the earlier report stays below, word for word apart from a secret. Say last in your reply that the report exists only here and that `/singular-report`, and git where there is one, leave it out; when `git ls-files` lists it, say instead that git goes on taking it until `git rm --cached <path>` is run, and that its history keeps the old version. In a file the user named, say only whether git takes that file.
 
 ## References
 

@@ -113,7 +113,7 @@ describe("what the readers do with a private folder", () => {
 
 	test("the conductor keeps a private phase out of the log and of other folders", () => {
 		expect(conductor()).toContain(
-			"<the user's words, briefly; empty for a private phase, and for every phase of a workflow that lists a private folder>",
+			"The note stays empty: the log is shared, and the user's words may hold what a skill told only in its reply.",
 		);
 		expect(conductor()).toContain(
 			"write no name, amount, reason or quote from it into the run log or into another folder's artifact",

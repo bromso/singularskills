@@ -19,7 +19,7 @@
 - **YAGNI:** Don't build features you don't need yet
 - **KISS:** The simplest solution that works is the best solution
 
-## Security (OWASP Top 10)
+## Security
 - Validate all input at system boundaries
 - Parameterize queries (no string concatenation for SQL)
 - Encode output to prevent XSS

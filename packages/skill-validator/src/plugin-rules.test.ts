@@ -338,6 +338,8 @@ describe("artifact-root", () => {
 			runAs("coaching-copy", "Look for `.singularskills/branding/<brand>/03-verbal.md`."),
 		).toEqual([]);
 		expect(runAs("branding-voice", "Read `.singularskills/marketing/<project>/x.md`.")).toEqual([]);
+		for (const name of ["branding-voice", "coaching-copy"])
+			expect(runAs(name, "Read `.singularskills/research/<project>/x.md`."), name).toEqual([]);
 		expect(
 			rules(runAs("coaching-copy", "Write `.singularskills/security/<project>/x.md`.")),
 		).toEqual(["artifact-root"]);

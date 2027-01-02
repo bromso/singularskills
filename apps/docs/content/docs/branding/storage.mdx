@@ -10,20 +10,23 @@ All Branding artifacts are stored in your project's `.singularskills/branding/` 
 
 ```
 .singularskills/branding/<brand>/
-  01-discover.md         ← Business overview and brand audit
+  01-discover.md         ← What is known about the business and the brand
   02-strategy.md         ← Positioning, values, and personality
   03-verbal.md           ← Voice, tone, and messaging
-  04-visual.md           ← Colors, typography, and logo concepts
-  05-guidelines.md       ← Complete brand manual
-  assets/                ← Brand asset files
-    logo/                ← Logo variations
-    fonts/               ← Typography files
-    imagery/             ← Photography and illustration
+  04-visual.md           ← Logo usage, colors, typography, imagery
+  05-guidelines.md       ← The agreed rules
+  audit-reports/         ← One file per audit, <date>-<subject>.md
 ```
 
 ## File Naming Convention
 
-Branding phase artifacts use a numbered prefix pattern (`01-` through `05-`) corresponding to each phase of the brand creation process. The `assets/` subdirectory contains binary files (SVG, PNG, WOFF2, JPG) organized by asset type.
+Branding phase artifacts use a numbered prefix pattern (`01-` through `05-`) corresponding to each phase of the brand creation process. Running a skill again keeps what your request doesn't change.
+
+A rebrand gets a folder of its own, such as `<brand>-rebrand`, and the old brand's files stay as they are.
+
+## Logos, Fonts and Pictures
+
+They stay where you keep them: `01-discover.md` and `04-visual.md` give their paths. An `assets/` folder from an earlier version is still read.
 
 ## Accessing Artifacts
 
@@ -31,6 +34,4 @@ To find Branding artifacts from other domains:
 
 1. List available brands: check directories under `.singularskills/branding/`
 2. Read a specific phase artifact: `.singularskills/branding/<brand>/04-visual.md`
-3. The visual identity in `04-visual.md` is commonly referenced by Design and Development for color tokens and typography
-4. The verbal identity in `03-verbal.md` holds the voice and tone guidelines: Coaching reads it, and Marketing uses it when you name the file
-5. Binary assets live in `assets/logo/`, `assets/fonts/`, and `assets/imagery/`
+3. The verbal identity in `03-verbal.md` holds the voice and tone: Support and Coaching read it, and Marketing uses it when you name the file

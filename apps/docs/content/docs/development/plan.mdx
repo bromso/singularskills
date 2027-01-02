@@ -1,13 +1,13 @@
 ---
 title: Plan
-description: Break a feature into a detailed implementation plan with bite-sized tasks.
+description: Break a feature into small tasks that can each be reviewed alone.
 command: "/development-plan <feature>"
 kind: overview
 ---
 
 ## Purpose
 
-The Plan skill breaks a feature into bite-sized tasks (2-5 minutes each) with exact file paths, test strategy, and commit points. This is the starting point for any structured development effort.
+The Plan skill breaks a feature into small tasks with file paths, a test strategy and commit points: no more tasks than the change needs, each one leaving the code working.
 
 ## Usage
 
@@ -19,9 +19,9 @@ The Plan skill breaks a feature into bite-sized tasks (2-5 minutes each) with ex
 ## What It Does
 
 <Steps>
-<Step>Clarifies the feature requirements and constraints</Step>
+<Step>Reads the ticket or spec you name, and clarifies what it leaves open</Step>
 <Step>Explores the codebase to understand existing patterns</Step>
-<Step>Breaks work into 2-5 minute tasks, each producing a committable state</Step>
+<Step>Breaks the work into tasks that can each be reviewed alone</Step>
 <Step>Defines a test strategy for the feature</Step>
 <Step>Writes the plan to `.singularskills/development/<feature>/01-plan.md`</Step>
 </Steps>

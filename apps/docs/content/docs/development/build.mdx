@@ -7,7 +7,7 @@ kind: overview
 
 ## Purpose
 
-The Build skill executes an implementation plan task-by-task, following test-driven development (TDD) discipline: write a failing test first, then implement the minimal code to pass.
+The Build skill carries out a plan task by task. Where behavior changes, it writes a failing test first and then the smallest code that makes it pass.
 
 ## Usage
 
@@ -18,17 +18,21 @@ The Build skill executes an implementation plan task-by-task, following test-dri
 
 ## Prerequisites
 
-Requires `.singularskills/development/<feature>/01-plan.md` from the Plan skill. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/development/<feature>/01-plan.md` when it exists, or a plan or ticket you name. For a small change, the request is the plan.
 
 ## What It Does
 
+On the main branch, it starts a branch of its own and says so, unless you or the project's rules want the work there. It runs the tests before the first task and notes what already fails.
+
 For each task in the plan:
 
-1. Writes a failing test first
+1. Writes a failing test first, where behavior changes
 2. Implements the minimal code to make the test pass
-3. Runs the full test suite to verify nothing broke
-4. Commits the changes
-5. Logs progress to the execution log
+3. Runs the full test suite: nothing may fail that passed before
+4. Commits only the files this task changed
+5. Saves the log
+
+If you stop halfway, run the skill again: it goes on after the tasks the log marks as done.
 
 ## Output
 
@@ -42,4 +46,4 @@ Creates `.singularskills/development/<feature>/02-build.md` containing:
 
 ## Next Step
 
-After building, use [Test](/docs/development/test) to validate coverage or [Review](/docs/development/review) before shipping.
+After building, use [Test](/docs/development/test) to find what is still untested or [Review](/docs/development/review) before shipping.

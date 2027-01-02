@@ -643,8 +643,8 @@ const SINGULAR_DOMAIN = "singular";
  * which narrows it to one skill; a test there holds the two lists together.
  */
 export const CROSS_DOMAIN_READS: Record<string, string[]> = {
-	coaching: ["accessibility", "branding", "design", "marketing"],
-	branding: ["marketing"],
+	coaching: ["accessibility", "branding", "design", "marketing", "research"],
+	branding: ["marketing", "research"],
 	support: ["research", "marketing", "branding"],
 	analytics: ["research", "marketing"],
 	ai: ["research", "analytics", "development", "compliance"],

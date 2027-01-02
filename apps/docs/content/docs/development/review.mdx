@@ -1,13 +1,13 @@
 ---
 title: Review
-description: Pre-merge code review for bugs, security, quality, and test coverage.
+description: "Review a branch before it is merged: bugs, security, quality and tests."
 command: "/development-review <feature>"
 kind: utility
 ---
 
 ## Purpose
 
-The Review skill performs a pre-merge code review, checking for bugs, security issues, code quality, and test coverage before the code is shipped.
+The Review skill reviews a branch before it is merged, new files that git doesn't know yet included. It runs the tests or says that it didn't, and names what it did not read.
 
 ## Usage
 
@@ -19,11 +19,11 @@ The Review skill performs a pre-merge code review, checking for bugs, security i
 ## What It Does
 
 <Steps>
-<Step>Gathers all changed files (branch diff vs. main)</Step>
+<Step>Gathers the changes against the branch this one is to be merged into, and judges each criterion of the ticket you name</Step>
 <Step>Checks for bugs — logic errors, null handling, race conditions</Step>
 <Step>Checks for security — input validation, no secrets in code, no injection vulnerabilities</Step>
 <Step>Checks code quality — naming, complexity, consistency, dead code</Step>
-<Step>Checks tests — existence, behavior verification, edge case coverage</Step>
+<Step>Runs the tests, and checks that they cover the new behavior and its edge cases</Step>
 </Steps>
 
 ## Output
@@ -31,8 +31,12 @@ The Review skill performs a pre-merge code review, checking for bugs, security i
 <Output>
 Creates `.singularskills/development/<feature>/04-review.md` containing:
 
-- Summary and overall assessment
-- Issues by severity (critical, important, minor)
-- Strengths
-- Recommendations
+- Verdict: approve or request changes, and what was reviewed
+- Issues by severity (critical, important, minor), each with file, line and the input that makes it fail
 </Output>
+
+## Older Faults
+
+A fault that was there before the change is named as older and doesn't stop the merge. An older **security hole** is told in the reply, not in the file, because git takes the file. The file only says how many findings you were told directly. Save them if you need them later: otherwise they are gone with the conversation. The skill offers to keep them with `/security-vulnerability-assessment`, in a folder git ignores.
+
+A key or password in the code is reported by kind and place, never by value.

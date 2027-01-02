@@ -10,11 +10,11 @@ Each domain stores artifacts in a dotfile directory named after the domain. The 
 
 ```
 .singularskills/design/<component-name>/
-  empathize-brief.md
-  component-contract.md
-  ideation-options.md
-  prototype-notes.md
-  test-report.md
+  01-empathize.md
+  02-define.md
+  03-ideate.md
+  04-prototype.md
+  05-test.md
 ```
 
 This directory is created in your project root when you first run a design skill.
@@ -29,7 +29,7 @@ empathize → define → ideate → prototype → test
  brief    contract   options    notes     report
 ```
 
-Quality gates enforce this ordering. You can run phases out of order with `--skip-checks`, but the output quality may suffer without prior context.
+In some domains a gate enforces this order, and `--skip-checks` goes past it. In the others, a phase works from what you give it when an earlier file is missing.
 
 ## Artifact Format
 

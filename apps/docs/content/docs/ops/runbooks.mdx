@@ -18,13 +18,14 @@ The Runbooks phase writes one checklist per paging alert: is this real, mitigati
 
 ## Prerequisites
 
-Requires `.singularskills/ops/<project>/03-alerting.md`. Use `--skip-checks` to bypass.
+Nothing has to be done first. The skill reads `.singularskills/ops/<project>/03-alerting.md` when it exists. Without it, it works from what you give it, asks only for what would change the result (the alerts that page today, the most common incidents, the deploy tool, and which role to call), and lists what is missing.
 
 ## What It Does
 
 <Steps>
+<Step>Reads the runbooks the team already has</Step>
 <Step>Writes one runbook per paging alert and common incident type</Step>
-<Step>Gives every command its expected output, impact and rollback</Step>
+<Step>Gives every command its expected output, impact and rollback, from the team or its files, otherwise `not known`</Step>
 <Step>Marks every step that changes production</Step>
 <Step>Marks unknown commands as command to fill in, never invented</Step>
 <Step>Marks runbooks as drafts until exercised</Step>

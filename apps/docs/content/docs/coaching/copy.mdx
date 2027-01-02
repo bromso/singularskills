@@ -1,6 +1,6 @@
 ---
 title: Copy Coaching
-description: Content strategist mentorship — feedback on messaging, readability, tone, and brand alignment.
+description: "Feedback on a text: clarity, sentence length, tone and claims."
 command: "/coaching-copy <target>"
 kind: overview
 ---
@@ -20,7 +20,7 @@ Get feedback from a brand and content strategist's perspective. The Copy coachin
 
 | Aspect | What It Checks |
 |--------|---------------|
-| **Readability** | Flesch-Kincaid level, audience appropriateness |
+| **Readability** | Sentence length, counted with a script, and the hardest sentence quoted |
 | **Clarity** | Immediate comprehension, no ambiguity |
 | **Tone** | Voice consistency, brand guideline adherence |
 | **Scannability** | Headings, lists, bold text, visual structure |
@@ -28,13 +28,16 @@ Get feedback from a brand and content strategist's perspective. The Copy coachin
 | **Headlines** | Attention-grabbing, value-conveying |
 | **Jargon** | Technical language appropriate for audience |
 | **Conciseness** | No unnecessary words |
+| **Claims** | Claims without proof in the text, named as such |
 
 ## Brand Integration
 
-If brand guidelines exist at `.singularskills/branding/<brand>/`, the skill reads them and evaluates tone and voice alignment against your established brand identity.
+If there are guidelines for the same brand in `.singularskills/branding/<brand>/`, the skill measures the tone against them. When it isn't clear whose they are, it leaves them and says so.
 
 ## Output
 
 <Output>
-Creates `.singularskills/coaching/<target>/copy-review.md` with score, strengths, issues, suggestions, and readability metrics.
+Creates `.singularskills/coaching/<target>/copy-review.md` with score, strengths, issues and suggestions. A rewrite adds no fact, figure or promise.
 </Output>
+
+The report is yours: git ignores the folder, and [it exists in one place](/docs/coaching/storage#where-a-report-is).

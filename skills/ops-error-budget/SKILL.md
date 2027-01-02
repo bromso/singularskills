@@ -17,15 +17,17 @@ Work out the numbers for the SLO in "$ARGUMENTS", as `references/slos-and-alerti
 
 The SLO target (for example 99.9%) and window (for example 30 days); optionally the request volume, a current burn rate, and how much of the budget is already consumed in this window (default: none, a full budget). Ask once for any that are missing.
 
+**Budget used** is the failed events ÷ the failed events that the whole window allows: its valid events × (1 − target). A failed event is a failed request, an answer that came too late or, when the target itself is counted in minutes, as in many contracts, a bad minute. For a target counted in requests, a partial outage counts by its failed requests, not as full minutes; with only minutes at hand, give the share for a full outage, marked `estimate`, which triggers no freeze. Apply the level of the policy that the figure has reached. When the data covers only part of the window, say where the whole window's volume comes from and write `incomplete` beside the figure: a level already reached applies, and a higher one may be reached too.
+
 ## Process
 
 1. **Compute with a script,** shown in full: the budget as 1 − target; the budget in minutes over the window; the budget in failed requests when a volume is given.
 
 2. **The alert thresholds:** for each standard window pair (14.4× over 1 hour and 5 minutes, page; 6× over 6 hours and 30 minutes, page; 1× over 3 days and 6 hours, ticket), the error-rate threshold (burn rate × (1 − target)) and the budget consumed when it fires (burn rate × long window ÷ window).
 
-3. **Time to exhaustion** at the current burn rate when given: remaining budget × window ÷ burn rate, where the remaining budget is 1 minus the share already consumed; when no consumption was given, say the figure is "from a full budget".
+3. **Time to exhaustion** at the current burn rate when given: remaining budget × window ÷ burn rate, where the remaining budget is 1 minus the share already consumed; when no consumption was given, say the figure is "from a full budget". From a full budget, a burn rate below 1 never empties it.
 
-4. **Thresholds that can never fire:** if burn rate × (1 − target) is 100% or more, that alert can never fire (the error rate cannot exceed 100%); say so, and use a lower burn rate or a longer window for it.
+4. **An alert that can never fire, or fires on one failure.** When burn rate × (1 − target) is 100% or more, use a burn rate below 1 ÷ (1 − target), say what error rate it then takes, and pick one the service could reach; a longer window alone does not help. When fewer valid requests than 1 ÷ (burn rate × (1 − target)) arrive in the long window at the quietest time, one failure sets it off: require a minimum number of failures, take a longer window, or make it a ticket.
 
 5. **Without a way to run code,** give the formulas with the user's values substituted, and label the results `not computed`.
 
